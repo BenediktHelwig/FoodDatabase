@@ -89,7 +89,7 @@ namespace FoodDatabase.App.Services.Classes
             if (lebensmittelKatalogId <= 0)
                 throw new ArgumentException("LebensmittelKatalogId muss größer als 0 sein.");
 
-            var alle = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> alle = await _repository.GetAllAsync();
             return alle
                 .Where(p => p.LebensmittelKatalogId == lebensmittelKatalogId)
                 .ToList();
@@ -105,7 +105,7 @@ namespace FoodDatabase.App.Services.Classes
         {
             await PruefeLagerortAsync(lagerortId);
 
-            var alle = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> alle = await _repository.GetAllAsync();
             return alle
                 .Where(p => p.LagerortId == lagerortId)
                 .ToList();
@@ -118,7 +118,7 @@ namespace FoodDatabase.App.Services.Classes
         /// <returns>Liste aller Instanzen, sortiert nach Verfallsdatum (ascending).</returns>
         public async Task<List<ProduktInstanz>> GetNachVerfallsdatumSortiertAsync()
         {
-            var alle = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> alle = await _repository.GetAllAsync();
             // Sortierung ascending: Älteste (frühes Verfallsdatum) zuerst
             return alle
                 .OrderBy(p => p.Verfallsdatum)
@@ -132,8 +132,8 @@ namespace FoodDatabase.App.Services.Classes
         /// <returns>Liste aller Instanzen mit Verfallsdatum <= Standdatum.</returns>
         public async Task<List<ProduktInstanz>> GetVerfallenenAsync(DateTime? standdatum = null)
         {
-            var referenzdatum = standdatum ?? DateTime.Today;
-            var alle = await _repository.GetAllAsync();
+            DateTime referenzdatum = standdatum ?? DateTime.Today;
+            IEnumerable<ProduktInstanz> alle = await _repository.GetAllAsync();
             // Filter: Verfallsdatum liegt am oder vor dem Standdatum
             return alle
                 .Where(p => p.Verfallsdatum <= referenzdatum)
@@ -163,7 +163,7 @@ namespace FoodDatabase.App.Services.Classes
 
             await PruefeLagerortAsync(lagerortId);
 
-            var instanz = await _repository.GetByIdAsync(id);
+            ProduktInstanz instanz = await _repository.GetByIdAsync(id);
             if (instanz is null)
                 throw new KeyNotFoundException($"ProduktInstanz mit ID {id} nicht gefunden.");
 
@@ -185,7 +185,7 @@ namespace FoodDatabase.App.Services.Classes
             if (id <= 0)
                 throw new ArgumentException("ID muss größer als 0 sein.");
 
-            var success = await _repository.DeleteAsync(id);
+            bool success = await _repository.DeleteAsync(id);
             if (!success)
                 throw new KeyNotFoundException($"ProduktInstanz mit ID {id} nicht gefunden.");
         }
@@ -202,11 +202,11 @@ namespace FoodDatabase.App.Services.Classes
             if (id <= 0)
                 throw new ArgumentException("ID muss größer als 0 sein.");
 
-            var instanz = await _repository.GetByIdAsync(id);
+            ProduktInstanz instanz = await _repository.GetByIdAsync(id);
             if (instanz is null)
                 throw new KeyNotFoundException($"ProduktInstanz mit ID {id} nicht gefunden.");
 
-            var tage = (instanz.Verfallsdatum - DateTime.Today).Days;
+            int tage = (instanz.Verfallsdatum - DateTime.Today).Days;
             return tage;
         }
 

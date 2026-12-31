@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using FoodDatabase.App.Models;
 using FoodDatabase.App.Services.Dtos;
 using FoodDatabase.App.Services.Exceptions;
 using FoodDatabase.App.Services.Interfaces;
@@ -37,14 +39,14 @@ namespace FoodDatabase.App.Services.Classes
         public async Task<RezeptNährwerteDto> CalculateRezeptNährwerteAsync(int rezeptId)
         {
             // Prüfe ob Rezept existiert
-            var rezept = await _rezeptService.GetRezeptByIdAsync(rezeptId);
+            Rezept rezept = await _rezeptService.GetRezeptByIdAsync(rezeptId);
             if (rezept is null)
             {
                 throw new NotFoundException($"Rezept mit ID {rezeptId} nicht gefunden.");
             }
 
             // Hole alle Zutaten
-            var zutaten = await _rezeptZutatService.GetZutatenAsync(rezeptId);
+            IEnumerable<RezeptZutat> zutaten = await _rezeptZutatService.GetZutatenAsync(rezeptId);
 
             // Berechne Gesamt-Nährwerte
             NährwerteDto gesamtNährwerte = new()
@@ -59,10 +61,10 @@ namespace FoodDatabase.App.Services.Classes
                 Salz = 0
             };
 
-            foreach (var zutat in zutaten)
+            foreach (RezeptZutat zutat in zutaten)
             {
                 // Hole Nährwertinformationen für diese Zutat
-                var lebensmittelNährwert = await _nährwertService.GetNährwertByLebensmittelIdAsync(zutat.LebensmittelId);
+                Nährwert lebensmittelNährwert = await _nährwertService.GetNährwertByLebensmittelIdAsync(zutat.LebensmittelId);
 
                 if (lebensmittelNährwert is null)
                     continue; // Ignoriere Zutaten ohne Nährwertinformationen
@@ -110,7 +112,7 @@ namespace FoodDatabase.App.Services.Classes
         /// </summary>
         public async Task<NährwerteProPortion> CalculateProPortionAsync(int rezeptId)
         {
-            var nährwerte = await CalculateRezeptNährwerteAsync(rezeptId);
+            RezeptNährwerteDto nährwerte = await CalculateRezeptNährwerteAsync(rezeptId);
 
             return new NährwerteProPortion
             {

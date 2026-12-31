@@ -112,10 +112,11 @@
 public interface ILebensmittelService {
     Task&lt;LebensmittelKatalog&gt; CreateLebensmittelAsync(LebensmittelKatalog lebensmittel);
     Task&lt;LebensmittelKatalog&gt; GetLebensmittelByIdAsync(int id);
-    Task&lt;List&lt;LebensmittelKatalog&gt;&gt; GetAllLebensmittelAsync();
+    Task&lt;IEnumerable&lt;LebensmittelKatalog&gt;&gt; GetAllLebensmittelAsync();
+    Task&lt;IEnumerable&lt;LebensmittelKatalog&gt;&gt; SearchLebensmittelAsync(string suchbegriff);
     Task&lt;LebensmittelKatalog&gt; UpdateLebensmittelAsync(LebensmittelKatalog lebensmittel);
-    Task DeleteLebensmittelAsync(int id);
-    Task&lt;List&lt;LebensmittelKatalog&gt;&gt; SearchLebensmittelAsync(string searchTerm);
+    Task&lt;bool&gt; DeleteLebensmittelAsync(int id);
+    Task&lt;bool&gt; LebensmittelExistsAsync(int id);
 }
             </pre>
         </section>
@@ -380,9 +381,11 @@ public interface ILebensmittelService {
             <pre class="code-block">
 CreateLebensmittelAsync(...)
 GetLebensmittelByIdAsync(...)
+GetAllLebensmittelAsync()
 SearchLebensmittelAsync(...)
 UpdateLebensmittelAsync(...)
 DeleteLebensmittelAsync(...)
+LebensmittelExistsAsync(...)
             </pre>
 
             <h3>Repository Pattern</h3>
@@ -459,7 +462,7 @@ IRepository&lt;LebensmittelKatalog&gt;
                 <li>✅ <strong>Validierungen:</strong> Service-Ebene (nicht DB-Ebene) → Bessere Fehlerbehandlung</li>
                 <li>✅ <strong>KISS Prinzip:</strong> Keine Over-Engineering, Simple & Clear Code</li>
                 <li>✅ <strong>Fehlerbehandlung:</strong> ArgumentNullException, ArgumentException (auch bei unbekannter Id im Update)</li>
-                <li>⏳ <strong>Blazor UI:</strong> LebensmittelPage.razor müssen noch erstellt werden</li>
+                <li>✅ <strong>Blazor UI:</strong> LebensmittelListe, LebensmittelForm und LebensmittelDetail sind umgesetzt</li>
                 <li>⏳ <strong>REST API:</strong> Controller noch implementieren</li>
             </ul>
 

@@ -58,7 +58,7 @@ namespace FoodDatabase.App.Data.Repositories
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var entity = await _context.Set<T>().FindAsync(id);
+            T? entity = await _context.Set<T>().FindAsync(id);
             if (entity is null)
                 return false;
 

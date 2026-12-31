@@ -502,14 +502,6 @@
                 await RezeptZutatService.DeleteZutatAsync(Id, zutatId);
             }
         }
-        catch (FoodDatabase.App.Services.Exceptions.NotFoundException ex)
-        {
-            speicherFehler = $"Fehler beim Speichern: {ex.Message}";
-        }
-        catch (FoodDatabase.App.Services.Exceptions.ValidationException ex)
-        {
-            speicherFehler = $"Fehler beim Speichern: {ex.Message}";
-        }
         catch (Exception ex)
         {
             speicherFehler = $"Fehler beim Speichern: {ex.Message}";

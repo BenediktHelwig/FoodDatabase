@@ -68,14 +68,14 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var instanz in bestaende)
+                @foreach (ProduktInstanz instanz in bestaende)
                 {
-                    var lebensmittel = lebensmittelMap.ContainsKey(instanz.LebensmittelKatalogId)
+                    LebensmittelKatalog? lebensmittel = lebensmittelMap.ContainsKey(instanz.LebensmittelKatalogId)
                         ? lebensmittelMap[instanz.LebensmittelKatalogId]
                         : null;
 
-                    var istAbgelaufen = instanz.Verfallsdatum < DateTime.Today;
-                    var verfallKlasse = istAbgelaufen ? "table-danger" : "";
+                    bool istAbgelaufen = instanz.Verfallsdatum < DateTime.Today;
+                    string verfallKlasse = istAbgelaufen ? "table-danger" : "";
 
                     // Berechne Tage bis MHD
                     int tagesBisMhd = (instanz.Verfallsdatum - DateTime.Today).Days;
@@ -223,7 +223,7 @@
 
             if (bestaende is not null && bestaende.Any())
             {
-                var alleLebensmittel = await LebensmittelService.GetAllLebensmittelAsync();
+                IEnumerable<LebensmittelKatalog> alleLebensmittel = await LebensmittelService.GetAllLebensmittelAsync();
                 lebensmittelMap = alleLebensmittel
                     .ToDictionary(l => l.Id, l => l);
             }

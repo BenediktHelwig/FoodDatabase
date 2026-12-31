@@ -25,6 +25,7 @@ header h1 {
 
 table th {
     background: var(--feature-primary);
+    color: var(--primary-light);
 }
 
 pre {

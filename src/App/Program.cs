@@ -5,13 +5,13 @@ using FoodDatabase.App.Services.Classes;
 using FoodDatabase.App.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddLogging();
 
 // Entity Framework Core DbContext
-var connectionString = builder.Configuration.GetConnectionString("FoodDatabaseConnection");
+string? connectionString = builder.Configuration.GetConnectionString("FoodDatabaseConnection");
 builder.Services.AddDbContext<FoodDatabaseContext>(options =>
     options.UseSqlite(connectionString));
 
@@ -39,7 +39,7 @@ builder.Services.AddScoped<IEinkaufslistenService, EinkaufslistenService>();
 builder.Services.AddScoped<ILagerortService, LagerortService>();
 builder.Services.AddScoped<IProduktInstanzService, ProduktInstanzService>();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline
 if (!app.Environment.IsDevelopment())

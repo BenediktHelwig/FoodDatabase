@@ -169,7 +169,7 @@ namespace FoodDatabase.App.Services.Classes
                 throw new ValidationException("Die neue Reihenfolge enthält duplizierte Zutaten-IDs.");
             }
 
-            foreach (var zutatId in newOrder)
+            foreach (int zutatId in newOrder)
             {
                 if (!rezeptZutaten.Any(z => z.Id == zutatId))
                 {

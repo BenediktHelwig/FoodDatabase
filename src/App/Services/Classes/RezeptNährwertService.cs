@@ -101,7 +101,7 @@ namespace FoodDatabase.App.Services.Classes
                 Salz = 0
             };
 
-            foreach (var zutat in zutatenliste)
+            foreach (RezeptZutat zutat in zutatenliste)
             {
                 Nährwert lebensmittelNährwert = zutat.Lebensmittel?.Nährwert;
                 if (lebensmittelNährwert is null)
@@ -138,14 +138,14 @@ namespace FoodDatabase.App.Services.Classes
             }
 
             // Hole das Rezept
-            var rezept = await _rezeptService.GetRezeptByIdAsync(rezeptId);
+            Rezept rezept = await _rezeptService.GetRezeptByIdAsync(rezeptId);
             if (rezept is null)
             {
                 throw new NotFoundException($"Rezept mit ID {rezeptId} nicht gefunden.");
             }
 
             // Hole die aktuellen Nährwerte
-            var aktuelleNährwerte = await GetRezeptNährwerteAsync(rezeptId);
+            RezeptNährwerteDto aktuelleNährwerte = await GetRezeptNährwerteAsync(rezeptId);
 
             // Berechne Skalierungsfaktor: newPortionen / aktuellePortionen
             double skalierungsfaktor = (double)newPortionen / rezept.Portionen;

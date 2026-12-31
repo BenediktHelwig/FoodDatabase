@@ -75,7 +75,7 @@ namespace FoodDatabase.App.Services.Classes
             ValidateZubereitungszeit(request.ZubereitungszeitMinuten);
 
             // Schwierigkeitsgrad optional mit Default-Wert
-            var schwierigkeitsgrad = string.IsNullOrWhiteSpace(request.Schwierigkeitsgrad) ? "Medium" : request.Schwierigkeitsgrad;
+            string schwierigkeitsgrad = string.IsNullOrWhiteSpace(request.Schwierigkeitsgrad) ? "Medium" : request.Schwierigkeitsgrad;
             ValidateSchwierigkeitsgrad(schwierigkeitsgrad);
 
             Rezept rezept = new()
@@ -236,7 +236,7 @@ namespace FoodDatabase.App.Services.Classes
 
         private void ValidateSchwierigkeitsgrad(string schwierigkeitsgrad)
         {
-            var valideLevels = new[] { "Easy", "Medium", "Hard" };
+            string[] valideLevels = new[] { "Easy", "Medium", "Hard" };
             if (!valideLevels.Contains(schwierigkeitsgrad))
                 throw new ValidationException($"Schwierigkeitsgrad muss einer der folgenden sein: {string.Join(", ", valideLevels)}");
         }

@@ -145,7 +145,7 @@ namespace FoodDatabase.App.Services.Classes
             if (id <= 0)
                 return false;
 
-            var lebensmittel = await _repository.GetByIdAsync(id);
+            LebensmittelKatalog lebensmittel = await _repository.GetByIdAsync(id);
             return lebensmittel is not null;
         }
 
@@ -173,7 +173,7 @@ namespace FoodDatabase.App.Services.Classes
         /// <returns>true, wenn Einheit in der Gültig-Liste ist; false sonst.</returns>
         private bool IsValidEinheit(string einheit)
         {
-            var validEinheiten = new[] { "g", "ml", "Stück" };
+            string[] validEinheiten = new[] { "g", "ml", "Stück" };
             return validEinheiten.Contains(einheit, StringComparer.OrdinalIgnoreCase);
         }
     }

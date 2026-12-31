@@ -37,7 +37,7 @@ namespace FoodDatabase.App.Services.Classes
         /// </returns>
         public async Task<List<EinkaufslistenEintragDto>> GetEinkaufslisteAsync()
         {
-            var allInstanzen = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
             if (allInstanzen is null)
                 return new List<EinkaufslistenEintragDto>();
 

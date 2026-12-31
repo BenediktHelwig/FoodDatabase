@@ -150,7 +150,7 @@ namespace FoodDatabase.App.Services.Classes
             ValidateLagerort(name);
 
             // Normalisierung
-            var normalizedName = NormalisiereLagerort(name);
+            string normalizedName = NormalisiereLagerort(name);
 
             // Prüfe ob bereits vorhanden (Case-Sensitive wegen DB-Index)
             var existing = await _context.Lagerorte

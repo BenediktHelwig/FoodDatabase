@@ -37,7 +37,7 @@ namespace FoodDatabase.App.Services.Classes
     /// <returns>Der Nährwert oder null, wenn nicht vorhanden oder archiviert.</returns>
     public async Task<Nährwert> GetNährwertByLebensmittelIdAsync(int lebensmittelId)
     {
-        var alleNährwerte = await _repository.GetAllAsync();
+        IEnumerable<Nährwert> alleNährwerte = await _repository.GetAllAsync();
         return alleNährwerte.FirstOrDefault(n => n.LebensmittelId == lebensmittelId && !n.IsArchived);
     }
 
@@ -47,7 +47,7 @@ namespace FoodDatabase.App.Services.Classes
     /// <returns>Enumerable aller aktiven Nährwerte.</returns>
     public async Task<IEnumerable<Nährwert>> GetAllNährwerteAsync()
     {
-        var alleNährwerte = await _repository.GetAllAsync();
+        IEnumerable<Nährwert> alleNährwerte = await _repository.GetAllAsync();
         return alleNährwerte.Where(n => !n.IsArchived).OrderBy(n => n.LebensmittelId);
     }
 
@@ -62,7 +62,7 @@ namespace FoodDatabase.App.Services.Classes
     public async Task<Nährwert> CreateNährwertAsync(Nährwert nährwert)
     {
         // ZUERST: Prüfe Duplikate (UNIQUE Constraint auf LebensmittelId)
-        var alleNährwerte = await _repository.GetAllAsync();
+        IEnumerable<Nährwert> alleNährwerte = await _repository.GetAllAsync();
         if (alleNährwerte.Any(n => n.LebensmittelId == nährwert.LebensmittelId))
             throw new InvalidOperationException($"Es existiert bereits ein Nährwert für LebensmittelId {nährwert.LebensmittelId}.");
 
@@ -79,7 +79,7 @@ namespace FoodDatabase.App.Services.Classes
             throw new ArgumentException("Kalorien dürfen nicht negativ sein.", nameof(nährwert.Kalorien));
 
         // Prüfe Lebensmittel-Existenz
-        var alleLebensmittel = await _lebensmittelRepository.GetAllAsync();
+        IEnumerable<LebensmittelKatalog> alleLebensmittel = await _lebensmittelRepository.GetAllAsync();
         if (!alleLebensmittel.Any(l => l.Id == nährwert.LebensmittelId))
             throw new ArgumentException("Lebensmittel mit dieser ID existiert nicht.", nameof(nährwert.LebensmittelId));
 
