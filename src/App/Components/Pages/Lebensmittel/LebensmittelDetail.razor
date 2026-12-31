@@ -230,9 +230,7 @@
                                 bool istAbgelaufen = instanz.Verfallsdatum < DateTime.Today;
                                 string verfallKlasse = istAbgelaufen ? "table-danger" : "";
 
-                                // Berechne Tage bis MHD
-                                int tagesBisMhd = (instanz.Verfallsdatum - DateTime.Today).Days;
-                                string mhdText = MhdTextFormatter.GetMhdText(tagesBisMhd);
+                                string mhdText = MhdTextFormatter.GetMhdText(instanz.Verfallsdatum);
 
                                 <tr data-testid="zeile-packung-@instanz.Id" class="@verfallKlasse">
                                     <td>@instanz.Menge @lebensmittel?.Einheit</td>

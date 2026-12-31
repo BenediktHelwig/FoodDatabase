@@ -727,10 +727,7 @@ namespace FoodDatabase.Tests.Ui
 
             IElement statusFilter = cut.Find("[data-testid='select-status-filter']");
 
-            cut.WaitForAssertion(() =>
-            {
-                statusFilter.Change("expired");
-            }, TimeSpan.FromSeconds(2));
+            statusFilter.Change("expired");
 
             // Assert: Sollte "Keine Treffer für diesen Filter" zeigen, nicht "Kein Lagerbestand vorhanden"
             cut.WaitForAssertion(() =>
@@ -795,10 +792,7 @@ namespace FoodDatabase.Tests.Ui
 
             IElement lagerortFilter = cut.Find("[data-testid='select-lagerort-filter']");
 
-            cut.WaitForAssertion(() =>
-            {
-                lagerortFilter.Change("1");
-            }, TimeSpan.FromSeconds(2));
+            lagerortFilter.Change("1");
 
             // Assert: Nur die Packung mit LagerortId 1 darf angezeigt werden
             cut.WaitForAssertion(() =>
@@ -1014,6 +1008,32 @@ namespace FoodDatabase.Tests.Ui
             }, TimeSpan.FromSeconds(2));
 
             instanzMock.Verify(s => s.GetByLagerortAsync(3), Times.Once);
+        }
+
+        [Fact]
+        public void Sollte_Filterleiste_Waehrend_Des_Ladens_Anzeigen()
+        {
+            // Arrange: Der Ladeaufruf wird nie fertig, die Seite bleibt im Ladezustand.
+            TaskCompletionSource<List<ProduktInstanz>> hängenderAbruf = new();
+            Mock<IProduktInstanzService> instanzMock = new();
+            instanzMock.Setup(s => s.GetNachVerfallsdatumSortiertAsync())
+                .Returns(hängenderAbruf.Task);
+
+            Mock<ILebensmittelService> lebensmittelMock = new();
+            lebensmittelMock.Setup(s => s.GetAllLebensmittelAsync())
+                .ReturnsAsync(new List<LebensmittelKatalog>());
+
+            Services.AddSingleton<IProduktInstanzService>(instanzMock.Object);
+            Services.AddSingleton<ILagerortService>(ErstelleLagerortService());
+            Services.AddSingleton<ILebensmittelService>(lebensmittelMock.Object);
+
+            // Act
+            IRenderedComponent<LagerbestandBearbeiten> cut = RenderComponent<LagerbestandBearbeiten>();
+
+            // Assert
+            Assert.Contains("Lädt...", cut.Markup);
+            Assert.Single(cut.FindAll("[data-testid='select-status-filter']"));
+            Assert.Single(cut.FindAll("[data-testid='select-lagerort-filter']"));
         }
     }
 }

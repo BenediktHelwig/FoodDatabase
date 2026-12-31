@@ -35,6 +35,7 @@ header h1 {
 /* Tables */
 table th {
     background: var(--feature-primary);
+    color: var(--primary-light);
 }
 
 /* Code blocks */

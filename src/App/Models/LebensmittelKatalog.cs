@@ -37,8 +37,8 @@ namespace FoodDatabase.App.Models
         /// </summary>
         public DateTime ErstelltAm { get; set; } = DateTime.UtcNow;
 
-        /// <summary>Navigation property: Nährwert-Information dieses Lebensmittels (UC3).</summary>
-        public Nährwert Nährwert { get; set; }
+        /// <summary>Navigation property: Nährwert-Information dieses Lebensmittels (UC3). Optional: ein Lebensmittel kann ohne Nährwert existieren.</summary>
+        public Nährwert? Nährwert { get; set; }
 
         /// <summary>Navigation property: Sammlung aller ProduktInstanzen dieses Lebensmittels.</summary>
         // public ICollection<ProduktInstanz> ProduktInstanzen { get; set; }

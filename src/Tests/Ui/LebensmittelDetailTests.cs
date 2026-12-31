@@ -824,6 +824,68 @@ namespace FoodDatabase.Tests.Ui
         }
 
         [Fact]
+        public void Sollte_Packungszeile_Vollstaendig_Anzeigen()
+        {
+            // Arrange
+            LebensmittelKatalog lebensmittel = LebensmittelTestDataBuilder.CreateLebensmittel()
+                .WithId(1)
+                .WithName("Mehl")
+                .WithEinheit("g")
+                .Build();
+
+            Nährwert nährwert = new NährwertTestDataBuilder()
+                .WithId(1)
+                .WithLebensmittelId(1)
+                .Build();
+
+            DateTime verfallsdatum = DateTime.Today.AddDays(3);
+            List<ProduktInstanz> packungen = new List<ProduktInstanz>
+            {
+                new ProduktInstanz
+                {
+                    Id = 7,
+                    LebensmittelKatalogId = 1,
+                    Menge = 500,
+                    Verfallsdatum = verfallsdatum,
+                    Einkaufsdatum = DateTime.Today,
+                    LagerortId = 9, Lagerort = new Lagerort { Id = 9, Name = "Keller" }
+                }
+            };
+
+            Mock<ILebensmittelService> lebensmittelMock = new();
+            lebensmittelMock.Setup(s => s.GetLebensmittelByIdAsync(1))
+                .ReturnsAsync(lebensmittel);
+
+            Mock<INährwertService> nährwertMock = new();
+            nährwertMock.Setup(s => s.GetNährwertByLebensmittelIdAsync(1))
+                .ReturnsAsync(nährwert);
+
+            Mock<IProduktInstanzService> produktInstanzMock = new();
+            produktInstanzMock.Setup(s => s.GetByLebensmittelAsync(1))
+                .ReturnsAsync(packungen);
+
+            Services.AddSingleton<ILebensmittelService>(lebensmittelMock.Object);
+            Services.AddSingleton<INährwertService>(nährwertMock.Object);
+            Services.AddSingleton<IProduktInstanzService>(produktInstanzMock.Object);
+
+            // Act
+            IRenderedComponent<LebensmittelDetail> cut = RenderComponent<LebensmittelDetail>(
+                parameters => parameters.Add(p => p.Id, 1));
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                IElement zeile = cut.Find("[data-testid='zeile-packung-7']");
+                IReadOnlyList<IElement> zellen = zeile.QuerySelectorAll("td").ToList();
+                Assert.Equal("500 g", zellen[0].TextContent.Trim());
+                Assert.Equal(verfallsdatum.ToString("dd.MM.yyyy"), zellen[1].TextContent.Trim());
+                Assert.Equal("3 Tage verbleibend", zellen[2].TextContent.Trim());
+                Assert.Equal("Keller", zellen[3].TextContent.Trim());
+                Assert.Equal("/lagerbestand/7/bearbeiten", cut.Find("[data-testid='btn-bearbeiten-packung-7']").GetAttribute("href"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
         public void Sollte_Packungsliste_Nach_Verfallsdatum_Sortieren()
         {
             // Arrange: unsortierte Liste zurückgeben, um zu sichern, dass UI sortiert

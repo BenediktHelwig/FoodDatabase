@@ -18,7 +18,7 @@
             <div class="meta">
                 Use-Case <strong>3</strong> |
                 Status: <span class="status-badge done">✅ FERTIG</span> |
-                Tests: <strong>31/31 GRÜN</strong> (23 Service + 8 SQLite-Integration)
+                Tests: <strong>32/32 GRÜN</strong> (23 Service + 9 SQLite-Integration)
             </div>
         </header>
 
@@ -91,7 +91,8 @@ public class Nährwert
             </pre>
 
             <p><strong>Gegenseite:</strong> <code>LebensmittelKatalog.Nährwert</code> ist die Navigation derselben Beziehung
-            (<code>HasOne(Nährwert.LebensmittelKatalog).WithOne(LebensmittelKatalog.Nährwert)</code>) und wird per
+            (<code>HasOne(Nährwert.LebensmittelKatalog).WithOne(LebensmittelKatalog.Nährwert)</code>), im Modell als
+            <code>Nährwert?</code> deklariert (optional, <code>ForeignKey.IsRequiredDependent == false</code>), und wird per
             <code>AutoInclude()</code> geladen. <code>LebensmittelKatalog</code> hat <strong>keinen</strong> eigenen Fremdschlüssel
             auf <code>Nährwert</code>: Ein Lebensmittel lässt sich ohne Nährwert anlegen, der Nährwert folgt danach über den
             <code>NährwertService</code>. Die frühere Spalte <code>LebensmittelKatalog.NährwertId</code> (zirkulärer FK) entfällt mit der
@@ -262,8 +263,8 @@ Warum diese Reihenfolge?
                 </tr>
                 <tr>
                     <td>Beziehung Nährwert ↔ LebensmittelKatalog (<code>NährwertLebensmittelSqliteTests</code>, SQLite <code>:memory:</code>)</td>
-                    <td>Lebensmittel ohne Nährwert anlegen, Nährwert danach per Service anlegen und per AutoInclude laden, zweiter Nährwert (Service: InvalidOperationException, DB: DbUpdateException), unbekannte LebensmittelId (FK), Modell ohne Eigenschaft NährwertId, Navigation mit Gegenseite, genau eine Beziehung</td>
-                    <td>8/8 ✅</td>
+                    <td>Lebensmittel ohne Nährwert anlegen, Nährwert danach per Service anlegen und per AutoInclude laden, zweiter Nährwert (Service: InvalidOperationException, DB: DbUpdateException), unbekannte LebensmittelId (FK), Modell ohne Eigenschaft NährwertId, Navigation mit Gegenseite, genau eine Beziehung, Navigation <code>LebensmittelKatalog.Nährwert</code> ist nicht Required-Dependent</td>
+                    <td>9/9 ✅</td>
                 </tr>
             </table>
 
@@ -319,11 +320,12 @@ Warum diese Reihenfolge?
                 <li>EF Core DbSet&lt;Nährwert&gt;</li>
                 <li>Migration: AddNährwertEntity (20260626064802)</li>
                 <li>Migration: NaehrwertEinsZuEins (entfernt die Spalte LebensmittelKatalog.NährwertId samt Index und FK)</li>
+                <li>Migration: NaehrwertOptional (nur Modell-Snapshot, <code>Up</code>/<code>Down</code> leer: <code>Nährwert?</code> ändert das Schema nicht, die Datenbank braucht kein Update)</li>
             </ul>
         </section>
 
         <footer>
-            <p><strong>Erstellt:</strong> 2026-06-26 | <strong>Status:</strong> FERTIG | <strong>Tests:</strong> 31/31 ✅ (23 Service + 8 SQLite-Integration) | <strong>Aktualisiert:</strong> 2026-12-31 (1:1-Beziehung)</p>
+            <p><strong>Erstellt:</strong> 2026-06-26 | <strong>Status:</strong> FERTIG | <strong>Tests:</strong> 32/32 ✅ (23 Service + 9 SQLite-Integration) | <strong>Aktualisiert:</strong> 2026-12-31 (Nährwert optional)</p>
             <p><a href="../architecture-overview.html">← Zur Übersicht</a></p>
         </footer>
     </div>

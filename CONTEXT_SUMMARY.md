@@ -3,22 +3,19 @@
 **Datum**: 2026-12-31  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `chore/altlasten-aufraeumen` (PR offen zur Abnahme) · PR #22 (LebensmittelForm-Kopie) ist gemergt
+**Aktueller Branch**: `chore/aufraeumen-teil2` (PR offen zur Abnahme) · PR #23 (Altlasten aufräumen) ist gemergt
 
 ---
 
 ## ⏭️ NÄCHSTE SCHRITTE (in dieser Reihenfolge)
 
-Offen zur Abnahme: **PR Altlasten aufräumen** (`chore/altlasten-aufraeumen`). **Falls noch nicht geschehen: lokale `fooddatabase.db` nach PR #20 mit `dotnet ef database update --project src/App` aktualisieren** (Migration `NaehrwertEinsZuEins`). Nächstes großes Paket ist WP6 (Dashboard, UI für UC7/UC8). **Beide Services existieren**, die frühere Notiz „UC8-Service noch TODO“ war veraltet (`EinkaufslistenService`, 17 Tests). Vorher steht der kleine Verhaltens-PR unten an.
+Offen zur Abnahme: **PR Aufräumen Teil 2** (`chore/aufraeumen-teil2`). **Nach dem Merge: lokale `fooddatabase.db` mit `dotnet ef database update --project src/App` aktualisieren** (Migrationen `NaehrwertEinsZuEins` und `NaehrwertOptional`, letztere ändert nur den Snapshot). Die Liste der Überträge ist damit leer.
 
 **Korrektur zur Roadmap-Bezeichnung**: Bis 19.09.2026 stand hier „WP4 UC4". Laut `UI-PHASE-PLAN.md:156` besteht WP4 nur aus UC2/6/9/10 – **WP4 ist damit fertig**. UC4 gehört zu **WP5** (`UI-PHASE-PLAN.md:164`).
 
-1. **Nächster PR: Verhaltens-Überträge** (UI-Regel, Code zuerst):
-   - Tests: zwei `WaitForAssertion`-Wrapper um reine Interaktionen; eine Deckungslücke (eine Packungszeile vollständig prüfen); kein Test deckt den generischen `catch (Exception)` beim Speichern in `RezeptDetail.razor`.
-   - Code: Filterleiste flackert beim Laden (`@if (!lädt)`); `GetMhdText(int)` statt `Formatiere(DateTime)` lässt die Tagesrechnung in beiden Views stehen.
-   - Optional im selben PR: `LebensmittelKatalog.Nährwert` (`LebensmittelKatalog.cs:41`) auf `Nährwert?` umstellen. Fachlich optional, EF führt ihn im Snapshot als „required dependent“, ohne Laufzeit-Effekt (Test K1 in `NährwertLebensmittelSqliteTests`).
+1. **Nächstes Feature: WP6 – Dashboard, UI für UC7 (Verfallswarnungen) und UC8 (Einkaufsliste)** (UI-Regel, Code zuerst). Beide Services existieren (`EinkaufslistenService`, 17 Tests). Vor dem Planen am Code prüfen, was sie anbieten, nicht an dieser Datei.
 
-2. **Doku-Tabellen schwarz auf schwarz**: Auf UC2, UC6, UC8 und UC9 stehen die `<th>` ohne `<thead>`. Die Seiten-CSS setzt den Hintergrund auf `#000`, die weiße Schrift aus `shared.css` greift aber nur unter `thead`. Lösung: eine Regel in `shared.css` (`table th { color: var(--primary-light); }`) oder `<thead>`. UC7 ist im Aufräum-PR schon behoben.
+2. *(erledigt, Nummer frei)*
 
 3. **Kein Use-Case: Lagerbestand-Export.** Die frühere Bezeichnung „WP4 UC3“ war falsch, denn UC3 ist „Nährwerte verwalten“ (fertig). Laut `requirements/analysis.md` gehört Export/Import nicht zu v1.0.
 
@@ -51,13 +48,13 @@ Offen zur Abnahme: **PR Altlasten aufräumen** (`chore/altlasten-aufraeumen`). *
 
 ### Test-Status (verifiziert 2026-12-31, `dotnet test` vom Repo-Root, gezählt in Testfällen)
 ```
-Unit:          311 Testfälle ✅  (Services + Formatter)
-Integration:    19 Testfälle ✅  (2 EfRepository + 1 LagerortService/SQLite + 3 ProduktInstanz-Lagerort/SQLite + 8 Nährwert-Lebensmittel/SQLite + 5 LebensmittelUpdate/SQLite)
-UI (bUnit):    241 Testfälle ✅  (davon Rezept-UI 109)
+Unit:          318 Testfälle ✅  (Services + Formatter)
+Integration:    20 Testfälle ✅  (2 EfRepository + 1 LagerortService/SQLite + 3 ProduktInstanz-Lagerort/SQLite + 9 Nährwert-Lebensmittel/SQLite + 5 LebensmittelUpdate/SQLite)
+UI (bUnit):    244 Testfälle ✅  (davon Rezept-UI 110)
 ────────────────────────────────────
-TOTAL:         571 Testfälle ✅  (0 rot)
+TOTAL:         582 Testfälle ✅  (0 rot)
 ```
-UI-Aufschlüsselung: UC1 64 (Liste 20 · Form 23 · Detail 21) · UC2 26 · UC6 10 · UC9 8 · UC10 21 · NavMenu 6 · MainLayout 3 · Rezept-UI 109. Die UC1-Zahl war hier vorher veraltet (51) und ist jetzt gegen die Dateien gezählt.
+UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 23 · LebensmittelDetail 22 · LagerbestandBearbeiten 21 · ProduktInstanzForm 21 · VerbrauchListe 10 · LagerortListe 5 · LagerortForm 3 · NavMenu 6 · MainLayout 3 · Rezept-UI 110 (Detail 52 · Liste 23 · Form 20 · NährwertAnzeige 15). Die frühere Aufschlüsselung nach UC ging nicht auf (Summe 247 statt 241), deshalb jetzt pro Datei.
 
 ### Infrastruktur
 ```
@@ -109,7 +106,26 @@ UI-Aufschlüsselung: UC1 64 (Liste 20 · Form 23 · Detail 21) · UC2 26 · UC6 
 
 ---
 
-## ✅ ZULETZT FERTIGGESTELLT: Altlasten aufgeräumt (31.12.2026)
+## ✅ ZULETZT FERTIGGESTELLT: Aufräumen Teil 2 (31.12.2026)
+
+**Geliefert**:
+- **Models (TDD)**:
+  - `MhdTextFormatter.GetMhdText(DateTime)` rechnet über `.Date` gegen `DateTime.Today`. Die beiden Views rechnen nicht mehr selbst.
+  - Ein Verfallsdatum mit Uhrzeit von gestern zeigt jetzt „vor 1 Tag abgelaufen“ statt „Heute ablaufend“. Damit passt der Text zur roten Zeilenfärbung.
+  - `LebensmittelKatalog.Nährwert` ist `Nährwert?`. Migration `NaehrwertOptional` mit leerem Up/Down, nur der Snapshot ändert sich.
+- **UI**:
+  - Die Filterleiste auf `/lagerbestand` bleibt beim Laden stehen.
+  - Bei den Tests sind zwei `WaitForAssertion`-Wrapper entfernt.
+  - Neue Tests: vollständige Packungszeile samt Link, generischer Speicherfehler in `RezeptDetail` und die Filterleiste beim Laden.
+- **Doku**: Die Tabellenköpfe auf UC2/3/5/6/8/9/10 sind lesbar (Seiten-CSS). UC4 hat helle `th` und bleibt unverändert, `shared.css` ebenso. UC3, UC10 und die Overview sind nachgezogen. **571 → 582 Tests.**
+
+**Lauf**: Versuch 1 war `PASS`. Gemischte Schicht-Regel: roter Commit `547a222` (TDD), UI-Test-Commit `4170b4e`. Gegenprobe zur Filterleiste: Mit `@if (!lädt)` fällt genau der neue Test.
+
+**Prozess-Lehre**: Eine pauschale CSS-Lösung aus einer Notiz („eine Regel in `shared.css`“) erst gegen alle Seiten prüfen. Hier hätte sie UC4 weiß auf weiß gemacht.
+
+---
+
+## ✅ VORLETZT FERTIGGESTELLT: Altlasten aufgeräumt (31.12.2026)
 
 **Geliefert**:
 - **Code** (ohne Verhaltensänderung):
@@ -136,7 +152,7 @@ Weiter **571 Tests**, keine Testdatei geändert.
 
 ---
 
-## ✅ VORLETZT FERTIGGESTELLT: LebensmittelForm bindet an eine Kopie (31.12.2026)
+## ✅ FRÜHER FERTIGGESTELLT: LebensmittelForm bindet an eine Kopie (31.12.2026)
 
 **Geliefert**: `LebensmittelService.UpdateLebensmittelAsync` prüft jetzt zuerst und lädt erst danach die Entity per Id. Dann überträgt er `Name`, `Einheit` und `Kategorie` und speichert die geladene Instanz. Eine unbekannte Id wirft `ArgumentException`. Damit funktioniert Update auch mit einer losgelösten Kopie, ohne EF-Tracking-Konflikt im circuit-weiten Context. `LebensmittelForm` bindet im Bearbeiten-Modus an eine Kopie, deshalb hinterlassen Abbrechen und fehlgeschlagenes Speichern nichts in der DB. Ist die Id unbekannt oder schlägt das Laden fehl, erscheint eine Meldung ohne Formular (vorher Absturz bzw. leeres Formular, in `RezeptForm` ebenso behoben). Nach einem Speicherfehler bleibt „Speichern“ klickbar. Der tote `ValidationException`-catch ist samt Test entfernt. `RezeptService` nutzt `is null`. Die alte Notiz „Duplikat-Prüfung greift nicht“ war falsch, denn Lebensmittel haben keine Duplikat-Prüfung. Neue SQLite-Tests: `LebensmittelUpdateSqliteTests` (5). **550 → 571 Tests.**
 

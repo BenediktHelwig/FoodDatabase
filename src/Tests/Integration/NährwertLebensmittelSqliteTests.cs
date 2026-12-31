@@ -189,6 +189,21 @@ namespace FoodDatabase.Tests.Integration
             Assert.Equal(1, anzahl);
         }
 
+        [Fact]
+        public void Model_NährwertNavigationOfLebensmittelKatalog_IsNotRequiredDependent()
+        {
+            // Arrange
+            using FoodDatabaseContext context = new FoodDatabaseContext(_dbContextOptions);
+            INavigation navigation = context.Model.FindEntityType(typeof(LebensmittelKatalog))!
+                .FindNavigation(nameof(LebensmittelKatalog.Nährwert))!;
+
+            // Act
+            bool istRequiredDependent = navigation.ForeignKey.IsRequiredDependent;
+
+            // Assert
+            Assert.False(istRequiredDependent);
+        }
+
         public void Dispose()
         {
             _connection.Dispose();
