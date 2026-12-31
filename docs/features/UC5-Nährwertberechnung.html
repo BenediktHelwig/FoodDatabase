@@ -222,10 +222,10 @@ public class RezeptNährwertErgebnis
             <h3>Besonderheiten</h3>
             <p>Diese UC ist eine READ-ONLY Operation (keine Daten-Modifikation). Sie berechnet nur basierend auf vorhandenen Daten.</p>
 
-            <h3>Offene Fragen</h3>
+            <h3>Geklärt</h3>
             <ul>
-                <li>Sollen Nährwerte pro Portion berechnet werden (falls Rezept Portionengröße hat)?</li>
-                <li>Sollen die berechneten Nährwerte zwischengespeichert werden (cachen)?</li>
+                <li><strong>Pro Portion:</strong> Ja. <code>NährwertCalculator</code> teilt die Gesamtnährwerte durch <code>Rezept.Portionen</code>. <code>RezeptNährwertService.GetRezeptNährwerteAsync</code> liefert beide Werte in <code>RezeptNährwerteDto</code> (<code>GesamtnährwerteDto</code> und <code>ProPortionNährwerteDto</code>).</li>
+                <li><strong>Cache:</strong> Nein. Es gibt keinen Cache, die Nährwerte werden bei jedem Aufruf neu berechnet. <code>RezeptNährwertAnzeige</code> lädt sie nach Änderungen an den Zutaten neu.</li>
             </ul>
         </section>
 
