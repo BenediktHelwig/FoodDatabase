@@ -420,6 +420,26 @@ namespace FoodDatabase.Tests.Ui
         }
 
         [Fact]
+        public void Sollte_Kein_Formular_Zeigen_Wenn_Laden_Fehlschlaegt()
+        {
+            // Arrange
+            Mock<IRezeptService> mock = new();
+            mock.Setup(s => s.GetRezeptByIdAsync(1))
+                .ThrowsAsync(new InvalidOperationException("Verbindung verloren"));
+            Services.AddSingleton<IRezeptService>(mock.Object);
+
+            // Act
+            IRenderedComponent<RezeptForm> cut = RenderComponent<RezeptForm>(parameters => parameters.Add(p => p.Id, 1));
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.NotEmpty(cut.FindAll("[data-testid='alert-fehler']"));
+                Assert.Empty(cut.FindAll("form"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
         public void Sollte_Eingabe_Das_Geladene_Rezept_Nicht_Veraendern()
         {
             // Arrange

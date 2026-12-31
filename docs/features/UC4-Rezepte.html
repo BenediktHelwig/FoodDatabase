@@ -520,7 +520,7 @@ Test-Cases: 2 Tests
             <ul>
                 <li><strong>Liste</strong>: Suche über <code>SearchRezepteAsync</code>, „Alle“ lädt über <code>GetAllRezepteAsync</code>. Ein leerer Suchbegriff lädt alle Rezepte. Spalten: Name, Portionen, Zeit (min), Schwierigkeit, Aktionen. Löschen über ein Bestätigungs-Modal ruft <code>DeleteRezeptAsync</code> auf (Soft-Delete), danach wird neu geladen. Eine leere Liste zeigt einen Hinweis.</li>
                 <li><strong>Formular</strong>: Bindet an eine Kopie des geladenen Rezepts, nicht an die von EF getrackte Entity. Neu startet mit Portionen = 1 und Schwierigkeitsgrad Medium. Nach dem Speichern (Neu und Bearbeiten) geht es zu <code>/rezepte/{id}</code>. Abbrechen führt bei Neu zu <code>/rezepte</code>, bei Bearbeiten zu <code>/rezepte/{id}</code>.</li>
-                <li><strong>Fehlerpfade</strong>: <code>ValidationException</code>, <code>DuplicateRezeptException</code>, <code>NotFoundException</code> und <code>InvalidOperationException</code> werden als Fehlermeldung angezeigt, ohne Navigation.</li>
+                <li><strong>Fehlerpfade</strong>: <code>ValidationException</code>, <code>DuplicateRezeptException</code>, <code>NotFoundException</code> und <code>InvalidOperationException</code> werden als Fehlermeldung angezeigt, ohne Navigation. Schlägt das Laden im Bearbeiten-Modus fehl, zeigt das Formular nur die Meldung („Fehler beim Laden des Rezepts: …“) ohne <code>&lt;form&gt;</code>; ein leeres, klickbares Formular erscheint nicht mehr. „Rezept nicht gefunden“ verhält sich unverändert (Meldung, kein Formular).</li>
                 <li><strong>Schwierigkeitsgrad</strong>: Angezeigt deutsch (Leicht, Mittel, Schwer), gespeichert englisch (Easy, Medium, Hard). Die Zuordnung steht zentral in <code>Models/SchwierigkeitsgradAnzeige.cs</code>. Unbekannte Werte werden unverändert angezeigt.</li>
                 <li><strong>Detail</strong>: Zutaten in Positionsreihenfolge. Die Lebensmittelnamen kommen aus der Navigation <code>Lebensmittel</code>, die <code>FoodDatabaseContext</code> per <code>AutoInclude()</code> lädt. Fehlt sie, erscheint „Unbekanntes Lebensmittel“.</li>
                 <li><strong>Zutaten bearbeiten</strong>: Der Button <code>btn-zutaten-bearbeiten</code> schaltet die Tabelle in einen Bearbeitungsmodus, auch bei 0 Zutaten. Dort sind Menge, Einheit und Notizen jeder bestehenden Zeile editierbar; das Lebensmittel steht als Text da. Eine Eingabezeile (Lebensmittel-Dropdown nach Name sortiert, Menge, Einheit <code>g, ml, Stück, TL, EL, Tasse, Prise</code> mit Default <code>g</code>, Notiz) hängt per „+“ eine Zeile lokal ans Ende; dasselbe Lebensmittel darf mehrfach vorkommen. „Entfernen“ nimmt eine Zeile lokal heraus, auch die letzte. Alle Änderungen bleiben lokal, bis „Speichern“ sie schreibt; „Abbrechen“ verwirft sie ohne Service-Schreibaufruf.</li>
@@ -547,8 +547,8 @@ Test-Cases: 2 Tests
                 </tr>
                 <tr>
                     <td>RezeptFormTests.cs</td>
-                    <td>19</td>
-                    <td>Neu und Bearbeiten, Request-Inhalt, Navigation, Abbrechen, Fehlerpfade, Kopie-Bindung</td>
+                    <td>20</td>
+                    <td>Neu und Bearbeiten, Request-Inhalt, Navigation, Abbrechen, Fehlerpfade (inkl. <code>Sollte_Kein_Formular_Zeigen_Wenn_Laden_Fehlschlaegt</code>: Lade-Exception ohne <code>&lt;form&gt;</code>), Kopie-Bindung</td>
                 </tr>
                 <tr>
                     <td>RezeptDetailTests.cs</td>
@@ -562,7 +562,7 @@ Test-Cases: 2 Tests
                 </tr>
                 <tr>
                     <td><strong>Summe</strong></td>
-                    <td><strong>108 Testfälle (101 Methoden)</strong></td>
+                    <td><strong>109 Testfälle (102 Methoden)</strong></td>
                     <td></td>
                 </tr>
             </table>

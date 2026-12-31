@@ -133,9 +133,9 @@ namespace FoodDatabase.App.Services.Classes
             // Aktualisiere die Felder
             if (!string.IsNullOrEmpty(request.Name))
                 rezept.Name = request.Name;
-            if (request.Beschreibung != null)
+            if (request.Beschreibung is not null)
                 rezept.Beschreibung = request.Beschreibung;
-            if (request.Zubereitung != null)
+            if (request.Zubereitung is not null)
                 rezept.Zubereitung = request.Zubereitung;
             if (request.Portionen.HasValue)
                 rezept.Portionen = request.Portionen.Value;
@@ -174,7 +174,7 @@ namespace FoodDatabase.App.Services.Classes
             IEnumerable<Rezept> rezepte = await _repository.GetAllAsync();
             Rezept rezept = rezepte.FirstOrDefault(r => r.Id == rezeptId);
 
-            if (rezept == null)
+            if (rezept is null)
                 return false;
 
             return !rezept.IsArchived;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" modified="2026-06-19" agent="5.0" version="21.5.0" type="device">
   <diagram name="UC1 - Lebensmittel-Katalog Sequence" id="sequence-uc1">
-    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1000" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1300" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -31,35 +31,35 @@
         <mxCell id="line-user" value="" style="line;strokeWidth=2;direction=south;html=1;" edge="1" parent="1" source="actor-user" target="actor-user">
           <mxGeometry relative="1" as="geometry">
             <mxPoint as="sourcePoint" x="65" y="110"/>
-            <mxPoint as="targetPoint" x="65" y="900"/>
+            <mxPoint as="targetPoint" x="65" y="1230"/>
           </mxGeometry>
         </mxCell>
 
         <mxCell id="line-ui" value="" style="line;strokeWidth=2;direction=south;html=1;" edge="1" parent="1" source="actor-ui" target="actor-ui">
           <mxGeometry relative="1" as="geometry">
             <mxPoint as="sourcePoint" x="250" y="110"/>
-            <mxPoint as="targetPoint" x="250" y="900"/>
+            <mxPoint as="targetPoint" x="250" y="1230"/>
           </mxGeometry>
         </mxCell>
 
         <mxCell id="line-service" value="" style="line;strokeWidth=2;direction=south;html=1;" edge="1" parent="1" source="actor-service" target="actor-service">
           <mxGeometry relative="1" as="geometry">
             <mxPoint as="sourcePoint" x="460" y="110"/>
-            <mxPoint as="targetPoint" x="460" y="900"/>
+            <mxPoint as="targetPoint" x="460" y="1230"/>
           </mxGeometry>
         </mxCell>
 
         <mxCell id="line-repo" value="" style="line;strokeWidth=2;direction=south;html=1;" edge="1" parent="1" source="actor-repo" target="actor-repo">
           <mxGeometry relative="1" as="geometry">
             <mxPoint as="sourcePoint" x="655" y="110"/>
-            <mxPoint as="targetPoint" x="655" y="900"/>
+            <mxPoint as="targetPoint" x="655" y="1230"/>
           </mxGeometry>
         </mxCell>
 
         <mxCell id="line-db" value="" style="line;strokeWidth=2;direction=south;html=1;" edge="1" parent="1" source="actor-db" target="actor-db">
           <mxGeometry relative="1" as="geometry">
             <mxPoint as="sourcePoint" x="840" y="120"/>
-            <mxPoint as="targetPoint" x="840" y="900"/>
+            <mxPoint as="targetPoint" x="840" y="1230"/>
           </mxGeometry>
         </mxCell>
 
@@ -149,7 +149,7 @@
         </mxCell>
 
         <!-- Scenario: SEARCH & UPDATE -->
-        <mxCell id="label-search" value="SCENARIO 2: Lebensmittel suchen und aktualisieren" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#000000;backgroundColor=#ffffcc;" vertex="1" parent="1">
+        <mxCell id="label-search" value="SCENARIO 2: Lebensmittel suchen" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#000000;backgroundColor=#ffffcc;" vertex="1" parent="1">
           <mxGeometry x="50" y="530" width="400" height="30" as="geometry"/>
         </mxCell>
 
@@ -209,9 +209,98 @@
           </mxGeometry>
         </mxCell>
 
+        <!-- Scenario: UPDATE -->
+        <mxCell id="label-update" value="SCENARIO 3: Lebensmittel bearbeiten (Formular arbeitet auf einer Kopie)" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#000000;backgroundColor=#ffffcc;" vertex="1" parent="1">
+          <mxGeometry x="50" y="800" width="500" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="msg20" value="1: GetLebensmittelByIdAsync(5)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;dashed=0;rounded=0;fontSize=9;strokeWidth=2;" edge="1" parent="1" source="actor-ui" target="actor-service">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="250" y="860" as="sourcePoint"/>
+            <mxPoint x="460" y="860" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg21" value="2: GetByIdAsync(5)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;dashed=0;rounded=0;fontSize=9;strokeWidth=2;" edge="1" parent="1" source="actor-service" target="actor-repo">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="460" y="890" as="sourcePoint"/>
+            <mxPoint x="655" y="890" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg22" value="3: getrackte Entity (EF-Context)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-repo" target="actor-service">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="655" y="920" as="sourcePoint"/>
+            <mxPoint x="460" y="920" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg23" value="4: LebensmittelKatalog {ID=5, ...}" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-ui">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="460" y="950" as="sourcePoint"/>
+            <mxPoint x="250" y="950" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg24" value="5: Kopie binden: new LebensmittelKatalog {Id, Name, Einheit, Kategorie}" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-ui" target="actor-ui">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="250" y="980" as="sourcePoint"/>
+            <mxPoint x="310" y="980" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg25" value="6: UpdateLebensmittelAsync(kopie)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;dashed=0;rounded=0;fontSize=9;strokeWidth=2;" edge="1" parent="1" source="actor-ui" target="actor-service">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="250" y="1010" as="sourcePoint"/>
+            <mxPoint x="460" y="1010" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg26" value="7: Validierung (Id, Name, Einheit) vor dem Laden" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-service">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="460" y="1040" as="sourcePoint"/>
+            <mxPoint x="520" y="1040" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg27" value="8: GetByIdAsync(kopie.Id)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;dashed=0;rounded=0;fontSize=9;strokeWidth=2;" edge="1" parent="1" source="actor-service" target="actor-repo">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="460" y="1070" as="sourcePoint"/>
+            <mxPoint x="655" y="1070" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg28" value="9: Name, Einheit, Kategorie auf geladene Instanz kopieren" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-service">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="460" y="1100" as="sourcePoint"/>
+            <mxPoint x="520" y="1100" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg29" value="10: UpdateAsync(geladen)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;dashed=0;rounded=0;fontSize=9;strokeWidth=2;" edge="1" parent="1" source="actor-service" target="actor-repo">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="460" y="1130" as="sourcePoint"/>
+            <mxPoint x="655" y="1130" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg30" value="11: UPDATE LebensmittelKatalog SET ... WHERE Id = 5" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;dashed=0;rounded=0;fontSize=9;strokeWidth=2;" edge="1" parent="1" source="actor-repo" target="actor-db">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="655" y="1160" as="sourcePoint"/>
+            <mxPoint x="840" y="1160" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg31" value="12: Unbekannte Id: ArgumentException &quot;Lebensmittel mit ID {id} nicht gefunden.&quot; (kein UpdateAsync)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-ui">
+          <mxGeometry width="100" relative="1" as="geometry">
+            <mxPoint x="460" y="1190" as="sourcePoint"/>
+            <mxPoint x="250" y="1190" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
         <!-- Legend -->
         <mxCell id="legend" value="Legend: ─→ = Synchroner Aufruf | ⤴ = Rückgabewert | ⚙ = Interne Validierung | ✓ = Erfolg" style="text;html=1;align=left;verticalAlign=top;fontSize=9;fontStyle=italic;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="50" y="880" width="800" height="30" as="geometry"/>
+          <mxGeometry x="50" y="1250" width="800" height="30" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>

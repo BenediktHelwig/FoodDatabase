@@ -3,7 +3,7 @@
 **Datum**: 2026-07-12  
 **Status**: ✅ COMPLETE  
 **Komponenten**: 3 Blazor-Komponenten (UCI UI)  
-**Tests**: 51 bUnit-Tests total  
+**Tests**: 64 bUnit-Tests total (Stand 2026-12-31, gezählt gegen die Testdateien)  
 **Validierung**: Alle Komponenten dokumentiert mit Inline-Kommentaren (NON-OBVIOUS Logik)
 
 ---
@@ -13,9 +13,9 @@
 | Component | Datei | Zeilen | Test-Datei | Tests | Zweck |
 |-----------|-------|--------|------------|-------|-------|
 | LebensmittelListe | `LebensmittelListe.razor` | 226 | `LebensmittelListeTests.cs` | 20 | Tabelle mit Suche, Löschen, Navigation |
-| LebensmittelForm | `LebensmittelForm.razor` | 150 | `LebensmittelFormTests.cs` | 16 | Neu/Bearbeiten-Formular mit Validierung |
-| LebensmittelDetail | `LebensmittelDetail.razor` | 278 | `LebensmittelDetailTests.cs` | 15 | Detail-View + Nährwert-Edit |
-| **TOTAL** | | **654** | | **51** | |
+| LebensmittelForm | `LebensmittelForm.razor` | 167 | `LebensmittelFormTests.cs` | 23 | Neu/Bearbeiten-Formular mit Validierung |
+| LebensmittelDetail | `LebensmittelDetail.razor` | 368 | `LebensmittelDetailTests.cs` | 21 | Detail-View + Nährwert-Edit |
+| **TOTAL** | | **761** | | **64** | |
 
 ---
 
@@ -191,7 +191,7 @@ private async Task LöschenBestätigt()
 
 ### Komponenten-Methoden (3)
 
-#### 1. `OnInitializedAsync()` (Zeilen 92-114)
+#### 1. `OnInitializedAsync()`
 ```csharp
 protected override async Task OnInitializedAsync()
 {
@@ -200,10 +200,21 @@ protected override async Task OnInitializedAsync()
         lädt = true;
         try
         {
-            lebensmittel = await LebensmittelService.GetLebensmittelByIdAsync(Id);
+            LebensmittelKatalog geladen = await LebensmittelService.GetLebensmittelByIdAsync(Id);
+            if (geladen is null)
+            {
+                nichtGefunden = true;
+                fehler = "Lebensmittel nicht gefunden.";
+            }
+            else
+            {
+                // Eigene Kopie: die getrackte EF-Entity darf nie an Eingabefelder gebunden werden
+                lebensmittel = new LebensmittelKatalog { Id = geladen.Id, Name = geladen.Name, Einheit = geladen.Einheit, Kategorie = geladen.Kategorie };
+            }
         }
         catch (Exception ex)
         {
+            nichtGefunden = true;
             fehler = $"Fehler beim Laden des Lebensmittels: {ex.Message}";
         }
         finally
@@ -218,10 +229,11 @@ protected override async Task OnInitializedAsync()
 }
 ```
 - **Zweck**: Mode erkennen (Neu vs. Bearbeiten) + Daten laden
-- **Error-Handling**: ✅ Try-Catch bei Datenladen
+- **Kopie-Bindung**: ✅ Das Formular bindet an eine eigene Kopie (`Id`, `Name`, `Einheit`, `Kategorie`), nie an das Objekt des Service. Abbrechen und ein fehlgeschlagenes Speichern lassen die gespeicherte Entity unberührt.
+- **Error-Handling**: ✅ Try-Catch bei Datenladen; bei `null` („Lebensmittel nicht gefunden.“) und bei einer Lade-Exception erscheint die Meldung (`alert-fehler`) ohne `<form>`
 - **Instanziierung**: ✅ Expliziter Typ: `LebensmittelKatalog lebensmittel = new LebensmittelKatalog()` → Code-Style ✅
 
-#### 2. `SpeichernAsync()` (Zeilen 116-148)
+#### 2. `SpeichernAsync()`
 ```csharp
 private async Task SpeichernAsync()
 {
@@ -240,11 +252,6 @@ private async Task SpeichernAsync()
 
         NavigationManager.NavigateTo("/lebensmittel");
     }
-    catch (ValidationException ex)
-    {
-        fehler = $"Validierungsfehler: {ex.Message}";
-        lädt = false;
-    }
     catch (ArgumentException ex)
     {
         fehler = $"Eingabefehler: {ex.Message}";
@@ -258,14 +265,17 @@ private async Task SpeichernAsync()
 }
 ```
 - **Zweck**: Create vs. Update je nach Mode + Navigation bei Erfolg
-- **Error-Handling**: ✅ Drei spezifische Exception-Typen:
-  1. `ValidationException` → Validierungsfehler
-  2. `ArgumentException` → Eingabefehler (z.B. ungültige Einheit)
-  3. `Exception` (Fallback) → Allgemeine Fehler
+- **Error-Handling**: ✅ Zwei Exception-Zweige:
+  1. `ArgumentException` (auch `ArgumentNullException`) → „Eingabefehler: …“ (z.B. ungültige Einheit, unbekannte Id)
+  2. `Exception` (Fallback) → „Fehler beim Speichern: …“
+  Ein `ValidationException`-Zweig entfällt: `System.ComponentModel.DataAnnotations` wirft der Service nie.
+- **Wiederholung**: ✅ „Speichern“ ist nach einem Fehler nicht gesperrt (`disabled` hängt nur an `lädt`); ein zweiter Submit ruft den Service erneut auf
 - **UX**: ✅ Nach Speichern → Navigation zurück zu `/lebensmittel`
 - **Code-Style**: ✅ Code-Style Prinzipien beachtet
 
-### bUnit-Tests (16)
+### bUnit-Tests (23)
+
+Die Tabelle nennt die Tests nach Zweck; die maßgeblichen Namen stehen in `LebensmittelFormTests.cs`.
 
 | Test | Zweck |
 |------|-------|
@@ -282,11 +292,18 @@ private async Task SpeichernAsync()
 | `Sollte_Lebensmittel_Speichern_Bei_Neu` | CreateLebensmittelAsync() wird aufgerufen bei Id=0 |
 | `Sollte_Lebensmittel_Aktualisieren_Bei_Bearbeiten` | UpdateLebensmittelAsync() wird aufgerufen bei Id>0 |
 | `Sollte_Nach_Speichern_Navigieren` | NavigationManager.NavigateTo("/lebensmittel") nach Speichern |
-| `Sollte_Fehler_Bei_Validierungsexception_Zeigen` | ValidationException → Fehler-Alert |
+| `Sollte_Geliefertes_Objekt_Nach_Eingabe_Ohne_Speichern_Nicht_Veraendern` | Das vom Service gelieferte Objekt bleibt nach Eingabe unverändert (Kopie-Bindung) |
+| `Sollte_Update_Mit_Anderem_Objekt_Und_Neuen_Werten_Aufrufen` | `UpdateLebensmittelAsync` erhält ein anderes Objekt mit den neuen Werten |
+| `Sollte_Nicht_Gefunden_Ohne_Formular_Anzeigen_Wenn_Service_Null_Liefert` | `null` → „Lebensmittel nicht gefunden.“ ohne `<form>` |
+| `Sollte_Kein_Formular_Zeigen_Wenn_Laden_Fehlschlaegt` | Lade-Exception → Meldung ohne `<form>` |
+| `Sollte_Speichern_Button_Nach_Argument_Exception_Nicht_Sperren` | „Speichern“ bleibt nach `ArgumentException` aktiv |
+| `Sollte_Speichern_Button_Nach_Generischem_Fehler_Nicht_Sperren` | „Speichern“ bleibt nach generischem Fehler aktiv |
+| `Sollte_Zweiten_Submit_Nach_Fehler_An_Service_Weitergeben` | Zweiter Submit ruft den Service erneut auf |
+| `Sollte_Eingabefehler_Anzeigen_Bei_ArgumentNullException` | `ArgumentNullException` → „Eingabefehler: …“ |
 | `Sollte_Fehler_Bei_Argumentexception_Zeigen` | ArgumentException → Fehler-Alert |
 | `Sollte_Fehler_Bei_Allgemeiner_Exception_Zeigen` | Exception → Fehler-Alert |
 
-**Coverage**: ✅ 16/16 Tests — NEU VS. BEARBEITEN + FEHLERBEHANDLUNG VOLLSTÄNDIG
+**Coverage**: ✅ 23/23 Tests — NEU VS. BEARBEITEN + KOPIE-BINDUNG + FEHLERBEHANDLUNG VOLLSTÄNDIG
 
 ---
 
@@ -390,7 +407,9 @@ private async Task NährwertSpeichernAsync()
   2. `InvalidOperationException` → Business-Logic Fehler
   3. `Exception` → Fallback
 
-### bUnit-Tests (15)
+### bUnit-Tests (21)
+
+Die Tabelle listet die ursprünglichen Tests; die maßgeblichen Namen stehen in `LebensmittelDetailTests.cs`.
 
 | Test | Zweck |
 |------|-------|
@@ -410,7 +429,7 @@ private async Task NährwertSpeichernAsync()
 | `Sollte_Nährwert_Aktualisieren_Service_Aufrufen` | NährwertService.UpdateNährwertAsync() bei bestehender |
 | `Sollte_Fehler_Bei_Nährwert_Speichern_Zeigen` | Fehler-Alert (fehlerNährwert) bei Exception |
 
-**Coverage**: ✅ 15/15 Tests — ALLE WORKFLOWS + FEHLERBEHANDLUNG
+**Coverage**: ✅ 21/21 Tests — ALLE WORKFLOWS + FEHLERBEHANDLUNG
 
 ---
 
@@ -423,7 +442,7 @@ private async Task NährwertSpeichernAsync()
 | **Null-Safety** | ✅ | `is null` / `is not null` Patterns durchgehend (Code-Style Standard ✅) |
 | **Code-Style** | ✅ | Explizite Typen, keine `var` bei Instanzerstellung, KISS-Prinzip |
 | **Test-Konstruktion** | ✅ | Arrange/Act/Assert klar + Mock-Patterns + WaitForAssertion für async Tests |
-| **Test-Abdeckung** | ✅ | 20 + 16 + 15 = 51 Tests (Happy Path + Error Cases + Edge Cases) |
+| **Test-Abdeckung** | ✅ | 20 + 23 + 21 = 64 Tests (Happy Path + Error Cases + Edge Cases) |
 | **Konsistenz** | ✅ | Alle Komponenten folgen gleichem Pattern (Service → Mock → Test) |
 
 **RESULTAT**: ✅ **UC1 WP4 UI-Schicht — CODE-DOKUMENTATION KOMPLETT**

@@ -158,6 +158,8 @@
         }
         catch (Exception ex)
         {
+            // Ohne Ladedaten bliebe ein leeres, klickbares Formular: wie „nicht gefunden“ ausblenden.
+            nichtGefunden = true;
             fehler = $"Fehler beim Laden des Rezepts: {ex.Message}";
         }
         finally

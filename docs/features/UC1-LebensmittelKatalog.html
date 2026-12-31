@@ -88,9 +88,20 @@
             <ol>
                 <li>Benutzer sucht Lebensmittel in Liste</li>
                 <li>Klickt "Bearbeiten"</li>
+                <li>Das Formular lädt das Lebensmittel und bindet seine Felder an eine <strong>eigene Kopie</strong> (<code>Id</code>, <code>Name</code>, <code>Einheit</code>, <code>Kategorie</code>); die vom Service gelieferte, von EF getrackte Entity bleibt unberührt</li>
                 <li>Ändert Daten (z.B. Kategorie)</li>
-                <li>System speichert Änderungen</li>
+                <li>„Speichern“: <code>UpdateLebensmittelAsync(kopie)</code> validiert zuerst Id, Name und Einheit, lädt dann die Entity per <code>GetByIdAsync</code>, überträgt <code>Name</code>, <code>Einheit</code> und <code>Kategorie</code> darauf und speichert sie. <code>ErstelltAm</code> und <code>Nährwert</code> bleiben unverändert</li>
+                <li>„Abbrechen“ oder ein fehlgeschlagenes Speichern lassen die Datenbank unverändert, auch wenn später ein anderer Service im selben Context <code>SaveChanges</code> aufruft</li>
             </ol>
+
+            <h3>Fehlerzustände beim Bearbeiten</h3>
+            <ul>
+                <li><strong>Unbekannte Id im Service</strong>: <code>ArgumentException</code> „Lebensmittel mit ID {id} nicht gefunden.“, <code>UpdateAsync</code> wird nicht aufgerufen</li>
+                <li><strong>Ungültige Eingabe</strong> (Id ≤ 0, leerer Name, ungültige Einheit): <code>ArgumentNullException</code> bzw. <code>ArgumentException</code>, bevor etwas geladen oder verändert wird. Das Formular zeigt „Eingabefehler: …“</li>
+                <li><strong>Sonstiger Speicherfehler</strong>: „Fehler beim Speichern: …“. „Speichern“ bleibt aktiv (<code>disabled</code> hängt nur am Lade-Zustand), ein zweiter Submit ruft den Service erneut auf</li>
+                <li><strong>Formular, Id nicht vorhanden</strong>: Liefert der Service <code>null</code>, zeigt das Formular „Lebensmittel nicht gefunden.“ ohne <code>&lt;form&gt;</code></li>
+                <li><strong>Formular, Ladefehler</strong>: Bei einer Lade-Exception erscheint „Fehler beim Laden des Lebensmittels: …“, ebenfalls ohne <code>&lt;form&gt;</code></li>
+            </ul>
         </section>
 
         <!-- Service Interface -->
@@ -102,7 +113,7 @@ public interface ILebensmittelService {
     Task&lt;LebensmittelKatalog&gt; CreateLebensmittelAsync(LebensmittelKatalog lebensmittel);
     Task&lt;LebensmittelKatalog&gt; GetLebensmittelByIdAsync(int id);
     Task&lt;List&lt;LebensmittelKatalog&gt;&gt; GetAllLebensmittelAsync();
-    Task UpdateLebensmittelAsync(LebensmittelKatalog lebensmittel);
+    Task&lt;LebensmittelKatalog&gt; UpdateLebensmittelAsync(LebensmittelKatalog lebensmittel);
     Task DeleteLebensmittelAsync(int id);
     Task&lt;List&lt;LebensmittelKatalog&gt;&gt; SearchLebensmittelAsync(string searchTerm);
 }
@@ -112,7 +123,7 @@ public interface ILebensmittelService {
         <!-- Test Coverage -->
         <section class="section">
             <h2>✅ Test Coverage</h2>
-            <p><strong>LebensmittelServiceTests.cs: 19 Unit Tests (100% PASSING ✅)</strong></p>
+            <p><strong>LebensmittelServiceTests.cs: 27 Testfälle (gezählt gegen die Testdatei, 100% PASSING ✅)</strong></p>
 
             <h3>CREATE Tests (4)</h3>
             <ul class="checklist">
@@ -130,11 +141,29 @@ public interface ILebensmittelService {
                 <li>✅ T8: GetAllLebensmittel_WhenEmpty_ShouldReturnEmptyList</li>
             </ul>
 
-            <h3>UPDATE Tests (3)</h3>
+            <h3>UPDATE Tests (11)</h3>
             <ul class="checklist">
                 <li>✅ T9: UpdateLebensmittel_WithValidData_ShouldReturnUpdatedLebensmittel</li>
                 <li>✅ T10: UpdateLebensmittel_WithEmptyName_ShouldThrowException</li>
-                <li>✅ T11: UpdateLebensmittel_WithNonExistentId_ShouldThrowException</li>
+                <li>✅ UpdateLebensmittel_WithEmptyName_ShouldNotLoadNorUpdate</li>
+                <li>✅ UpdateLebensmittel_WithInvalidEinheit_ShouldNotLoadNorUpdate</li>
+                <li>✅ UpdateLebensmittel_WithIdZero_ShouldNotLoadNorUpdate</li>
+                <li>✅ T11 (neu gefasst): UpdateLebensmittel_WithNonExistentId_ShouldThrowArgumentException</li>
+                <li>✅ UpdateLebensmittel_WithNonExistentId_ShouldNotCallUpdate</li>
+                <li>✅ UpdateLebensmittel_WithDetachedCopy_ShouldPassLoadedInstanceToRepository</li>
+                <li>✅ UpdateLebensmittel_WithDetachedCopy_ShouldTransferNameEinheitKategorie</li>
+                <li>✅ UpdateLebensmittel_WithDetachedCopy_ShouldKeepErstelltAmAndNährwert</li>
+                <li>✅ UpdateLebensmittel_WithTrackedInstance_ShouldStillUpdate</li>
+            </ul>
+
+            <h3>SQLite-Integration: Update (5)</h3>
+            <p>LebensmittelUpdateSqliteTests.cs, echter <code>EfRepository</code> und ein Context für Laden und Speichern (wie ein Circuit):</p>
+            <ul class="checklist">
+                <li>✅ UpdateLebensmittel_WithDetachedCopyOfTrackedEntity_ShouldPersistNewValues</li>
+                <li>✅ UpdateLebensmittel_WithDetachedCopyOfTrackedEntity_ShouldKeepErstelltAm</li>
+                <li>✅ EditedCopyWithoutUpdate_ThenSaveChanges_ShouldLeaveDatabaseUnchanged</li>
+                <li>✅ UpdateLebensmittel_WithInvalidEinheit_ThenSaveChanges_ShouldLeaveDatabaseUnchanged</li>
+                <li>✅ UpdateLebensmittel_WithUnknownId_ShouldThrowArgumentException</li>
             </ul>
 
             <h3>DELETE Tests (3)</h3>
@@ -153,7 +182,7 @@ public interface ILebensmittelService {
                 <li>✅ T19: (Additional edge case validation)</li>
             </ul>
 
-            <p class="coverage"><strong>Coverage: 100% ✅ | Passing: 19/19 | Status: PRODUCTION-READY</strong></p>
+            <p class="coverage"><strong>Coverage: 100% ✅ | Passing: 27/27 Service + 5/5 SQLite | Status: PRODUCTION-READY</strong></p>
         </section>
 
         <!-- Dependencies -->
@@ -172,7 +201,7 @@ public interface ILebensmittelService {
         <!-- UI Components (WP4) -->
         <section class="section">
             <h2>🎨 UI-Komponenten (WP4 UC1)</h2>
-            <p><strong>Status</strong>: ✅ COMPLETE – 3 Blazor-Komponenten + 51 bUnit-Tests</p>
+            <p><strong>Status</strong>: ✅ COMPLETE – 3 Blazor-Komponenten + 64 bUnit-Tests</p>
 
             <h3>1. LebensmittelListe.razor (Tabelle mit Suche & Löschen)</h3>
             <ul>
@@ -195,7 +224,7 @@ public interface ILebensmittelService {
             <h3>2. LebensmittelForm.razor (Neu/Bearbeiten-Formular)</h3>
             <ul>
                 <li><strong>Routes</strong>: <code>/lebensmittel/neu</code> (Create) | <code>/lebensmittel/{Id:int}/bearbeiten</code> (Update)</li>
-                <li><strong>Zeilen</strong>: 150</li>
+                <li><strong>Zeilen</strong>: 167</li>
                 <li><strong>Funktion</strong>: EditForm für Lebensmittel-Eingabe mit Validierung</li>
                 <li><strong>Felder</strong>:
                     <ul>
@@ -207,20 +236,21 @@ public interface ILebensmittelService {
                 <li><strong>Features</strong>:
                     <ul>
                         <li>✅ Mode-Detection (Neu vs. Bearbeiten je nach URL)</li>
-                        <li>✅ Daten-Preload bei Edit-Mode</li>
+                        <li>✅ Daten-Preload bei Edit-Mode; das Formular bindet an eine eigene Kopie, nicht an das Objekt des Service</li>
+                        <li>✅ „Lebensmittel nicht gefunden.“ bzw. Lademeldung ohne <code>&lt;form&gt;</code> bei <code>null</code> oder Lade-Exception</li>
                         <li>✅ DataAnnotationsValidator für Validierung</li>
                         <li>✅ Loading-State während Speichern</li>
-                        <li>✅ Spezifische Exception-Handling (ValidationException, ArgumentException)</li>
+                        <li>✅ Exception-Handling: ArgumentException (auch ArgumentNullException) als „Eingabefehler“, sonstige als „Fehler beim Speichern“; „Speichern“ bleibt danach aktiv</li>
                         <li>✅ Navigation zurück zu Liste nach Speichern</li>
                     </ul>
                 </li>
-                <li><strong>Tests</strong>: 16 bUnit-Tests (Mode-Detection, Datenladen, Speichern, Fehlerbehandlung)</li>
+                <li><strong>Tests</strong>: 23 bUnit-Tests (Mode-Detection, Datenladen, Kopie-Bindung, Speichern, Fehlerbehandlung, Wiederholung nach Fehler). Der frühere Test <code>Sollte_Validation_Exception_Anzeigen</code> entfällt mit dem catch-Zweig, den der Service nie auslöst</li>
             </ul>
 
             <h3>3. LebensmittelDetail.razor (Detail-View + Nährwert-Edit)</h3>
             <ul>
                 <li><strong>Route</strong>: <code>/lebensmittel/{Id:int}</code></li>
-                <li><strong>Zeilen</strong>: 278</li>
+                <li><strong>Zeilen</strong>: 368</li>
                 <li><strong>Funktion</strong>: Detail-Ansicht + inline Nährwert-Editor</li>
                 <li><strong>Cards</strong>:
                     <ul>
@@ -247,7 +277,7 @@ public interface ILebensmittelService {
                         <li>✅ "Kein Nährwert definiert" Message + Create-Link</li>
                     </ul>
                 </li>
-                <li><strong>Tests</strong>: 15 bUnit-Tests (Rendering, Datenladen, Nährwert-Speichern, Fehlerbehandlung)</li>
+                <li><strong>Tests</strong>: 21 bUnit-Tests (Rendering, Datenladen, Nährwert-Speichern, Fehlerbehandlung)</li>
             </ul>
 
             <h3>Bug-Fix: @onclick Event-Handler (2026-08-08)</h3>
@@ -290,15 +320,15 @@ public interface ILebensmittelService {
                 </tr>
                 <tr>
                     <td><strong>Service-Tests</strong></td>
-                    <td>✅ 19/19 PASSING (LebensmittelService CRUD)</td>
+                    <td>✅ 27/27 PASSING (LebensmittelService CRUD) + 5/5 SQLite-Integration (Update)</td>
                 </tr>
                 <tr>
                     <td><strong>UI-Tests</strong></td>
-                    <td>✅ 51/51 PASSING (LebensmittelListe/Form/Detail bUnit-Tests)</td>
+                    <td>✅ 64/64 PASSING (LebensmittelListe 20 + Form 23 + Detail 21 bUnit-Tests)</td>
                 </tr>
                 <tr>
                     <td><strong>Total Tests</strong></td>
-                    <td>✅ 70/70 PASSING</td>
+                    <td>✅ 96/96 PASSING</td>
                 </tr>
                 <tr>
                     <td><strong>Service Layer</strong></td>
@@ -323,10 +353,11 @@ public interface ILebensmittelService {
         <section class="section">
             <h2>🔄 Sequence Diagramm</h2>
             <p><strong>Verfügbar unter:</strong> <code>diagrams/sequence-uc1-lebensmittel.drawio</code></p>
-            <p>Das Sequenzdiagramm zeigt zwei Hauptszenarien:</p>
+            <p>Das Sequenzdiagramm zeigt drei Hauptszenarien:</p>
             <ul>
                 <li><strong>Scenario 1:</strong> Lebensmittel erstellen (Happy Path)</li>
-                <li><strong>Scenario 2:</strong> Lebensmittel suchen und aktualisieren</li>
+                <li><strong>Scenario 2:</strong> Lebensmittel suchen</li>
+                <li><strong>Scenario 3:</strong> Lebensmittel bearbeiten (Formular-Kopie, laden, Felder übertragen, <code>UpdateAsync</code>; unbekannte Id → <code>ArgumentException</code>)</li>
             </ul>
             <p>Detailliert: Benutzer → UI → Service (Validierung) → Repository → SQLite DB</p>
         </section>
@@ -427,7 +458,7 @@ IRepository&lt;LebensmittelKatalog&gt;
                 <li>✅ <strong>Async/Await:</strong> Durchgehend → Production-ready, Non-blocking I/O</li>
                 <li>✅ <strong>Validierungen:</strong> Service-Ebene (nicht DB-Ebene) → Bessere Fehlerbehandlung</li>
                 <li>✅ <strong>KISS Prinzip:</strong> Keine Over-Engineering, Simple & Clear Code</li>
-                <li>✅ <strong>Fehlerbehandlung:</strong> ArgumentNullException, ArgumentException, KeyNotFoundException</li>
+                <li>✅ <strong>Fehlerbehandlung:</strong> ArgumentNullException, ArgumentException (auch bei unbekannter Id im Update)</li>
                 <li>⏳ <strong>Blazor UI:</strong> LebensmittelPage.razor müssen noch erstellt werden</li>
                 <li>⏳ <strong>REST API:</strong> Controller noch implementieren</li>
             </ul>
@@ -439,7 +470,7 @@ IRepository&lt;LebensmittelKatalog&gt;
 
         <!-- Footer -->
         <footer>
-            <p>Zuletzt aktualisiert: 2026-08-08 | Status: ✅ Complete & Tested (70/70 Tests Passing: 19 Service + 51 UI, @onclick Bug-Fix dokumentiert) | Doc Version: 3.1
+            <p>Zuletzt aktualisiert: 2026-12-31 | Status: ✅ Complete & Tested (96/96 Tests Passing: 27 Service + 5 SQLite + 64 UI, @onclick Bug-Fix dokumentiert) | Doc Version: 3.1
             <p><a href="../architecture-overview.html">← Zurück zur Übersicht</a></p>
         </footer>
     </div>
