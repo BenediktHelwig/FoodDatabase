@@ -289,8 +289,7 @@ namespace FoodDatabase.App.Migrations
 
             modelBuilder.Entity("FoodDatabase.App.Models.LebensmittelKatalog", b =>
                 {
-                    b.Navigation("Nährwert")
-                        .IsRequired();
+                    b.Navigation("Nährwert");
                 });
 
             modelBuilder.Entity("FoodDatabase.App.Models.Rezept", b =>
