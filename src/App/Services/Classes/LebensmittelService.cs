@@ -87,11 +87,14 @@ namespace FoodDatabase.App.Services.Classes
 
         /// <summary>
         /// Aktualisiert ein bestehendes Lebensmittel mit Validierungen.
+        /// Validiert zuerst, lädt dann die Entity per ID und überträgt Name, Einheit und Kategorie darauf.
+        /// So funktioniert der Aufruf mit einer losgelösten Kopie (Formular) genauso wie mit der getrackten Instanz;
+        /// ErstelltAm und Nährwert bleiben unberührt, und bei ungültiger Eingabe wird nichts geladen oder verändert.
         /// </summary>
-        /// <param name="lebensmittel">Das zu aktualisierendes Lebensmittel mit allen Feldern inkl. ID.</param>
-        /// <returns>Das aktualisierte Lebensmittel.</returns>
+        /// <param name="lebensmittel">Das Lebensmittel mit den neuen Werten und der ID des Eintrags.</param>
+        /// <returns>Das aktualisierte (geladene) Lebensmittel.</returns>
         /// <exception cref="ArgumentNullException">Wenn lebensmittel oder Name null/leer ist.</exception>
-        /// <exception cref="ArgumentException">Wenn ID <= 0, Name leer, oder Einheit ungültig ist.</exception>
+        /// <exception cref="ArgumentException">Wenn ID <= 0, Name leer, Einheit ungültig oder kein Lebensmittel mit dieser ID vorhanden ist.</exception>
         public async Task<LebensmittelKatalog> UpdateLebensmittelAsync(LebensmittelKatalog lebensmittel)
         {
             ValidateLebensmittel(lebensmittel);
@@ -105,7 +108,17 @@ namespace FoodDatabase.App.Services.Classes
             if (!IsValidEinheit(lebensmittel.Einheit))
                 throw new ArgumentException($"Ungültige Einheit: {lebensmittel.Einheit}");
 
-            return await _repository.UpdateAsync(lebensmittel);
+            LebensmittelKatalog geladen = await _repository.GetByIdAsync(lebensmittel.Id);
+            if (geladen is null)
+                throw new ArgumentException($"Lebensmittel mit ID {lebensmittel.Id} nicht gefunden.");
+
+            // Felder auf die geladene Instanz übertragen: Der Context trackt sie bereits, ein Update der Kopie
+            // würde an der doppelten Id scheitern.
+            geladen.Name = lebensmittel.Name;
+            geladen.Einheit = lebensmittel.Einheit;
+            geladen.Kategorie = lebensmittel.Kategorie;
+
+            return await _repository.UpdateAsync(geladen);
         }
 
         /// <summary>
