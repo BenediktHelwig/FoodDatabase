@@ -33,7 +33,7 @@ namespace FoodDatabase.App.Services.Classes
         /// <returns>Summe aller Mengen für dieses Lebensmittel (0 wenn keine Instanzen existieren).</returns>
         public async Task<decimal> GetGesamtmengeAsync(int lebensmittelKatalogId)
         {
-            var allInstanzen = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
             if (allInstanzen is null)
                 throw new NullReferenceException(nameof(allInstanzen));
 
@@ -54,7 +54,7 @@ namespace FoodDatabase.App.Services.Classes
         /// </returns>
         public async Task<bool> CheckMindestbestandUnterschrittenAsync(int lebensmittelKatalogId)
         {
-            var allInstanzen = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
             if (allInstanzen is null || !allInstanzen.Any())
                 return true; // Kein Bestand = Mindestbestand unterschritten
 
@@ -82,7 +82,7 @@ namespace FoodDatabase.App.Services.Classes
         /// </returns>
         public async Task<List<ProduktInstanz>> GetEinkaufslistenEintraegeAsync()
         {
-            var allInstanzen = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
             if (allInstanzen is null)
                 return new List<ProduktInstanz>();
 
@@ -117,7 +117,7 @@ namespace FoodDatabase.App.Services.Classes
             if (lagerortId <= 0)
                 throw new ArgumentException("LagerortId muss größer als 0 sein.", nameof(lagerortId));
 
-            var allInstanzen = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
             if (allInstanzen is null)
                 return new List<ProduktInstanz>();
 
@@ -176,7 +176,7 @@ namespace FoodDatabase.App.Services.Classes
             if (newMenge <= 0)
                 throw new ArgumentException("Menge muss größer als 0 sein.", nameof(newMenge));
 
-            var instanz = await _repository.GetByIdAsync(id);
+            ProduktInstanz instanz = await _repository.GetByIdAsync(id);
             if (instanz is null)
                 throw new KeyNotFoundException($"ProduktInstanz mit ID {id} nicht gefunden.");
 
@@ -191,7 +191,7 @@ namespace FoodDatabase.App.Services.Classes
         /// <exception cref="KeyNotFoundException">Wenn ProduktInstanz mit dieser ID nicht existiert.</exception>
         public async Task RemoveFromBestandAsync(int id)
         {
-            var instanz = await _repository.GetByIdAsync(id);
+            ProduktInstanz instanz = await _repository.GetByIdAsync(id);
             if (instanz is null)
                 throw new KeyNotFoundException($"ProduktInstanz mit ID {id} nicht gefunden.");
 
@@ -208,7 +208,7 @@ namespace FoodDatabase.App.Services.Classes
         /// <exception cref="KeyNotFoundException">Wenn ProduktInstanz mit dieser ID nicht existiert.</exception>
         public async Task<bool> ValidateBestandAsync(int id, decimal requiredMenge)
         {
-            var instanz = await _repository.GetByIdAsync(id);
+            ProduktInstanz instanz = await _repository.GetByIdAsync(id);
             if (instanz is null)
                 throw new KeyNotFoundException($"ProduktInstanz mit ID {id} nicht gefunden.");
 

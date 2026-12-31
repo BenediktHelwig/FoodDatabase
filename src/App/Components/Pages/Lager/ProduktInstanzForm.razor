@@ -40,7 +40,7 @@
                                      data-testid="select-lebensmittel"
                                      disabled="@(Id > 0)">
                             <option value="0">-- Lebensmittel wählen --</option>
-                            @foreach (var lm in alleLebensmittel)
+                            @foreach (LebensmittelKatalog lm in alleLebensmittel)
                             {
                                 <option value="@lm.Id">@lm.Name (@lm.Einheit)</option>
                             }
@@ -139,7 +139,7 @@
             lädt = true;
             try
             {
-                var instanz = await ProduktInstanzService.GetByIdAsync(Id);
+                ProduktInstanz instanz = await ProduktInstanzService.GetByIdAsync(Id);
                 if (instanz is not null)
                 {
                     model.LebensmittelKatalogId = instanz.LebensmittelKatalogId;
@@ -163,7 +163,7 @@
     {
         try
         {
-            var result = await LebensmittelService.GetAllLebensmittelAsync();
+            IEnumerable<LebensmittelKatalog> result = await LebensmittelService.GetAllLebensmittelAsync();
             alleLebensmittel = result.ToList();
         }
         catch (Exception ex)

@@ -42,7 +42,7 @@ namespace FoodDatabase.App.Services.Classes
                 throw new ArgumentException("LebensmittelKatalogId muss größer als 0 sein", nameof(lebensmittelKatalogId));
 
             // Alle verfügbaren ProduktInstanzen abrufen
-            var allInstanzen = await _repository.GetAllAsync();
+            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
 
             if (allInstanzen is null || !allInstanzen.Any())
                 return ServiceResult.FailureResult("Produkt nicht vorhanden");
@@ -61,7 +61,7 @@ namespace FoodDatabase.App.Services.Classes
                 .First();
 
             // Lösche die älteste Packung
-            var deleted = await _repository.DeleteAsync(aeltesteInstanz.Id);
+            bool deleted = await _repository.DeleteAsync(aeltesteInstanz.Id);
 
             if (!deleted)
                 return ServiceResult.FailureResult("Fehler beim Löschen der Packung aus dem Bestand");
