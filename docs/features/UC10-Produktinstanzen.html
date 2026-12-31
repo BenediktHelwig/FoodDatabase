@@ -18,7 +18,7 @@
             <div class="meta">
                 Use-Case <strong>10</strong> |
                 Status: <span class="status-badge complete">✅ COMPLETE (Service + WP4 UI)</span> |
-                Tests: <strong>40 Service + 21 UI (bUnit) + 5 Unit + 3 SQLite-Integration PASSING</strong> |
+                Tests: <strong>40 Service + 28 UI (bUnit) + 12 Unit + 3 SQLite-Integration PASSING</strong> |
                 Code: <strong>Production Ready</strong>
             </div>
         </header>
@@ -214,7 +214,7 @@ public interface IProduktInstanzService
 
             <h3>1. LagerbestandBearbeiten.razor Komponente</h3>
             <p><strong>Route:</strong> <code>/lagerbestand</code> (Blazor Page)</p>
-            <p><strong>Beschreibung:</strong> Bestehendes CRUD wird um zwei Filter erweitert. Filterleiste mit Status („Alle" / „Nur abgelaufene") und Lagerort (aus <code>ILagerortService.GetAlleLagerorte</code>, Wert = Id, Text = Name). Neue Spalte „Tage bis MHD".</p>
+            <p><strong>Beschreibung:</strong> Bestehendes CRUD wird um zwei Filter erweitert. Filterleiste mit Status („Alle" / „Nur abgelaufene") und Lagerort (aus <code>ILagerortService.GetAlleLagerorte</code>, Wert = Id, Text = Name). Neue Spalte „Tage bis MHD". Die Filterleiste bleibt auch während des Ladens sichtbar; der Spinner „Lädt..." erscheint darunter, die Filter lassen sich währenddessen bedienen.</p>
 
             <h4>Service-Abhängigkeiten</h4>
             <ul>
@@ -319,6 +319,7 @@ Filter-Ablauf im UI — Drei verschiedene Zweige nach Status und Lagerort:
                 <li>Kein Lagerbestand vorhanden (Tabelle leer, keine Filter): „Kein Lagerbestand vorhanden."</li>
                 <li>Filter mit 0 Treffern (z.B. Status=abgelaufen+Lagerort=Kühlschrank, aber nur frische im Kühlschrank): „Keine Treffer für diesen Filter."</li>
                 <li>Fehlerfall beim Laden (z.B. Service Exception): Fehlerleiste oben angezeigt, Filterleiste bleibt sichtbar (Nutzer kann Filter zurücksetzen)</li>
+                <li>Während des Ladens: Spinner „Lädt..." und Filterleiste (Status + Lagerort) gleichzeitig im DOM; die Leiste verschwindet nicht mehr beim Laden</li>
                 <li>Heute ablaufende Packung (Verfallsdatum = heute):
                     <ul>
                         <li>Text: „Heute ablaufend" (kein red background)</li>
@@ -328,8 +329,8 @@ Filter-Ablauf im UI — Drei verschiedene Zweige nach Status und Lagerort:
             </ul>
 
             <h4>MHD-Spalte Berechnung</h4>
-            <p><strong>NICHT im Service:</strong> Die Spalte „Tage bis MHD" wird im UI berechnet: <code>(instanz.Verfallsdatum - DateTime.Today).Days</code>. Pro Tabellenzeile einen Service-Aufruf wäre N+1-Abfrage.</p>
-            <p><strong>Formatierung:</strong> Verwendet <code>MhdTextFormatter.GetMhdText(tagesBisMhd)</code>:</p>
+            <p><strong>NICHT im Service:</strong> Die Spalte „Tage bis MHD" wird im UI berechnet, und zwar ausschließlich im <code>MhdTextFormatter</code>: Beide Seiten rufen <code>MhdTextFormatter.GetMhdText(instanz.Verfallsdatum)</code> auf; die Überladung rechnet <code>(verfallsdatum.Date - DateTime.Today).Days</code>. Eine Uhrzeit im Datum ändert das Ergebnis nicht. Pro Tabellenzeile einen Service-Aufruf wäre N+1-Abfrage.</p>
+            <p><strong>Formatierung:</strong> Die Überladung reicht die Tage an <code>MhdTextFormatter.GetMhdText(int tagesBisMhd)</code> weiter:</p>
             <ul>
                 <li>Positive Werte: „N Tage verbleibend" (oder „1 Tag verbleibend" im Singular)</li>
                 <li>Null (tagesBisMhd == 0): „Heute ablaufend"</li>
@@ -428,8 +429,12 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
 
             <h3>3. MhdTextFormatter.cs Hilfklasse</h3>
             <p><strong>Namespace:</strong> <code>FoodDatabase.App.Models</code></p>
-            <p><strong>Public Method:</strong> <code>static string GetMhdText(int tagesBisMhd)</code></p>
-            <p>Zentralisiert die Textformatierung für beide Komponenten, verhindert DRY-Verstöße.</p>
+            <p><strong>Public Methods:</strong></p>
+            <ul>
+                <li><code>static string GetMhdText(DateTime verfallsdatum)</code> — rechnet die ganzen Tage von heute bis zum Datum (Uhrzeit ignoriert) und ruft die <code>int</code>-Variante auf; diese Überladung nutzen die Komponenten</li>
+                <li><code>static string GetMhdText(int tagesBisMhd)</code> — formatiert die Tage (unverändert)</li>
+            </ul>
+            <p>Zentralisiert Tagesrechnung und Textformatierung für beide Komponenten, verhindert DRY-Verstöße.</p>
 
             <h3>Lagerort als Fremdschlüssel (UC9→UC10)</h3>
             <p><strong>Jede Packung verweist per FK (<code>ProduktInstanz.LagerortId</code>) auf einen UC9-Lagerort.</strong> Die früheren festen Konstanten (<code>LagerortKonstanten</code>) und das string-Feld sind entfallen.</p>
@@ -463,8 +468,8 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
 
             <h3>Test-Coverage (WP4)</h3>
 
-            <h4>UI-Tests (bUnit) — 26 gelistet: 20 in LagerbestandBearbeitenTests (15 WP4/UC9→UC10 + 5 bestehend aus UC2), 6 in LebensmittelDetailTests</h4>
-            <p><strong>Datei:</strong> <code>src/Tests/Ui/LagerbestandBearbeitenTests.cs</code> — 15 Filter/MHD-Tests (12 aus WP4, 3 aus der Lagerort-FK-Integration) + 5 bestehende UC2-Rendering-Tests</p>
+            <h4>UI-Tests (bUnit) — 28 gelistet: 21 in LagerbestandBearbeitenTests (16 WP4/UC9→UC10 + 5 bestehend aus UC2), 7 in LebensmittelDetailTests</h4>
+            <p><strong>Datei:</strong> <code>src/Tests/Ui/LagerbestandBearbeitenTests.cs</code> — 16 Filter/MHD-Tests (13 aus WP4, 3 aus der Lagerort-FK-Integration) + 5 bestehende UC2-Rendering-Tests</p>
             <p style="font-size: 0.9em; color: #666;"><strong>Die 5 UC2-Tests:</strong> (bestehend, nicht neu in WP4)</p>
             <ul style="font-size: 0.9em; color: #666;">
                 <li>RendersTable_WithAllProduktInstanzen — Tabelle mit Daten rendern</li>
@@ -473,7 +478,7 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
                 <li>DeleteButton_Renders — Löschen-Button vorhanden</li>
                 <li>HasNewButton — Neue-Packung-Button vorhanden</li>
             </ul>
-            <p style="font-size: 0.9em; color: #666;"><strong>Die 15 Filter-/MHD-Tests:</strong> (Filter-Logik + MHD-Spalte + Lagerort-FK)</p>
+            <p style="font-size: 0.9em; color: #666;"><strong>Die 16 Filter-/MHD-Tests:</strong> (Filter-Logik + MHD-Spalte + Lagerort-FK + Ladezustand)</p>
             <ul>
                 <li>StatusFilter_Ruft_GetVerfallenenAsync_Auf — Status-Filter wählt korrekte Service-Methode</li>
                 <li>LagerortFilter_Ruft_GetByLagerortAsync_Mit_Wert_Auf — Lagerort-Filter ruft GetByLagerortAsync mit der Lagerort-Id auf</li>
@@ -490,27 +495,32 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
                 <li>Row_ShowsTheNameOfTheLagerort — Tabellenzeile zeigt Lagerort.Name</li>
                 <li>LagerortFilter_WithoutStatusFilter_ShowsOnlyRowsOfTheChosenLagerort — Filter nach Id zeigt nur die passenden Zeilen</li>
                 <li>ExpiredFilter_IsSortedByVerfallsdatum — Abgelaufene Packungen werden sortiert</li>
+                <li>Sollte_Filterleiste_Waehrend_Des_Ladens_Anzeigen — Ladeaufruf hängt: Spinner „Lädt..." und beide Filter-Selects gleichzeitig vorhanden</li>
             </ul>
 
-            <p><strong>Datei:</strong> <code>src/Tests/Ui/LebensmittelDetailTests.cs</code> — 6 Tests für die Packungsliste (5 aus WP4, 1 aus der Lagerort-FK-Integration)</p>
+            <p><strong>Datei:</strong> <code>src/Tests/Ui/LebensmittelDetailTests.cs</code> — 7 Tests für die Packungsliste (6 aus WP4, 1 aus der Lagerort-FK-Integration)</p>
             <ul>
                 <li>Sollte_Packungsliste_Mit_Produktinstanzen_Rendern — Packungen aus Service laden und anzeigen</li>
                 <li>Sollte_Packungszeile_Den_Lagerort_Namen_Anzeigen — Packungszeile zeigt Lagerort.Name</li>
+                <li>Sollte_Packungszeile_Vollstaendig_Anzeigen — Menge mit Einheit, Datum (dd.MM.yyyy), MHD-Text, Lagerort-Name und Link „Bearbeiten" (<code>/lagerbestand/{id}/bearbeiten</code>)</li>
                 <li>Sollte_Packungsliste_Nach_Verfallsdatum_Sortieren — FIFO-Sortierung</li>
                 <li>Sollte_Packungsfehler_Nicht_Lebensmittel_Verdecken — Fehler getrennt von Lebensmittel</li>
                 <li>Sollte_Packungsfehler_Nicht_Nährwert_Verdecken — Fehler getrennt von Nährwert</li>
                 <li>Sollte_Leerzustand_Wenn_Keine_Packungen_Vorhanden — Leermeldung wenn keine Packungen</li>
             </ul>
 
-            <h4>Unit-Tests (5 Fälle)</h4>
-            <p><strong>Datei:</strong> <code>src/Tests/Unit/MhdTextFormatterTests.cs</code> — 1 parametrized Test mit 5 Fällen</p>
+            <h4>Unit-Tests (12 Fälle)</h4>
+            <p><strong>Datei:</strong> <code>src/Tests/Unit/MhdTextFormatterTests.cs</code> — 2 parametrisierte Tests mit je 5 Fällen + 2 Einzeltests</p>
             <ul>
-                <li>GetMhdText_ReturnsCorrectLocalizedText — mit 5 Fällen: Singular/Plural für -1/-5, heute (0), +1/+5 Tage</li>
+                <li>GetMhdText_ReturnsCorrectLocalizedText — <code>int</code>-Variante, 5 Fälle: Singular/Plural für -1/-5, heute (0), +1/+5 Tage</li>
+                <li>GetMhdText_WithDate_ReturnsTextForDaysFromToday — <code>DateTime</code>-Überladung, 5 Fälle: Versatz -5, -1, 0, 1, +7 Tage zu heute</li>
+                <li>GetMhdText_WithDateLateToday_IgnoresTimeOfDay — heute 23:59:59 → „Heute ablaufend"</li>
+                <li>GetMhdText_WithDateJustAfterMidnightTomorrow_IgnoresTimeOfDay — morgen 00:00:01 → „1 Tag verbleibend"</li>
             </ul>
         </section>
 
         <section>
-            <h2>✅ Tests (40 Service Unit + 21 bUnit + 5 Unit + 3 SQLite-Integration = 69 PASSING ✅)</h2>
+            <h2>✅ Tests (40 Service Unit + 28 bUnit + 12 Unit + 3 SQLite-Integration = 83 PASSING ✅)</h2>
 
             <h3>CREATE Tests (8 Testfälle, 6 Methoden)</h3>
             <div class="checklist">
@@ -618,7 +628,7 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
                 </tr>
                 <tr>
                     <td><strong>Tests</strong></td>
-                    <td>✅ 69/69 PASSING (100%) — 40 Service Unit + 21 bUnit + 5 Unit + 3 SQLite-Integration</td>
+                    <td>✅ 83/83 PASSING (100%) — 40 Service Unit + 28 bUnit + 12 Unit + 3 SQLite-Integration</td>
                 </tr>
                 <tr>
                     <td><strong>Service</strong></td>
@@ -861,7 +871,7 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
 
         <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 0.9em;">
             <p>FoodDatabase | UC10 | Produktinstanzen mit MHD (ZENTRAL!)</p>
-            <p>Status: ✅ COMPLETE (69/69 Tests Passing) | Doc Version: 2.2 | Updated: 2026-11-28</p>
+            <p>Status: ✅ COMPLETE (83/83 Tests Passing) | Doc Version: 2.3 | Updated: 2026-12-31</p>
             <p><a href="../architecture-overview.html">← Zurück zur Übersicht</a></p>
         </footer>
     </div>
