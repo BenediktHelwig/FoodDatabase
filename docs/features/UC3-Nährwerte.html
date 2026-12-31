@@ -18,7 +18,7 @@
             <div class="meta">
                 Use-Case <strong>3</strong> |
                 Status: <span class="status-badge done">✅ FERTIG</span> |
-                Tests: <strong>23/23 GRÜN</strong>
+                Tests: <strong>31/31 GRÜN</strong> (23 Service + 8 SQLite-Integration)
             </div>
         </header>
 
@@ -56,8 +56,8 @@
                 </tr>
                 <tr>
                     <td>LebensmittelKatalog</td>
-                    <td>Referenziertes Lebensmittel (1:1)</td>
-                    <td>Foreign Key (Restrict on Delete)</td>
+                    <td>Referenziertes Lebensmittel (1:1, Nährwert ist optional)</td>
+                    <td>Foreign Key liegt nur bei <code>Nährwert.LebensmittelId</code> (Restrict on Delete)</td>
                 </tr>
             </table>
 
@@ -86,14 +86,21 @@ public class Nährwert
     public bool IsArchived              // Soft-Delete Flag
 
     // Navigation
-    public LebensmittelKatalog LebensmittelKatalog  // EF Core
+    public LebensmittelKatalog LebensmittelKatalog  // EF Core, Gegenseite: LebensmittelKatalog.Nährwert
 }
             </pre>
+
+            <p><strong>Gegenseite:</strong> <code>LebensmittelKatalog.Nährwert</code> ist die Navigation derselben Beziehung
+            (<code>HasOne(Nährwert.LebensmittelKatalog).WithOne(LebensmittelKatalog.Nährwert)</code>) und wird per
+            <code>AutoInclude()</code> geladen. <code>LebensmittelKatalog</code> hat <strong>keinen</strong> eigenen Fremdschlüssel
+            auf <code>Nährwert</code>: Ein Lebensmittel lässt sich ohne Nährwert anlegen, der Nährwert folgt danach über den
+            <code>NährwertService</code>. Die frühere Spalte <code>LebensmittelKatalog.NährwertId</code> (zirkulärer FK) entfällt mit der
+            Migration <code>NaehrwertEinsZuEins</code> ersatzlos.</p>
 
             <h3>Nährwert Constraints</h3>
             <ul>
                 <li><strong>UNIQUE</strong> auf LebensmittelId (jedes Lebensmittel hat max. 1 Nährwert)</li>
-                <li><strong>FK</strong> zu LebensmittelKatalog mit ON DELETE RESTRICT</li>
+                <li><strong>FK</strong> <code>Nährwert.LebensmittelId</code> zu LebensmittelKatalog mit ON DELETE RESTRICT (einziger FK zwischen beiden Tabellen)</li>
                 <li><strong>Kalorien</strong>: Ganzzahl, nicht negativ</li>
                 <li><strong>Dezimalfelder</strong>: Komma-Werte erlaubt, können 0 sein (Protein, Ballaststoffe, Salz)</li>
                 <li><strong>StandardMengeEinheit</strong>: Nur "g" oder "ml" (validiert via NährwertService)</li>
@@ -214,7 +221,7 @@ Warum diese Reihenfolge?
         </section>
 
         <section>
-            <h2>🧪 Test Coverage (23 Tests GRÜN)</h2>
+            <h2>🧪 Test Coverage (31 Tests GRÜN: 23 Service + 8 SQLite-Integration)</h2>
 
             <h3>Test-Kategorien</h3>
             <table>
@@ -253,6 +260,11 @@ Warum diese Reihenfolge?
                     <td>Filter nur nicht-archivierte</td>
                     <td>1/1 ✅</td>
                 </tr>
+                <tr>
+                    <td>Beziehung Nährwert ↔ LebensmittelKatalog (<code>NährwertLebensmittelSqliteTests</code>, SQLite <code>:memory:</code>)</td>
+                    <td>Lebensmittel ohne Nährwert anlegen, Nährwert danach per Service anlegen und per AutoInclude laden, zweiter Nährwert (Service: InvalidOperationException, DB: DbUpdateException), unbekannte LebensmittelId (FK), Modell ohne Eigenschaft NährwertId, Navigation mit Gegenseite, genau eine Beziehung</td>
+                    <td>8/8 ✅</td>
+                </tr>
             </table>
 
             <h3>Edge-Cases abgedeckt</h3>
@@ -261,6 +273,7 @@ Warum diese Reihenfolge?
                 <li>✅ Dezimalwerte in allen Nährwert-Feldern</li>
                 <li>✅ Kalorien sehr hoch (900)</li>
                 <li>✅ Duplikate auf LebensmittelId (UNIQUE)</li>
+                <li>✅ Fremdschlüssel: Nährwert mit unbekannter LebensmittelId wird von der DB abgewiesen</li>
                 <li>✅ Archivierungs-Filter</li>
                 <li>✅ StandardMengeEinheit nur "g" oder "ml"</li>
             </ul>
@@ -305,11 +318,12 @@ Warum diese Reihenfolge?
                 <li>IRepository&lt;LebensmittelKatalog&gt;</li>
                 <li>EF Core DbSet&lt;Nährwert&gt;</li>
                 <li>Migration: AddNährwertEntity (20260626064802)</li>
+                <li>Migration: NaehrwertEinsZuEins (entfernt die Spalte LebensmittelKatalog.NährwertId samt Index und FK)</li>
             </ul>
         </section>
 
         <footer>
-            <p><strong>Erstellt:</strong> 2026-06-26 | <strong>Status:</strong> FERTIG | <strong>Tests:</strong> 23/23 ✅</p>
+            <p><strong>Erstellt:</strong> 2026-06-26 | <strong>Status:</strong> FERTIG | <strong>Tests:</strong> 31/31 ✅ (23 Service + 8 SQLite-Integration) | <strong>Aktualisiert:</strong> 2026-12-31 (1:1-Beziehung)</p>
             <p><a href="../architecture-overview.html">← Zur Übersicht</a></p>
         </footer>
     </div>

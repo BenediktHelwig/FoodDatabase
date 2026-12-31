@@ -62,15 +62,10 @@ namespace FoodDatabase.App.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("NährwertId")
-                        .HasColumnType("INTEGER");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
                         .IsUnique();
-
-                    b.HasIndex("NährwertId");
 
                     b.ToTable("LebensmittelKatalog");
                 });
@@ -243,22 +238,11 @@ namespace FoodDatabase.App.Migrations
                     b.ToTable("RezeptZutaten");
                 });
 
-            modelBuilder.Entity("FoodDatabase.App.Models.LebensmittelKatalog", b =>
-                {
-                    b.HasOne("FoodDatabase.App.Models.Nährwert", "Nährwert")
-                        .WithMany()
-                        .HasForeignKey("NährwertId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Nährwert");
-                });
-
             modelBuilder.Entity("FoodDatabase.App.Models.Nährwert", b =>
                 {
                     b.HasOne("FoodDatabase.App.Models.LebensmittelKatalog", "LebensmittelKatalog")
-                        .WithMany()
-                        .HasForeignKey("LebensmittelId")
+                        .WithOne("Nährwert")
+                        .HasForeignKey("FoodDatabase.App.Models.Nährwert", "LebensmittelId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -301,6 +285,12 @@ namespace FoodDatabase.App.Migrations
                     b.Navigation("Lebensmittel");
 
                     b.Navigation("Rezept");
+                });
+
+            modelBuilder.Entity("FoodDatabase.App.Models.LebensmittelKatalog", b =>
+                {
+                    b.Navigation("Nährwert")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FoodDatabase.App.Models.Rezept", b =>

@@ -34,23 +34,22 @@ namespace FoodDatabase.Tests.Integration
         }
 
         /// <summary>
-        /// Legt einen Katalog-Eintrag samt Nährwert an. Das Modell verlangt für LebensmittelKatalog einen
-        /// Nährwert (NährwertId, zirkulär zu Nährwert.LebensmittelId); den Zirkel löst der Test per SQL
-        /// mit ausgeschalteten Fremdschlüsseln, weil er hier nicht Gegenstand ist.
+        /// Legt einen Katalog-Eintrag ohne Nährwert an. Der Nährwert ist optional (1:1 mit
+        /// Nährwert.LebensmittelId als FK), der Eintrag lässt sich daher bei eingeschalteten Fremdschlüsseln anlegen.
         /// </summary>
         private async Task<int> LegeKatalogEintragAnAsync()
         {
             using (FoodDatabaseContext context = new FoodDatabaseContext(_dbContextOptions))
             {
-                await context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = OFF;");
-                await context.Database.ExecuteSqlRawAsync(
-                    "INSERT INTO Nährwerte (Id, LebensmittelId, Kalorien, Fett, GesättigteFettsäuren, Kohlenhydrate, Zucker, Ballaststoffe, Protein, Salz, StandardMengeEinheit, CreatedAt, IsArchived) " +
-                    "VALUES (1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'g', '2026-01-01 00:00:00', 0);");
-                await context.Database.ExecuteSqlRawAsync(
-                    "INSERT INTO LebensmittelKatalog (Id, Name, Einheit, Kategorie, ErstelltAm, NährwertId) " +
-                    "VALUES (1, 'Milch', 'ml', 'Milchprodukte', '2026-01-01 00:00:00', 1);");
-                await context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = ON;");
-                return 1;
+                LebensmittelKatalog katalogEintrag = new LebensmittelKatalog
+                {
+                    Name = "Milch",
+                    Einheit = "ml",
+                    Kategorie = "Milchprodukte"
+                };
+                context.LebensmittelKatalog.Add(katalogEintrag);
+                await context.SaveChangesAsync();
+                return katalogEintrag.Id;
             }
         }
 

@@ -30,7 +30,7 @@
                 <mxCell id="nährwert_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=4;spacingRight=4;rotatable=0;deletable=0;editable=0;connectable=0;strokeColor=#28a745;" parent="entity_nährwert" vertex="1">
                     <mxGeometry y="52" width="220" height="8" as="geometry"/>
                 </mxCell>
-                <mxCell id="nährwert_attrs" value="PK Id: int&#10;FK LebensmittelKatalogId: int (UNIQUE!)&#10;Kalorien: int&#10;Fett, Kohlenhydrate: double&#10;GesättigteFettsäuren, Zucker: double&#10;Protein, Ballaststoffe, Salz: double&#10;StandardMengeEinheit: string (g/ml)&#10;CreatedAt: DateTime, IsArchived: bool" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_nährwert" vertex="1">
+                <mxCell id="nährwert_attrs" value="PK Id: int&#10;FK LebensmittelId: int (UNIQUE!)&#10;Kalorien: int&#10;Fett, Kohlenhydrate: double&#10;GesättigteFettsäuren, Zucker: double&#10;Protein, Ballaststoffe, Salz: double&#10;StandardMengeEinheit: string (g/ml)&#10;CreatedAt: DateTime, IsArchived: bool" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_nährwert" vertex="1">
                     <mxGeometry y="60" width="220" height="140" as="geometry"/>
                 </mxCell>
 
@@ -120,7 +120,7 @@
 
                 <!-- Relationships -->
 
-                <!-- LebensmittelKatalog -> Nährwert (1:1) -->
+                <!-- LebensmittelKatalog -> Nährwert (1:1, FK nur bei Nährwert.LebensmittelId) -->
                 <mxCell id="rel_lebensmittel_nährwert" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;" parent="1" source="lebensmittel_attrs" target="nährwert_attrs" edge="1">
                     <mxGeometry relative="1" as="geometry">
                         <Array as="points"/>
