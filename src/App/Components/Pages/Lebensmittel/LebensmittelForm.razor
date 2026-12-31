@@ -26,56 +26,59 @@
                     </div>
                 }
 
-                <EditForm Model="lebensmittel" OnValidSubmit="SpeichernAsync">
-                    <DataAnnotationsValidator />
-                    <ValidationSummary class="alert alert-warning" />
+                @if (!nichtGefunden)
+                {
+                    <EditForm Model="lebensmittel" OnValidSubmit="SpeichernAsync">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-warning" />
 
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Name *</label>
-                        <InputText id="name"
-                                   @bind-Value="lebensmittel.Name"
-                                   class="form-control"
-                                   placeholder="z.B. Mehl"
-                                   data-testid="input-name" />
-                        <ValidationMessage For="() => lebensmittel.Name" />
-                    </div>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name *</label>
+                            <InputText id="name"
+                                       @bind-Value="lebensmittel.Name"
+                                       class="form-control"
+                                       placeholder="z.B. Mehl"
+                                       data-testid="input-name" />
+                            <ValidationMessage For="() => lebensmittel.Name" />
+                        </div>
 
-                    <div class="mb-3">
-                        <label for="einheit" class="form-label">Einheit *</label>
-                        <InputSelect id="einheit"
-                                     @bind-Value="lebensmittel.Einheit"
-                                     class="form-select"
-                                     data-testid="select-einheit">
-                            <option value="">-- Einheit wählen --</option>
-                            <option value="g">Gramm (g)</option>
-                            <option value="ml">Milliliter (ml)</option>
-                            <option value="Stück">Stück</option>
-                        </InputSelect>
-                        <ValidationMessage For="() => lebensmittel.Einheit" />
-                    </div>
+                        <div class="mb-3">
+                            <label for="einheit" class="form-label">Einheit *</label>
+                            <InputSelect id="einheit"
+                                         @bind-Value="lebensmittel.Einheit"
+                                         class="form-select"
+                                         data-testid="select-einheit">
+                                <option value="">-- Einheit wählen --</option>
+                                <option value="g">Gramm (g)</option>
+                                <option value="ml">Milliliter (ml)</option>
+                                <option value="Stück">Stück</option>
+                            </InputSelect>
+                            <ValidationMessage For="() => lebensmittel.Einheit" />
+                        </div>
 
-                    <div class="mb-3">
-                        <label for="kategorie" class="form-label">Kategorie *</label>
-                        <InputText id="kategorie"
-                                   @bind-Value="lebensmittel.Kategorie"
-                                   class="form-control"
-                                   placeholder="z.B. Getreide"
-                                   data-testid="input-kategorie" />
-                        <ValidationMessage For="() => lebensmittel.Kategorie" />
-                    </div>
+                        <div class="mb-3">
+                            <label for="kategorie" class="form-label">Kategorie *</label>
+                            <InputText id="kategorie"
+                                       @bind-Value="lebensmittel.Kategorie"
+                                       class="form-control"
+                                       placeholder="z.B. Getreide"
+                                       data-testid="input-kategorie" />
+                            <ValidationMessage For="() => lebensmittel.Kategorie" />
+                        </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit"
-                                class="btn btn-primary"
-                                data-testid="btn-speichern"
-                                disabled="@(lädt || !string.IsNullOrEmpty(fehler))">
-                            Speichern
-                        </button>
-                        <a href="/lebensmittel" class="btn btn-secondary" data-testid="btn-abbrechen">
-                            Abbrechen
-                        </a>
-                    </div>
-                </EditForm>
+                        <div class="d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    data-testid="btn-speichern"
+                                    disabled="@(lädt)">
+                                Speichern
+                            </button>
+                            <a href="/lebensmittel" class="btn btn-secondary" data-testid="btn-abbrechen">
+                                Abbrechen
+                            </a>
+                        </div>
+                    </EditForm>
+                }
             }
         </div>
     </div>
@@ -87,6 +90,7 @@
 
     private LebensmittelKatalog lebensmittel = new LebensmittelKatalog();
     private bool lädt = false;
+    private bool nichtGefunden = false;
     private string fehler = "";
 
     protected override async Task OnInitializedAsync()
@@ -96,10 +100,29 @@
             lädt = true;
             try
             {
-                lebensmittel = await LebensmittelService.GetLebensmittelByIdAsync(Id);
+                LebensmittelKatalog geladen = await LebensmittelService.GetLebensmittelByIdAsync(Id);
+                if (geladen is null)
+                {
+                    nichtGefunden = true;
+                    fehler = "Lebensmittel nicht gefunden.";
+                }
+                else
+                {
+                    // Eigene Kopie: die getrackte EF-Entity darf nie an Eingabefelder gebunden werden,
+                    // sonst landet auch eine abgebrochene Eingabe mit dem nächsten SaveChanges in der DB.
+                    lebensmittel = new LebensmittelKatalog
+                    {
+                        Id = geladen.Id,
+                        Name = geladen.Name,
+                        Einheit = geladen.Einheit,
+                        Kategorie = geladen.Kategorie
+                    };
+                }
             }
             catch (Exception ex)
             {
+                // Ohne Ladedaten bliebe ein leeres, klickbares Formular: wie „nicht gefunden“ ausblenden.
+                nichtGefunden = true;
                 fehler = $"Fehler beim Laden des Lebensmittels: {ex.Message}";
             }
             finally
@@ -129,11 +152,6 @@
             }
 
             NavigationManager.NavigateTo("/lebensmittel");
-        }
-        catch (ValidationException ex)
-        {
-            fehler = $"Validierungsfehler: {ex.Message}";
-            lädt = false;
         }
         catch (ArgumentException ex)
         {
