@@ -67,7 +67,7 @@ namespace FoodDatabase.App.Services.Classes
 
             var gesamtmenge = instanzenFuerLebensmittel.Sum(x => x.Menge);
             // Hinweis: MindestbestandMenge sollte bei allen Instanzen desselben Lebensmittels gleich sein
-            var mindestbestand = instanzenFuerLebensmittel.FirstOrDefault()?.MindestbestandMenge ?? 0;
+            decimal mindestbestand = instanzenFuerLebensmittel.FirstOrDefault()?.MindestbestandMenge ?? 0;
 
             return gesamtmenge < mindestbestand;
         }
