@@ -68,12 +68,12 @@ namespace FoodDatabase.App.Data
                 .HasForeignKey(p => p.LagerortId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Nährwert → LebensmittelKatalog (1:1)
-            // Jedes Lebensmittel hat genau einen Nährwert-Eintrag
+            // Nährwert → LebensmittelKatalog (1:1, optional auf Seiten des Lebensmittels)
+            // Der FK liegt nur bei Nährwert.LebensmittelId; ein Lebensmittel lässt sich also ohne Nährwert anlegen
             modelBuilder.Entity<Nährwert>()
                 .HasOne(n => n.LebensmittelKatalog)
-                .WithMany()
-                .HasForeignKey(n => n.LebensmittelId)
+                .WithOne(l => l.Nährwert)
+                .HasForeignKey<Nährwert>(n => n.LebensmittelId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Nährwert: LebensmittelId UNIQUE (Verhindert mehrere Nährwerte pro Lebensmittel)
