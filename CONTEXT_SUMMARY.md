@@ -3,30 +3,30 @@
 **Datum**: 2026-12-31  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `fix/naehrwert-1zu1-fk` (PR offen zur Abnahme) · PR #18 (Lagerort-FK) und PR #19 (feature-crew) sind gemergt
+**Aktueller Branch**: `docs/uc4-diagramme-xml` (PR offen zur Abnahme) · PR #20 (Nährwert 1:1) ist gemergt
 
 ---
 
 ## ⏭️ NÄCHSTE SCHRITTE (in dieser Reihenfolge)
 
-Offen zur Abnahme: **PR Nährwert 1:1** (`fix/naehrwert-1zu1-fk`). **Nach dem Merge die lokale `fooddatabase.db` mit `dotnet ef database update --project src/App` aktualisieren.** Die Migration `NaehrwertEinsZuEins` entfernt nur die Spalte `LebensmittelKatalog.NährwertId` (SQLite baut die Tabelle dafür neu auf). Nächstes Paket laut Roadmap wäre WP6 (Dashboard), UC8 braucht dafür aber zuerst einen Service. Die Punkte unten sind kleiner und bauen vorher Altlasten ab.
+Offen zur Abnahme: **PR UC4-Diagramme XML** (`docs/uc4-diagramme-xml`). **Falls noch nicht geschehen: lokale `fooddatabase.db` nach PR #20 mit `dotnet ef database update --project src/App` aktualisieren** (Migration `NaehrwertEinsZuEins`). Nächstes Paket laut Roadmap wäre WP6 (Dashboard), UC8 braucht dafür aber zuerst einen Service. Die Punkte unten sind kleiner und bauen vorher Altlasten ab.
 
 **Korrektur zur Roadmap-Bezeichnung**: Bis 19.09.2026 stand hier „WP4 UC4". Laut `UI-PHASE-PLAN.md:156` besteht WP4 nur aus UC2/6/9/10 – **WP4 ist damit fertig** (UC3 blockiert). UC4 gehört zu **WP5** (`UI-PHASE-PLAN.md:164`).
 
-1. **Zwei Diagramme sind kein gültiges XML** (vorbestehend, gefunden 28.11.2026): `diagrams/architecture-class-uc4.drawio` (`--` in einem Kommentar) und `diagrams/database-schema-uc4-update.drawio` (kaputte Umlaute). Gezielt reparieren, nicht neu schreiben.
-
-2. **Kleinere Überträge** aus den drei UC10-Gates, jeweils beim nächsten Anfassen der Datei:
+1. **Kleinere Überträge** aus den drei UC10-Gates, jeweils beim nächsten Anfassen der Datei:
    - Tests: zwei `WaitForAssertion`-Wrapper um reine Interaktionen; eine Deckungslücke (eine Packungszeile vollständig prüfen).
    - Code: Filterleiste flackert beim Laden (`@if (!lädt)`); `GetMhdText(int)` statt `Formatiere(DateTime)` lässt die Tagesrechnung in beiden Views stehen.
    - Doku: UC3 bezeichnet im Repo zwei verschiedene Dinge („Nährwerte" fertig vs. „Lagerbestand Export" blockiert); einzelne Begründungen in der UC10-Filter-Sektion sind schwächer als die Aussage, die sie tragen.
 
-3. **Aus WP5 Teil 1 vorgemerkt**: `LebensmittelForm.razor:99` bindet an die getrackte EF-Entity (gleicher Fehler wie im Rezept-Formular vor `4893dc8`: Duplikat-Prüfung greift nicht, abgebrochene Eingaben leaken ins nächste SaveChanges), und `:133` fängt wegen `_Imports.razor` vermutlich `System.ComponentModel.DataAnnotations.ValidationException` statt der Service-Exception · `RezeptService.cs:136/138/177` nutzt `== null`/`!= null` · `RezeptForm`: Ladefehler im Bearbeiten-Modus zeigt Fehler über leerem, klickbarem Formular · `diagrams/sequence-uc4-rezepte.drawio` ist seit `8d144bb` kein wohlgeformtes XML (unmaskiertes `&` Z. 129) und enthält keine mxCells · `requirements/use-cases.drawio`: UC7 grün, obwohl WP6-UI offen; Legende hat zwei weiße Kategorien · `sequence-uc5-nährwerte.drawio`: Überschrift „TEST COVERAGE (TDD Red-Phase)“ und Szenario 3 veraltet · UC5-Seite „Offene Fragen“ veraltet.
+2. **Aus WP5 Teil 1 vorgemerkt**: `LebensmittelForm.razor:99` bindet an die getrackte EF-Entity (gleicher Fehler wie im Rezept-Formular vor `4893dc8`: Duplikat-Prüfung greift nicht, abgebrochene Eingaben leaken ins nächste SaveChanges), und `:133` fängt wegen `_Imports.razor` vermutlich `System.ComponentModel.DataAnnotations.ValidationException` statt der Service-Exception · `RezeptService.cs:136/138/177` nutzt `== null`/`!= null` · `RezeptForm`: Ladefehler im Bearbeiten-Modus zeigt Fehler über leerem, klickbarem Formular · `requirements/use-cases.drawio`: UC7 grün, obwohl WP6-UI offen; Legende hat zwei weiße Kategorien · `sequence-uc5-nährwerte.drawio`: Überschrift „TEST COVERAGE (TDD Red-Phase)“ und Szenario 3 veraltet · UC5-Seite „Offene Fragen“ veraltet.
 
-4. **Aus WP5 Teil 2 vorgemerkt**: `docs/features/UC4-Rezepte.html:8` hat einen vorbestehenden Inline-`<style>`-Block, obwohl `docs/css/uc4-rezepte.css` existiert (nicht verlinkt) — Profilregel „CSS nie inline“ · Titel in `diagrams/sequence-uc4-rezepte.drawio` (Zelle 1) nennt nur den Bearbeitungsmodus, das Diagramm enthält inzwischen auch CreateRezept und CalculateNährwerte · `RezeptDetail.razor`: die beiden voll qualifizierten catches im Speichern haben denselben Rumpf wie der generische `catch (Exception)` — zusammenfassbar.
+3. **Aus WP5 Teil 2 vorgemerkt**: `docs/features/UC4-Rezepte.html:8` hat einen vorbestehenden Inline-`<style>`-Block, obwohl `docs/css/uc4-rezepte.css` existiert (nicht verlinkt) — Profilregel „CSS nie inline“ · Titel in `diagrams/sequence-uc4-rezepte.drawio` (Zelle 1) nennt nur den Bearbeitungsmodus, das Diagramm enthält inzwischen auch CreateRezept und CalculateNährwerte · `RezeptDetail.razor`: die beiden voll qualifizierten catches im Speichern haben denselben Rumpf wie der generische `catch (Exception)` — zusammenfassbar.
 
-5. **Aus dem Nährwert-FK-Fix vorgemerkt (optional)**: `LebensmittelKatalog.Nährwert` (`LebensmittelKatalog.cs:41`) ist nicht nullable. EF führt den Nährwert deshalb im Snapshot als „required dependent“, obwohl er fachlich optional ist. Laufzeit-Effekt keiner (Test K1 in `NährwertLebensmittelSqliteTests`), aber `Nährwert?` würde Code und Kommentar angleichen.
+4. **Aus dem Nährwert-FK-Fix vorgemerkt (optional)**: `LebensmittelKatalog.Nährwert` (`LebensmittelKatalog.cs:41`) ist nicht nullable. EF führt den Nährwert deshalb im Snapshot als „required dependent“, obwohl er fachlich optional ist. Laufzeit-Effekt keiner (Test K1 in `NährwertLebensmittelSqliteTests`), aber `Nährwert?` würde Code und Kommentar angleichen.
 
-6. **UC3 bleibt blockiert**, bis ein Export-Service existiert — laut `requirements/analysis.md` außerhalb v1.0.
+5. **UC3 bleibt blockiert**, bis ein Export-Service existiert — laut `requirements/analysis.md` außerhalb v1.0.
+
+6. **Optional, UC4-Entwurfsdiagramme**: `diagrams/database-schema-uc4-update.drawio` zeichnet `rel3` (Nährwert ↔ LebensmittelKatalog) noch mit `endArrow=crow`, obwohl das Label seit 31.12.2026 „1 ──1“ sagt. Beide UC4-Entwürfe (`architecture-class-uc4.drawio`, `database-schema-uc4-update.drawio`) sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen.
 
 ---
 
@@ -111,7 +111,17 @@ UI-Aufschlüsselung: UC1 51 · UC2 26 · UC6 10 · UC9 8 · UC10 21 · NavMenu 6
 
 ---
 
-## ✅ ZULETZT FERTIGGESTELLT: Nährwert ↔ LebensmittelKatalog als echte 1:1-Beziehung (31.12.2026)
+## ✅ ZULETZT FERTIGGESTELLT: UC4-Diagramme wieder wohlgeformtes XML (31.12.2026)
+
+**Geliefert**: `diagrams/architecture-class-uc4.drawio` und `diagrams/database-schema-uc4-update.drawio` parsen wieder. Ursache war in beiden Dateien `--` in XML-Kommentaren und ein unmaskiertes `&` in einem Titel. Die alte Notiz „kaputte Umlaute“ war falsch, die Datei ist sauberes UTF-8. Im ER-Entwurf steht Nährwert ↔ LebensmittelKatalog jetzt als 1:1, im Label und in der Notiz-Box. Damit passt der Entwurf zum eigenen Feld `LebensmittelId (FK, UNIQUE)`. Alle 15 `.drawio` unter `diagrams/` und `requirements/` sind gültiges XML. `sequence-uc4-rezepte.drawio` war schon vorher repariert (`6e859f9`). Keine Code- oder Teständerung, weiter **550 Tests**.
+
+**Lauf**: Versuch 1 war `PASS`.
+
+**Prüfbefehl** für künftige Diagramm-Änderungen: `Get-ChildItem diagrams, requirements -Filter *.drawio | % { [xml](Get-Content $_.FullName -Raw -Encoding UTF8) }`. Ein Fehler beim Parsen ist ein Mangel.
+
+---
+
+## ✅ VORLETZT FERTIGGESTELLT: Nährwert ↔ LebensmittelKatalog als echte 1:1-Beziehung (31.12.2026)
 
 **Geliefert**: `FoodDatabaseContext` konfiguriert `Nährwert → LebensmittelKatalog` jetzt mit `WithOne(l => l.Nährwert)` statt `WithMany()`. Vorher sah EF in `LebensmittelKatalog.Nährwert` eine zweite Beziehung mit der Pflicht-Spalte `NährwertId`. Damit ließ sich auf SQLite mit Fremdschlüsseln kein Lebensmittel ohne vorhandenen Nährwert anlegen, und den Nährwert gab es ohne das Lebensmittel nicht. Migration `NaehrwertEinsZuEins` entfernt FK, Index und Spalte. Neue Integrationstests gegen SQLite `:memory:` (`NährwertLebensmittelSqliteTests`, 8). Der `PRAGMA foreign_keys = OFF`-Umweg in `ProduktInstanzLagerortSqliteTests` ist weg. Doku: UC3-Seite, Overview, `database-schema.drawio` (Feldname `FK LebensmittelId`). **542 → 550 Tests.**
 
@@ -121,7 +131,7 @@ UI-Aufschlüsselung: UC1 51 · UC2 26 · UC6 10 · UC9 8 · UC10 21 · NavMenu 6
 
 ---
 
-## ✅ VORLETZT FERTIGGESTELLT: UC9→UC10-Integration — Lagerort als Fremdschlüssel (28.11.2026)
+## ✅ FRÜHER FERTIGGESTELLT: UC9→UC10-Integration — Lagerort als Fremdschlüssel (28.11.2026)
 
 **Geliefert**: `ProduktInstanz` verweist über `LagerortId` (FK, `Restrict`, `AutoInclude`) auf die UC9-Tabelle `Lagerorte`, der String und `LagerortKonstanten` sind weg. Migration `LagerortFremdschluessel` ohne Seed und ohne Datenumzug (User-Entscheidung: DB fängt neu an). `ProduktInstanzService` und `LagerbestandService` nehmen `int lagerortId`, unbekannte oder archivierte Lagerorte werfen `ArgumentException`. Das Packungs-Formular hat ein Dropdown mit den vorhandenen Lagerorten plus „Neuer Lagerort…“ (Textfeld, angelegt über `GetOrCreateAsync`). Ist die Liste leer, ist „Neu“ vorausgewählt. Lagerort-Fehler stehen am Feld und sperren den Speichern-Button nicht. Filter auf `/lagerbestand` und die Packungszeilen auf `/lebensmittel/{id}` nutzen die echten Lagerorte. Nebenbei bereinigt: `database-schema.drawio` und `architecture-class.drawio` zeigen die Code-Felder (alter Punkt 2). **509 → 542 Tests.**
 
