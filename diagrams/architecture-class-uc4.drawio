@@ -60,7 +60,7 @@ IsArchived: bool" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fo
         </mxCell>
 
         <!-- RELATIONSHIPS -->
-        <!-- Rezept 1 --N RezeptZutat -->
+        <!-- Rezept 1 : N RezeptZutat -->
         <mxCell id="rel-rezept-zutat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" edge="1" parent="1" source="rezept-class" target="zutat-class">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="390" y="175" as="sourcePoint" />
@@ -73,7 +73,7 @@ IsArchived: bool" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fo
           </mxGeometry>
         </mxCell>
 
-        <!-- RezeptZutat N --1 LebensmittelKatalog -->
+        <!-- RezeptZutat N : 1 LebensmittelKatalog -->
         <mxCell id="rel-zutat-lm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" edge="1" parent="1" source="zutat-class" target="lm-class">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="690" y="290" as="sourcePoint" />
@@ -145,7 +145,7 @@ ILogger&lt;RezeptService&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=
         </mxCell>
 
         <!-- CONSTRAINTS LEGEND -->
-        <mxCell id="constraints-title" value="Constraints & Rules" style="text;fontSize=12;fontStyle=bold;align=left;" vertex="1" parent="1">
+        <mxCell id="constraints-title" value="Constraints &amp; Rules" style="text;fontSize=12;fontStyle=bold;align=left;" vertex="1" parent="1">
           <mxGeometry x="450" y="800" width="200" height="20" as="geometry" />
         </mxCell>
 
