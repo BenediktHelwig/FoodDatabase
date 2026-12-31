@@ -881,6 +881,29 @@ namespace FoodDatabase.Tests.Ui
         }
 
         [Fact]
+        public void Sollte_Unerwartete_Exception_Beim_Speichern_Als_Fehler_Zeigen_Neu_Laden_Und_Modus_Verlassen()
+        {
+            // Arrange
+            Umgebung umgebung = ErstelleUmgebung(new List<RezeptZutat> { CreateZutat(1, 0, "Mehl") });
+            umgebung.Zutat.Setup(s => s.AddZutatAsync(1, It.IsAny<AddZutatRequest>()))
+                .ThrowsAsync(new InvalidOperationException("Datenbank nicht erreichbar."));
+            IRenderedComponent<RezeptDetail> cut = ÖffneBearbeitungsmodus();
+            FügeZeileHinzu(cut, lebensmittelId: "11", menge: "5", einheit: "g", notiz: "");
+
+            // Act
+            cut.Find("[data-testid='btn-zutaten-speichern']").Click();
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("Fehler beim Speichern: Datenbank nicht erreichbar.", cut.Find("[data-testid='alert-fehler']").TextContent);
+                umgebung.Zutat.Verify(s => s.GetZutatenAsync(1), Times.Exactly(2));
+                Assert.Empty(cut.FindAll("[data-testid='tabelle-zutaten-bearbeiten']"));
+                Assert.Single(cut.FindAll("[data-testid='tabelle-zutaten']"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
         public void Sollte_Naehrwerte_Nach_Erfolgreichem_Speichern_Erneut_Laden()
         {
             // Arrange
