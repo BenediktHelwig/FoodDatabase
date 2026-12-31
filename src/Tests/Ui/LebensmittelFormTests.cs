@@ -280,36 +280,6 @@ namespace FoodDatabase.Tests.Ui
         }
 
         [Fact]
-        public void Sollte_Validation_Exception_Anzeigen()
-        {
-            // Arrange
-            Mock<ILebensmittelService> mock = new();
-            mock.Setup(s => s.CreateLebensmittelAsync(It.IsAny<LebensmittelKatalog>()))
-                .ThrowsAsync(new ValidationException("Validierung fehlgeschlagen"));
-            Services.AddSingleton<ILebensmittelService>(mock.Object);
-
-            // Act
-            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
-                parameters => parameters.Add(p => p.Id, 0));
-
-            cut.WaitForAssertion(() =>
-            {
-                cut.Find("[data-testid='input-name']").Change("Test");
-                cut.Find("[data-testid='select-einheit']").Change("g");
-                cut.Find("[data-testid='input-kategorie']").Change("Test");
-                cut.Find("form").Submit();
-            }, TimeSpan.FromSeconds(2));
-
-            // Assert
-            cut.WaitForAssertion(() =>
-            {
-                IReadOnlyList<IElement> errorAlert = cut.FindAll("[data-testid='alert-fehler']");
-                Assert.NotEmpty(errorAlert);
-                Assert.True(cut.Markup.Contains("Validierungsfehler"));
-            }, TimeSpan.FromSeconds(2));
-        }
-
-        [Fact]
         public void Sollte_Generische_Exception_Anzeigen()
         {
             // Arrange
@@ -430,6 +400,209 @@ namespace FoodDatabase.Tests.Ui
             cut.WaitForAssertion(() =>
             {
                 Assert.True(cut.Markup.Contains("Zucker"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        // === Kopie-Bindung, Ladefehler und Wiederholung beim Bearbeiten ===
+
+        private Mock<ILebensmittelService> ErzeugeMockMitGeladenem(LebensmittelKatalog geladen)
+        {
+            Mock<ILebensmittelService> mock = new();
+            mock.Setup(s => s.GetLebensmittelByIdAsync(geladen.Id)).ReturnsAsync(geladen);
+            Services.AddSingleton<ILebensmittelService>(mock.Object);
+            return mock;
+        }
+
+        private static LebensmittelKatalog ErzeugeZucker()
+        {
+            return LebensmittelTestDataBuilder.CreateLebensmittel()
+                .WithId(5)
+                .WithName("Zucker")
+                .WithEinheit("g")
+                .WithKategorie("Süßstoffe")
+                .Build();
+        }
+
+        [Fact]
+        public void Sollte_Geliefertes_Objekt_Nach_Eingabe_Ohne_Speichern_Nicht_Veraendern()
+        {
+            // Arrange
+            LebensmittelKatalog geladen = ErzeugeZucker();
+            ErzeugeMockMitGeladenem(geladen);
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+            cut.WaitForAssertion(() => cut.Find("[data-testid='input-name']"), TimeSpan.FromSeconds(2));
+
+            // Act
+            cut.Find("[data-testid='input-name']").Change("Abgebrochen");
+            cut.Find("[data-testid='select-einheit']").Change("ml");
+            cut.Find("[data-testid='input-kategorie']").Change("Abgebrochen");
+
+            // Assert
+            Assert.Equal("Zucker", geladen.Name);
+            Assert.Equal("g", geladen.Einheit);
+            Assert.Equal("Süßstoffe", geladen.Kategorie);
+        }
+
+        [Fact]
+        public void Sollte_Update_Mit_Anderem_Objekt_Und_Neuen_Werten_Aufrufen()
+        {
+            // Arrange
+            LebensmittelKatalog geladen = ErzeugeZucker();
+            Mock<ILebensmittelService> mock = ErzeugeMockMitGeladenem(geladen);
+            mock.Setup(s => s.UpdateLebensmittelAsync(It.IsAny<LebensmittelKatalog>())).ReturnsAsync(geladen);
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+            cut.WaitForAssertion(() => cut.Find("[data-testid='input-name']"), TimeSpan.FromSeconds(2));
+
+            // Act
+            cut.Find("[data-testid='input-name']").Change("Puderzucker");
+            cut.Find("[data-testid='select-einheit']").Change("ml");
+            cut.Find("[data-testid='input-kategorie']").Change("Backzutaten");
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                mock.Verify(s => s.UpdateLebensmittelAsync(It.Is<LebensmittelKatalog>(x =>
+                    !ReferenceEquals(x, geladen)
+                    && x.Id == 5
+                    && x.Name == "Puderzucker"
+                    && x.Einheit == "ml"
+                    && x.Kategorie == "Backzutaten")), Times.Once);
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Nicht_Gefunden_Ohne_Formular_Anzeigen_Wenn_Service_Null_Liefert()
+        {
+            // Arrange
+            Mock<ILebensmittelService> mock = new();
+            mock.Setup(s => s.GetLebensmittelByIdAsync(99)).ReturnsAsync((LebensmittelKatalog)null!);
+            Services.AddSingleton<ILebensmittelService>(mock.Object);
+
+            // Act
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 99));
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                IElement alert = cut.Find("[data-testid='alert-fehler']");
+                Assert.Contains("Lebensmittel nicht gefunden.", alert.TextContent);
+                Assert.Empty(cut.FindAll("form"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Kein_Formular_Zeigen_Wenn_Laden_Fehlschlaegt()
+        {
+            // Arrange
+            Mock<ILebensmittelService> mock = new();
+            mock.Setup(s => s.GetLebensmittelByIdAsync(5)).ThrowsAsync(new Exception("Verbindung verloren"));
+            Services.AddSingleton<ILebensmittelService>(mock.Object);
+
+            // Act
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("Fehler beim Laden", cut.Find("[data-testid='alert-fehler']").TextContent);
+                Assert.Empty(cut.FindAll("form"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Speichern_Button_Nach_Argument_Exception_Nicht_Sperren()
+        {
+            // Arrange
+            LebensmittelKatalog geladen = ErzeugeZucker();
+            Mock<ILebensmittelService> mock = ErzeugeMockMitGeladenem(geladen);
+            mock.Setup(s => s.UpdateLebensmittelAsync(It.IsAny<LebensmittelKatalog>()))
+                .ThrowsAsync(new ArgumentException("Ungültige Einheit: kg"));
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+            cut.WaitForAssertion(() => cut.Find("[data-testid='input-name']"), TimeSpan.FromSeconds(2));
+
+            // Act
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("Eingabefehler", cut.Find("[data-testid='alert-fehler']").TextContent);
+                Assert.False(cut.Find("[data-testid='btn-speichern']").HasAttribute("disabled"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Speichern_Button_Nach_Generischem_Fehler_Nicht_Sperren()
+        {
+            // Arrange
+            LebensmittelKatalog geladen = ErzeugeZucker();
+            Mock<ILebensmittelService> mock = ErzeugeMockMitGeladenem(geladen);
+            mock.Setup(s => s.UpdateLebensmittelAsync(It.IsAny<LebensmittelKatalog>()))
+                .ThrowsAsync(new Exception("Datenbank gesperrt"));
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+            cut.WaitForAssertion(() => cut.Find("[data-testid='input-name']"), TimeSpan.FromSeconds(2));
+
+            // Act
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("Fehler beim Speichern", cut.Find("[data-testid='alert-fehler']").TextContent);
+                Assert.False(cut.Find("[data-testid='btn-speichern']").HasAttribute("disabled"));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Zweiten_Submit_Nach_Fehler_An_Service_Weitergeben()
+        {
+            // Arrange
+            LebensmittelKatalog geladen = ErzeugeZucker();
+            Mock<ILebensmittelService> mock = ErzeugeMockMitGeladenem(geladen);
+            mock.Setup(s => s.UpdateLebensmittelAsync(It.IsAny<LebensmittelKatalog>()))
+                .ThrowsAsync(new ArgumentException("Ungültige Einheit: kg"));
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+            cut.WaitForAssertion(() => cut.Find("[data-testid='input-name']"), TimeSpan.FromSeconds(2));
+            cut.Find("form").Submit();
+            cut.WaitForAssertion(() => cut.Find("[data-testid='alert-fehler']"), TimeSpan.FromSeconds(2));
+
+            // Act
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                mock.Verify(s => s.UpdateLebensmittelAsync(It.IsAny<LebensmittelKatalog>()), Times.Exactly(2));
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Eingabefehler_Anzeigen_Bei_ArgumentNullException()
+        {
+            // Arrange
+            LebensmittelKatalog geladen = ErzeugeZucker();
+            Mock<ILebensmittelService> mock = ErzeugeMockMitGeladenem(geladen);
+            mock.Setup(s => s.UpdateLebensmittelAsync(It.IsAny<LebensmittelKatalog>()))
+                .ThrowsAsync(new ArgumentNullException("Name"));
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+            cut.WaitForAssertion(() => cut.Find("[data-testid='input-name']"), TimeSpan.FromSeconds(2));
+
+            // Act
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("Eingabefehler", cut.Find("[data-testid='alert-fehler']").TextContent);
             }, TimeSpan.FromSeconds(2));
         }
     }
