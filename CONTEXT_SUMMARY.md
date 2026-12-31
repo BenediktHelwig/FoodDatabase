@@ -3,32 +3,28 @@
 **Datum**: 2026-12-31  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `fix/lebensmittel-form-kopie` (PR offen zur Abnahme) · PR #21 (UC4-Diagramme XML) ist gemergt
+**Aktueller Branch**: `chore/altlasten-aufraeumen` (PR offen zur Abnahme) · PR #22 (LebensmittelForm-Kopie) ist gemergt
 
 ---
 
 ## ⏭️ NÄCHSTE SCHRITTE (in dieser Reihenfolge)
 
-Offen zur Abnahme: **PR LebensmittelForm-Kopie** (`fix/lebensmittel-form-kopie`). **Falls noch nicht geschehen: lokale `fooddatabase.db` nach PR #20 mit `dotnet ef database update --project src/App` aktualisieren** (Migration `NaehrwertEinsZuEins`). Nächstes Paket laut Roadmap wäre WP6 (Dashboard), UC8 braucht dafür aber zuerst einen Service. Die Punkte unten sind kleiner und bauen vorher Altlasten ab.
+Offen zur Abnahme: **PR Altlasten aufräumen** (`chore/altlasten-aufraeumen`). **Falls noch nicht geschehen: lokale `fooddatabase.db` nach PR #20 mit `dotnet ef database update --project src/App` aktualisieren** (Migration `NaehrwertEinsZuEins`). Nächstes großes Paket ist WP6 (Dashboard, UI für UC7/UC8). **Beide Services existieren**, die frühere Notiz „UC8-Service noch TODO“ war veraltet (`EinkaufslistenService`, 17 Tests). Vorher steht der kleine Verhaltens-PR unten an.
 
-**Korrektur zur Roadmap-Bezeichnung**: Bis 19.09.2026 stand hier „WP4 UC4". Laut `UI-PHASE-PLAN.md:156` besteht WP4 nur aus UC2/6/9/10 – **WP4 ist damit fertig** (UC3 blockiert). UC4 gehört zu **WP5** (`UI-PHASE-PLAN.md:164`).
+**Korrektur zur Roadmap-Bezeichnung**: Bis 19.09.2026 stand hier „WP4 UC4". Laut `UI-PHASE-PLAN.md:156` besteht WP4 nur aus UC2/6/9/10 – **WP4 ist damit fertig**. UC4 gehört zu **WP5** (`UI-PHASE-PLAN.md:164`).
 
-1. **Kleinere Überträge** aus den drei UC10-Gates, jeweils beim nächsten Anfassen der Datei:
-   - Tests: zwei `WaitForAssertion`-Wrapper um reine Interaktionen; eine Deckungslücke (eine Packungszeile vollständig prüfen).
+1. **Nächster PR: Verhaltens-Überträge** (UI-Regel, Code zuerst):
+   - Tests: zwei `WaitForAssertion`-Wrapper um reine Interaktionen; eine Deckungslücke (eine Packungszeile vollständig prüfen); kein Test deckt den generischen `catch (Exception)` beim Speichern in `RezeptDetail.razor`.
    - Code: Filterleiste flackert beim Laden (`@if (!lädt)`); `GetMhdText(int)` statt `Formatiere(DateTime)` lässt die Tagesrechnung in beiden Views stehen.
-   - Doku: UC3 bezeichnet im Repo zwei verschiedene Dinge („Nährwerte" fertig vs. „Lagerbestand Export" blockiert); einzelne Begründungen in der UC10-Filter-Sektion sind schwächer als die Aussage, die sie tragen.
+   - Optional im selben PR: `LebensmittelKatalog.Nährwert` (`LebensmittelKatalog.cs:41`) auf `Nährwert?` umstellen. Fachlich optional, EF führt ihn im Snapshot als „required dependent“, ohne Laufzeit-Effekt (Test K1 in `NährwertLebensmittelSqliteTests`).
 
-2. **Aus WP5 Teil 1 vorgemerkt** (der LebensmittelForm-Teil ist erledigt, siehe unten): `requirements/use-cases.drawio`: UC7 grün, obwohl WP6-UI offen; Legende hat zwei weiße Kategorien · `sequence-uc5-nährwerte.drawio`: Überschrift „TEST COVERAGE (TDD Red-Phase)“ und Szenario 3 veraltet · UC5-Seite „Offene Fragen“ veraltet.
+2. **Doku-Tabellen schwarz auf schwarz**: Auf UC2, UC6, UC8 und UC9 stehen die `<th>` ohne `<thead>`. Die Seiten-CSS setzt den Hintergrund auf `#000`, die weiße Schrift aus `shared.css` greift aber nur unter `thead`. Lösung: eine Regel in `shared.css` (`table th { color: var(--primary-light); }`) oder `<thead>`. UC7 ist im Aufräum-PR schon behoben.
 
-3. **Aus WP5 Teil 2 vorgemerkt**: `docs/features/UC4-Rezepte.html:8` hat einen vorbestehenden Inline-`<style>`-Block, obwohl `docs/css/uc4-rezepte.css` existiert (nicht verlinkt) — Profilregel „CSS nie inline“ · Titel in `diagrams/sequence-uc4-rezepte.drawio` (Zelle 1) nennt nur den Bearbeitungsmodus, das Diagramm enthält inzwischen auch CreateRezept und CalculateNährwerte · `RezeptDetail.razor`: die beiden voll qualifizierten catches im Speichern haben denselben Rumpf wie der generische `catch (Exception)` — zusammenfassbar.
+3. **Kein Use-Case: Lagerbestand-Export.** Die frühere Bezeichnung „WP4 UC3“ war falsch, denn UC3 ist „Nährwerte verwalten“ (fertig). Laut `requirements/analysis.md` gehört Export/Import nicht zu v1.0.
 
-4. **Aus dem Nährwert-FK-Fix vorgemerkt (optional)**: `LebensmittelKatalog.Nährwert` (`LebensmittelKatalog.cs:41`) ist nicht nullable. EF führt den Nährwert deshalb im Snapshot als „required dependent“, obwohl er fachlich optional ist. Laufzeit-Effekt keiner (Test K1 in `NährwertLebensmittelSqliteTests`), aber `Nährwert?` würde Code und Kommentar angleichen.
+4. **Optional, UC4-Entwurfsdiagramme**: `architecture-class-uc4.drawio` und `database-schema-uc4-update.drawio` sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen. `rel3` ist seit dem Aufräum-PR 1:1.
 
-5. **UC3 bleibt blockiert**, bis ein Export-Service existiert — laut `requirements/analysis.md` außerhalb v1.0.
-
-6. **Aus dem LebensmittelForm-Fix vorgemerkt (Review-Notizen, vorbestehend)**: Der Interface-Block in `docs/features/UC1-LebensmittelKatalog.html` zeigt noch `Task DeleteLebensmittelAsync` und `Task<List<…>>`, der Code hat `Task<bool>` bzw. `Task<IEnumerable<…>>`. Dieselbe Seite meldet noch „⏳ Blazor UI: LebensmittelPage.razor müssen noch erstellt werden“. Die Testnamen-Tabelle in `reviews/uc1-wp4-documentation-validation.md` nennt größtenteils Tests, die es nicht gibt (dort steht jetzt nur ein Hinweis, dass die Testdateien maßgeblich sind). `LebensmittelService.cs:148/176` nutzen `var` gegen die Regel für explizite Typen.
-
-7. **Optional, UC4-Entwurfsdiagramme**: `diagrams/database-schema-uc4-update.drawio` zeichnet `rel3` (Nährwert ↔ LebensmittelKatalog) noch mit `endArrow=crow`, obwohl das Label seit 31.12.2026 „1 ──1“ sagt. Beide UC4-Entwürfe (`architecture-class-uc4.drawio`, `database-schema-uc4-update.drawio`) sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen.
+5. **Restlich vage**: „einzelne Begründungen in der UC10-Filter-Sektion sind schwächer als die Aussage“. Ohne konkrete Stelle ist das nicht abarbeitbar, erst beim nächsten Anfassen der UC10-Seite.
 
 ---
 
@@ -46,11 +42,11 @@ Offen zur Abnahme: **PR LebensmittelForm-Kopie** (`fix/lebensmittel-form-kopie`)
 ✅ WP4 UC9: Lagerorte (LagerortListe + LagerortForm) – nur Liste + Neu; Service kann kein Update/Delete – Doku vollständig seit 19.09.2026 · Umlaute + ß erlaubt seit 16.10.2026 · per FK an ProduktInstanz seit 28.11.2026
 ✅ WP4 UC6: Verbrauch ausbuchen (VerbrauchListe + VerbrauchZeile) – Doku vollständig seit 11.09.2026
 ✅ WP4 UC10: MHD-Sichten (Filterleiste + Packungsliste) – Doku vollständig seit 19.09.2026
-⚠️ WP4 UC3:  Lagerbestand exportieren – BLOCKIERT, kein Export-Service.
-             Laut requirements/analysis.md außerhalb v1.0 (CSV/PDF erst Phase 2+).
+➖ Lagerbestand-Export: kein Use-Case, laut requirements/analysis.md außerhalb v1.0
+             (CSV/PDF erst Phase 2+). Früher fälschlich „WP4 UC3“ genannt.
 ✅ WP5 Teil 1: Rezepte-UI (RezeptListe/Form/Detail + RezeptNährwertAnzeige eingebettet, Portionen-Fix) – 18.10.2026
 ✅ WP5 Teil 2: Zutaten-CRUD (UC4) – Bearbeitungsmodus auf /rezepte/{id}, leeres Rezept → Löschen-Modal – 27.11.2026
-⏳ WP6: UI Dashboard (UC7/UC8) – UC8-Service noch TODO
+⏳ WP6: UI Dashboard (UC7/UC8) – beide Services fertig, UI offen
 ```
 
 ### Test-Status (verifiziert 2026-12-31, `dotnet test` vom Repo-Root, gezählt in Testfällen)
@@ -113,7 +109,34 @@ UI-Aufschlüsselung: UC1 64 (Liste 20 · Form 23 · Detail 21) · UC2 26 · UC6 
 
 ---
 
-## ✅ ZULETZT FERTIGGESTELLT: LebensmittelForm bindet an eine Kopie (31.12.2026)
+## ✅ ZULETZT FERTIGGESTELLT: Altlasten aufgeräumt (31.12.2026)
+
+**Geliefert**:
+- **Code** (ohne Verhaltensänderung):
+  - `RezeptDetail.razor` speichert mit einem einzigen `catch (Exception)` statt drei mit gleichem Rumpf.
+  - In `src/App` steht `var` nur noch bei LINQ-Ergebnissen, sonst explizite Typen (Services, zwei Lager-Razor, `EfRepository`, `Program.cs`).
+- **Doku**:
+  - Der UC1-Interface-Block entspricht `ILebensmittelService`, die UC1-UI steht auf ✅.
+  - Unter `docs/` gibt es keinen `<style>`-Block mehr (UC4 → `uc4-rezepte.css`, neu `ui-shell-layout.css`, `TEMPLATE.html` mit Platzhalter-Link). UC7 verlinkt seine CSS.
+  - Die offenen UC5-Fragen sind geklärt: Pro-Portion-Werte gibt es, einen Cache nicht.
+  - Der Export ist nicht mehr als „UC3“ geführt.
+- **Diagramme**:
+  - `use-cases.drawio`: UC7 und UC8 weiß („Service fertig, UI TODO“), die Legende hat eine weiße Kategorie und keine driftenden Testzahlen mehr.
+  - UC5-Sequenz: Szenario 3 zeigt jetzt `nährwertVersion` und `@key`.
+  - UC4-Sequenz: Der Titel ist vollständig.
+  - `rel3` ist 1:1.
+
+Weiter **571 Tests**, keine Testdatei geändert.
+
+**Lauf**:
+- Versuch 1 lieferte zwei Mängel. Durch den neuen CSS-Link waren die UC7-Tabellenköpfe schwarz auf schwarz, und `var mindestbestand` war kein LINQ-Ergebnis. Versuch 2 war `PASS`.
+- Vorher kam ein Planfehler ans Licht: Der Plan übernahm „UC8-Service TODO“ aus dieser Datei, der Service existiert aber. Korrigiert in `57f7e19`.
+
+**Prozess-Lehre**: Eine Status-Aussage aus `CONTEXT_SUMMARY.md` ist keine Quelle für einen Plan. Vor dem Planen am Code prüfen, ob ein Service existiert, etwa per Registrierung in `Program.cs`. Ebenso kann das Verlinken einer bisher toten Stylesheet-Datei die Darstellung ändern. Das gehört vor dem Commit im Browser geprüft.
+
+---
+
+## ✅ VORLETZT FERTIGGESTELLT: LebensmittelForm bindet an eine Kopie (31.12.2026)
 
 **Geliefert**: `LebensmittelService.UpdateLebensmittelAsync` prüft jetzt zuerst und lädt erst danach die Entity per Id. Dann überträgt er `Name`, `Einheit` und `Kategorie` und speichert die geladene Instanz. Eine unbekannte Id wirft `ArgumentException`. Damit funktioniert Update auch mit einer losgelösten Kopie, ohne EF-Tracking-Konflikt im circuit-weiten Context. `LebensmittelForm` bindet im Bearbeiten-Modus an eine Kopie, deshalb hinterlassen Abbrechen und fehlgeschlagenes Speichern nichts in der DB. Ist die Id unbekannt oder schlägt das Laden fehl, erscheint eine Meldung ohne Formular (vorher Absturz bzw. leeres Formular, in `RezeptForm` ebenso behoben). Nach einem Speicherfehler bleibt „Speichern“ klickbar. Der tote `ValidationException`-catch ist samt Test entfernt. `RezeptService` nutzt `is null`. Die alte Notiz „Duplikat-Prüfung greift nicht“ war falsch, denn Lebensmittel haben keine Duplikat-Prüfung. Neue SQLite-Tests: `LebensmittelUpdateSqliteTests` (5). **550 → 571 Tests.**
 
@@ -123,7 +146,7 @@ UI-Aufschlüsselung: UC1 64 (Liste 20 · Form 23 · Detail 21) · UC2 26 · UC6 
 
 ---
 
-## ✅ VORLETZT FERTIGGESTELLT: UC4-Diagramme wieder wohlgeformtes XML (31.12.2026)
+## ✅ FRÜHER FERTIGGESTELLT: UC4-Diagramme wieder wohlgeformtes XML (31.12.2026)
 
 **Geliefert**: `diagrams/architecture-class-uc4.drawio` und `diagrams/database-schema-uc4-update.drawio` parsen wieder. Ursache war in beiden Dateien `--` in XML-Kommentaren und ein unmaskiertes `&` in einem Titel. Die alte Notiz „kaputte Umlaute“ war falsch, die Datei ist sauberes UTF-8. Im ER-Entwurf steht Nährwert ↔ LebensmittelKatalog jetzt als 1:1, im Label und in der Notiz-Box. Damit passt der Entwurf zum eigenen Feld `LebensmittelId (FK, UNIQUE)`. Alle 15 `.drawio` unter `diagrams/` und `requirements/` sind gültiges XML. `sequence-uc4-rezepte.drawio` war schon vorher repariert (`6e859f9`). Keine Code- oder Teständerung, weiter **550 Tests**.
 
@@ -157,11 +180,11 @@ UI-Aufschlüsselung: UC1 64 (Liste 20 · Form 23 · Detail 21) · UC2 26 · UC6 
 ## 🚀 ROADMAP (nach Abschluss von UC6)
 
 ### Phase 1: UI-Komponenten (aktuell)
-WP4 fertig (UC2/6/9/10). UC3 blockiert (außerhalb v1.0). WP5 fertig. Nächstes Paket: WP6.
+WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 fertig. Nächstes Paket: WP6.
 
 ### Phase 2: UI Rezepte (WP5)
 Teil 1 ✅ (18.10.2026), Teil 2 Zutaten-CRUD ✅ (27.11.2026) — WP5 fertig.
-Abhängigkeit: WP4 fertig ✅ (UC3 nicht nötig — außerhalb v1.0).
+Abhängigkeit: WP4 fertig ✅.
 - **UC4**: Rezepte CRUD UI (Liste, Form, Detail)
 - **UC5**: Rezept-Nährwerte automatisch berechnen (UI)
 - Service-Layer bereits implementiert ✅
@@ -169,7 +192,7 @@ Abhängigkeit: WP4 fertig ✅ (UC3 nicht nötig — außerhalb v1.0).
 ### Phase 3: UI Dashboard (WP6)
 Abhängigkeit: WP4 + WP5 komplett.
 - **UC7**: Verfallsdatum-Warnungen Dashboard
-- **UC8**: Einkaufslisten Generator UI (Service-Layer noch TODO)
+- **UC8**: Einkaufslisten Generator UI (Service-Layer fertig)
 
 ### Phase 4: Infrastruktur & Deployment
 Abhängigkeit: Alle UI-Komponenten komplett.
