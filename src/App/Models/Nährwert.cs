@@ -16,7 +16,7 @@ namespace FoodDatabase.App.Models
 
         /// <summary>
         /// ID des zugehörigen Lebensmittels (FK zu LebensmittelKatalog).
-        /// Ein Lebensmittel hat genau einen Nährwert-Eintrag.
+        /// Ein Lebensmittel hat höchstens einen Nährwert-Eintrag (0..1).
         /// </summary>
         public int LebensmittelId { get; set; }
 
