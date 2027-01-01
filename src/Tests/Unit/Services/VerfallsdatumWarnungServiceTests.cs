@@ -399,4 +399,97 @@ public class VerfallsdatumWarnungServiceTests
         Assert.Equal(42, result[0].ProduktInstanzId);
         Assert.Equal(mhd, result[0].Verfallsdatum);
     }
+
+    [Fact]
+    public async Task GetWarnungenAsync_WithPackung_MapsMenge()
+    {
+        // Arrange
+        List<ProduktInstanz> instanzen = new()
+        {
+            new ProduktInstanz
+            {
+                Id = 1,
+                Verfallsdatum = new DateTime(2026, 7, 10),
+                LebensmittelKatalogId = 1,
+                Menge = 750.5m
+            }
+        };
+        _mockRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(instanzen);
+
+        // Act
+        List<VerfallsdatumWarnungDto> result = await _service.GetWarnungenAsync();
+
+        // Assert
+        Assert.Equal(750.5m, result[0].Menge);
+    }
+
+    [Fact]
+    public async Task GetWarnungenAsync_WithLebensmittelKatalogNavigation_MapsEinheit()
+    {
+        // Arrange
+        List<ProduktInstanz> instanzen = new()
+        {
+            new ProduktInstanz
+            {
+                Id = 1,
+                Verfallsdatum = new DateTime(2026, 7, 10),
+                LebensmittelKatalogId = 1,
+                LebensmittelKatalog = new LebensmittelKatalog { Id = 1, Name = "Milch", Einheit = "ml" }
+            }
+        };
+        _mockRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(instanzen);
+
+        // Act
+        List<VerfallsdatumWarnungDto> result = await _service.GetWarnungenAsync();
+
+        // Assert
+        Assert.Equal("ml", result[0].Einheit);
+    }
+
+    [Fact]
+    public async Task GetWarnungenAsync_WithLagerortNavigation_MapsLagerortName()
+    {
+        // Arrange
+        List<ProduktInstanz> instanzen = new()
+        {
+            new ProduktInstanz
+            {
+                Id = 1,
+                Verfallsdatum = new DateTime(2026, 7, 10),
+                LebensmittelKatalogId = 1,
+                LagerortId = 3,
+                Lagerort = new Lagerort { Id = 3, Name = "Kühlschrank" }
+            }
+        };
+        _mockRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(instanzen);
+
+        // Act
+        List<VerfallsdatumWarnungDto> result = await _service.GetWarnungenAsync();
+
+        // Assert
+        Assert.Equal("Kühlschrank", result[0].LagerortName);
+    }
+
+    [Fact]
+    public async Task GetWarnungenAsync_WithNullLagerort_UsesFallbackName()
+    {
+        // Arrange
+        List<ProduktInstanz> instanzen = new()
+        {
+            new ProduktInstanz
+            {
+                Id = 1,
+                Verfallsdatum = new DateTime(2026, 7, 10),
+                LebensmittelKatalogId = 1,
+                LagerortId = 7
+            }
+        };
+        _mockRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(instanzen);
+
+        // Act
+        List<VerfallsdatumWarnungDto> result = await _service.GetWarnungenAsync();
+
+        // Assert
+        Assert.Equal("Lagerort #7", result[0].LagerortName);
+    }
 }

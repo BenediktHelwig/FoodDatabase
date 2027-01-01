@@ -18,6 +18,21 @@ public class VerfallsdatumWarnungDto
     public string LebensmittelName { get; set; } = string.Empty;
 
     /// <summary>
+    /// Menge der Packung.
+    /// </summary>
+    public decimal Menge { get; set; }
+
+    /// <summary>
+    /// Einheit des Lebensmittels (g, ml, Stück).
+    /// </summary>
+    public string Einheit { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Name des Lagerorts der Packung.
+    /// </summary>
+    public string LagerortName { get; set; } = string.Empty;
+
+    /// <summary>
     /// Verfallsdatum dieser Instanz.
     /// </summary>
     public DateTime Verfallsdatum { get; set; }

@@ -21,6 +21,68 @@ namespace FoodDatabase.Tests.Unit.Services
             _service = new LebensmittelService(_mockRepository.Object);
         }
 
+        // === MINDESTBESTAND Tests ===
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(250.5)]
+        public async Task CreateLebensmittel_WithMindestbestand_ShouldPassValueToRepository(double wert)
+        {
+            // Arrange
+            decimal mindestbestand = (decimal)wert;
+            LebensmittelKatalog lebensmittel = new() { Name = "Mehl", Einheit = "g", MindestbestandMenge = mindestbestand };
+            _mockRepository.Setup(r => r.AddAsync(It.IsAny<LebensmittelKatalog>()))
+                .ReturnsAsync((LebensmittelKatalog l) => l);
+
+            // Act
+            LebensmittelKatalog result = await _service.CreateLebensmittelAsync(lebensmittel);
+
+            // Assert
+            Assert.Equal(mindestbestand, result.MindestbestandMenge);
+        }
+
+        [Fact]
+        public async Task CreateLebensmittel_WithNegativeMindestbestand_ShouldThrowAndNotAdd()
+        {
+            // Arrange
+            LebensmittelKatalog lebensmittel = new() { Name = "Mehl", Einheit = "g", MindestbestandMenge = -1 };
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateLebensmittelAsync(lebensmittel));
+            _mockRepository.Verify(r => r.AddAsync(It.IsAny<LebensmittelKatalog>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(500)]
+        public async Task UpdateLebensmittel_WithDetachedCopy_ShouldTransferMindestbestand(int wert)
+        {
+            // Arrange
+            LebensmittelKatalog geladen = new() { Id = 1, Name = "Mehl", Einheit = "g", MindestbestandMenge = 100 };
+            LebensmittelKatalog kopie = new() { Id = 1, Name = "Mehl", Einheit = "g", MindestbestandMenge = wert };
+            _mockRepository.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(geladen);
+            _mockRepository.Setup(r => r.UpdateAsync(It.IsAny<LebensmittelKatalog>()))
+                .ReturnsAsync((LebensmittelKatalog l) => l);
+
+            // Act
+            LebensmittelKatalog result = await _service.UpdateLebensmittelAsync(kopie);
+
+            // Assert
+            Assert.Equal(wert, result.MindestbestandMenge);
+        }
+
+        [Fact]
+        public async Task UpdateLebensmittel_WithNegativeMindestbestand_ShouldNotLoadNorUpdate()
+        {
+            // Arrange
+            LebensmittelKatalog lebensmittel = new() { Id = 1, Name = "Mehl", Einheit = "g", MindestbestandMenge = -0.01m };
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.UpdateLebensmittelAsync(lebensmittel));
+            _mockRepository.Verify(r => r.GetByIdAsync(It.IsAny<int>()), Times.Never);
+            _mockRepository.Verify(r => r.UpdateAsync(It.IsAny<LebensmittelKatalog>()), Times.Never);
+        }
+
         // === CREATE Tests ===
 
         [Fact]

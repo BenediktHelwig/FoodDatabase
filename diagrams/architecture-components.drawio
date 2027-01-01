@@ -90,7 +90,7 @@
         </mxCell>
 
         <!-- SQLite Database -->
-        <mxCell id="sqlite" value="SQLite Database (UC1-UC10)&#10;─────────────────────&#10;- LebensmittelKatalog&#10;- Nährwert&#10;- ProduktInstanz (UC2/UC10)&#10;- Rezept, RezeptZutat (UC4)&#10;- Lagerort (UC1)&#10;- VerfallsdatumWarnung (UC10)&#10;- Einkaufsliste (UC8)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#c8e6c9;strokeWidth=2;strokeColor:#00cc00;" vertex="1" parent="1">
+        <mxCell id="sqlite" value="SQLite Database (UC1-UC10)&#10;─────────────────────&#10;- LebensmittelKatalog&#10;- Nährwert&#10;- ProduktInstanz (UC2/UC10)&#10;- Rezept, RezeptZutat (UC4)&#10;- Lagerort (UC1)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#c8e6c9;strokeWidth=2;strokeColor:#00cc00;" vertex="1" parent="1">
           <mxGeometry x="80" y="780" width="350" height="100" as="geometry"/>
         </mxCell>
 

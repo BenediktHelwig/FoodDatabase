@@ -1,0 +1,95 @@
+@page "/warnungen"
+@using FoodDatabase.App.Models
+@using FoodDatabase.App.Services.Dtos
+@using FoodDatabase.App.Services.Interfaces
+@inject IVerfallsdatumWarnungService VerfallsdatumWarnungService
+
+<PageTitle>FoodDatabase – Warnungen</PageTitle>
+
+<div class="container mt-4">
+    <h2>Verfallswarnungen</h2>
+
+    @if (lädt)
+    {
+        <div class="alert alert-info" data-testid="alert-laden">
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Lädt...
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(fehler))
+    {
+        <div class="alert alert-danger" data-testid="alert-fehler">
+            @fehler
+        </div>
+    }
+    else if (warnungen.Any())
+    {
+        <p>
+            <a href="/verbrauchen" data-testid="link-verbrauchen">Packungen verbrauchen</a>
+        </p>
+        <div class="table-responsive">
+            <table class="table table-striped" data-testid="tabelle-warnungen">
+                <thead>
+                    <tr>
+                        <th>Lebensmittel</th>
+                        <th>Menge</th>
+                        <th>Lagerort</th>
+                        <th>Verfallsdatum</th>
+                        <th>Tage bis MHD</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (VerfallsdatumWarnungDto warnung in warnungen)
+                    {
+                        <tr data-testid="zeile-warnung-@warnung.ProduktInstanzId">
+                            <td>@warnung.LebensmittelName</td>
+                            <td>@warnung.Menge @warnung.Einheit</td>
+                            <td>@warnung.LagerortName</td>
+                            <td>@warnung.Verfallsdatum.ToString("dd.MM.yyyy")</td>
+                            <td>@MhdTextFormatter.GetMhdText(warnung.TageBisAblauf)</td>
+                            <td>
+                                @if (warnung.Status == VerfallsdatumStatus.Abgelaufen)
+                                {
+                                    <span class="badge bg-danger">Abgelaufen</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Läuft bald ab</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" data-testid="alert-leer">
+            Keine Warnungen. Keine Packung ist abgelaufen oder läuft in den nächsten 3 Tagen ab.
+        </div>
+    }
+</div>
+
+@code {
+    private List<VerfallsdatumWarnungDto> warnungen = new();
+    private bool lädt = true;
+    private string fehler = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            warnungen = await VerfallsdatumWarnungService.GetWarnungenAsync();
+        }
+        catch (Exception ex)
+        {
+            fehler = $"Fehler beim Laden der Warnungen: {ex.Message}";
+        }
+        finally
+        {
+            lädt = false;
+        }
+    }
+}

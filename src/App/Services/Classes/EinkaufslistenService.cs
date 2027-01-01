@@ -10,60 +10,61 @@ namespace FoodDatabase.App.Services.Classes
 {
     /// <summary>
     /// UC8: Service für Einkaufslistengeneration.
-    /// Generiert eine flache Liste (ein Eintrag pro Lebensmittel) mit Lebensmitteln,
+    /// Generiert eine flache Liste (ein Eintrag pro Lebensmittel) mit überwachten Lebensmitteln,
     /// deren Gesamtbestand den Mindestbestand erreicht/unterschreitet.
     /// </summary>
     public class EinkaufslistenService : IEinkaufslistenService
     {
         private readonly IRepository<ProduktInstanz> _repository;
+        private readonly IRepository<LebensmittelKatalog> _katalogRepository;
 
         /// <summary>
         /// Initialisiert eine neue Instanz des EinkaufslistenService.
         /// </summary>
         /// <param name="repository">Repository für ProduktInstanz-Persistierung.</param>
-        public EinkaufslistenService(IRepository<ProduktInstanz> repository)
+        /// <param name="katalogRepository">Repository für den Lebensmittel-Katalog.</param>
+        public EinkaufslistenService(IRepository<ProduktInstanz> repository, IRepository<LebensmittelKatalog> katalogRepository)
         {
             _repository = repository;
+            _katalogRepository = katalogRepository;
         }
 
         /// <summary>
-        /// Generiert eine Einkaufsliste für Lebensmittel, deren Gesamtbestand
+        /// Generiert eine Einkaufsliste aller Lebensmittel mit Mindestbestand > 0, deren Gesamtbestand
         /// den Mindestbestand erreicht oder unterschreitet (<= Trigger).
-        /// Aggregiert über alle ProduktInstanzen pro LebensmittelKatalogId.
+        /// Ausgangspunkt ist der Katalog, damit auch komplett verbrauchte Lebensmittel erscheinen.
         /// </summary>
         /// <returns>
-        /// Liste von EinkaufslistenEintragDto, eine pro unterschrittenem Lebensmittel,
-        /// sortiert nach LebensmittelName. Leere Liste, wenn alle Bestände OK oder keine Instanzen.
+        /// Liste von EinkaufslistenEintragDto, eine pro betroffenem Lebensmittel,
+        /// sortiert nach LebensmittelName. Leere Liste, wenn nichts nachzukaufen ist.
         /// </returns>
         public async Task<List<EinkaufslistenEintragDto>> GetEinkaufslisteAsync()
         {
-            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
-            if (allInstanzen is null)
+            IEnumerable<LebensmittelKatalog> katalog = await _katalogRepository.GetAllAsync();
+            if (katalog is null)
                 return new List<EinkaufslistenEintragDto>();
 
-            var einkaufsliste = allInstanzen
+            // Nacheinander abfragen: Beide Repositories teilen sich denselben DbContext.
+            IEnumerable<ProduktInstanz> instanzen = await _repository.GetAllAsync() ?? Enumerable.Empty<ProduktInstanz>();
+            var gesamtmengen = instanzen
                 .GroupBy(x => x.LebensmittelKatalogId)
-                .Select(g => new
-                {
-                    LebensmittelId = g.Key,
-                    Gesamtmenge = g.Sum(x => x.Menge),
-                    Mindestbestand = g.FirstOrDefault()?.MindestbestandMenge ?? 0,
-                    ErsteInstanz = g.FirstOrDefault()
-                })
-                .Where(x => x.Gesamtmenge <= x.Mindestbestand)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Menge));
+
+            return katalog
+                .Where(l => l.MindestbestandMenge > 0)
+                .Select(l => new { Lebensmittel = l, Gesamtmenge = gesamtmengen.GetValueOrDefault(l.Id) })
+                .Where(x => x.Gesamtmenge <= x.Lebensmittel.MindestbestandMenge)
                 .Select(x => new EinkaufslistenEintragDto
                 {
-                    LebensmittelKatalogId = x.LebensmittelId,
-                    LebensmittelName = x.ErsteInstanz?.LebensmittelKatalog?.Name ?? $"Lebensmittel #{x.LebensmittelId}",
+                    LebensmittelKatalogId = x.Lebensmittel.Id,
+                    LebensmittelName = x.Lebensmittel.Name,
                     AktuelleGesamtmenge = x.Gesamtmenge,
-                    MindestbestandMenge = x.Mindestbestand,
-                    Fehlmenge = x.Mindestbestand - x.Gesamtmenge,
-                    Einheit = x.ErsteInstanz?.LebensmittelKatalog?.Einheit ?? string.Empty
+                    MindestbestandMenge = x.Lebensmittel.MindestbestandMenge,
+                    Fehlmenge = x.Lebensmittel.MindestbestandMenge - x.Gesamtmenge,
+                    Einheit = x.Lebensmittel.Einheit
                 })
                 .OrderBy(x => x.LebensmittelName)
                 .ToList();
-
-            return einkaufsliste;
         }
     }
 }

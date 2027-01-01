@@ -42,13 +42,19 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <strong>Einheit:</strong> @lebensmittel.Einheit
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <strong>Kategorie:</strong> @lebensmittel.Kategorie
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3" data-testid="info-mindestbestand">
+                        <strong>Mindestbestand:</strong>
+                        @(lebensmittel.MindestbestandMenge > 0
+                            ? $"{lebensmittel.MindestbestandMenge} {lebensmittel.Einheit}"
+                            : "nicht überwacht")
+                    </div>
+                    <div class="col-md-3">
                         <strong>Erstellt:</strong> @lebensmittel.ErstelltAm.ToString("dd.MM.yyyy HH:mm")
                     </div>
                 </div>

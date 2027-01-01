@@ -9,20 +9,23 @@ namespace FoodDatabase.App.Services.Classes
 {
     /// <summary>
     /// Service für Verwaltung des Lagerbestands (UC2).
-    /// Aggregiert ProduktInstanzen und bietet Funktionen zur Bestandsverwaltung,
-    /// Mindestbestand-Checks und Einkaufslisten-Generierung.
+    /// Aggregiert ProduktInstanzen und bietet Funktionen zur Bestandsverwaltung
+    /// und Mindestbestand-Checks.
     /// </summary>
     public class LagerbestandService : ILagerbestandService
     {
         private readonly IRepository<ProduktInstanz> _repository;
+        private readonly IRepository<LebensmittelKatalog> _katalogRepository;
 
         /// <summary>
         /// Initialisiert eine neue Instanz des LagerbestandService.
         /// </summary>
         /// <param name="repository">Repository für ProduktInstanz-Persistierung.</param>
-        public LagerbestandService(IRepository<ProduktInstanz> repository)
+        /// <param name="katalogRepository">Repository für den Lebensmittel-Katalog.</param>
+        public LagerbestandService(IRepository<ProduktInstanz> repository, IRepository<LebensmittelKatalog> katalogRepository)
         {
             _repository = repository;
+            _katalogRepository = katalogRepository;
         }
 
         /// <summary>
@@ -44,65 +47,26 @@ namespace FoodDatabase.App.Services.Classes
         }
 
         /// <summary>
-        /// Prüft, ob der Mindestbestand für ein Lebensmittel unterschritten ist.
-        /// Vergleicht: Gesamtmenge aller Instanzen < MindestbestandMenge einer Instanz
+        /// Prüft, ob der Mindestbestand für ein Lebensmittel unterschritten ist
+        /// (Gesamtmenge aller Packungen &lt; Mindestbestand aus dem Katalog).
         /// </summary>
         /// <param name="lebensmittelKatalogId">ID des zu prüfenden Lebensmittels.</param>
         /// <returns>
-        /// true, wenn: Keine Instanzen existieren ODER Gesamtmenge < Mindestbestand.
-        /// false, wenn Gesamtmenge >= Mindestbestand.
+        /// true, wenn die Gesamtmenge (ohne Packung: 0) unter dem Mindestbestand liegt.
+        /// false sonst, auch bei Mindestbestand 0 („nicht überwacht“) oder unbekannter ID.
         /// </returns>
         public async Task<bool> CheckMindestbestandUnterschrittenAsync(int lebensmittelKatalogId)
         {
-            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
-            if (allInstanzen is null || !allInstanzen.Any())
-                return true; // Kein Bestand = Mindestbestand unterschritten
+            LebensmittelKatalog lebensmittel = await _katalogRepository.GetByIdAsync(lebensmittelKatalogId);
+            if (lebensmittel is null || lebensmittel.MindestbestandMenge <= 0)
+                return false;
 
-            var instanzenFuerLebensmittel = allInstanzen
+            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync() ?? Enumerable.Empty<ProduktInstanz>();
+            decimal gesamtmenge = allInstanzen
                 .Where(x => x.LebensmittelKatalogId == lebensmittelKatalogId)
-                .ToList();
+                .Sum(x => x.Menge);
 
-            if (!instanzenFuerLebensmittel.Any())
-                return true; // Keine Instanzen für dieses Lebensmittel = Mindestbestand unterschritten
-
-            var gesamtmenge = instanzenFuerLebensmittel.Sum(x => x.Menge);
-            // Hinweis: MindestbestandMenge sollte bei allen Instanzen desselben Lebensmittels gleich sein
-            decimal mindestbestand = instanzenFuerLebensmittel.FirstOrDefault()?.MindestbestandMenge ?? 0;
-
-            return gesamtmenge < mindestbestand;
-        }
-
-        /// <summary>
-        /// Generiert eine Einkaufsliste für Lebensmittel, deren Bestand unter dem Mindestbestand liegt.
-        /// Nutzt GroupBy zur Aggregation, um Mindestbestand-Unterschreitung zu erkennen.
-        /// </summary>
-        /// <returns>
-        /// Liste von ProduktInstanzen, deren Lebensmittel einen Mindestbestand-Fehler haben.
-        /// Gibt leere Liste zurück, wenn alle Bestände ok oder keine Instanzen existieren.
-        /// </returns>
-        public async Task<List<ProduktInstanz>> GetEinkaufslistenEintraegeAsync()
-        {
-            IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
-            if (allInstanzen is null)
-                return new List<ProduktInstanz>();
-
-            // GroupBy + Aggregation: Für jedes Lebensmittel, berechne Gesamtmenge und Mindestbestand
-            var grouped = allInstanzen
-                .GroupBy(x => x.LebensmittelKatalogId)
-                .Select(g => new
-                {
-                    LebensmittelId = g.Key,
-                    Gesamtmenge = g.Sum(x => x.Menge),
-                    Mindestbestand = g.FirstOrDefault()?.MindestbestandMenge ?? 0,
-                    Instanzen = g.ToList()
-                })
-                // Filter: Nur Lebensmittel mit Mindestbestand-Unterschreitung
-                .Where(x => x.Gesamtmenge < x.Mindestbestand)
-                // Flatten: Gebe alle Instanzen für die fehlerhaften Lebensmittel zurück
-                .SelectMany(x => x.Instanzen)
-                .ToList();
-
-            return grouped;
+            return gesamtmenge < lebensmittel.MindestbestandMenge;
         }
 
         /// <summary>
@@ -133,12 +97,11 @@ namespace FoodDatabase.App.Services.Classes
         /// </summary>
         /// <param name="lebensmittelKatalogId">ID des Lebensmittels aus dem Katalog.</param>
         /// <param name="menge">Menge der neuen Packung (muss > 0 sein).</param>
-        /// <param name="mindestbestandMenge">Mindestbestand für dieses Lebensmittel.</param>
         /// <param name="verfallsdatum">Verfallsdatum der Packung (darf nicht in Vergangenheit liegen).</param>
         /// <param name="lagerortId">ID des Lagerorts der Packung (UC9). Muss größer als 0 sein.</param>
         /// <returns>Die neu erstellte ProduktInstanz mit ID und Timestamps.</returns>
         /// <exception cref="ArgumentException">Wenn Menge <= 0, Verfallsdatum in der Vergangenheit oder lagerortId <= 0.</exception>
-        public async Task<ProduktInstanz> AddToBestandAsync(int lebensmittelKatalogId, decimal menge, decimal mindestbestandMenge, DateTime verfallsdatum, int lagerortId)
+        public async Task<ProduktInstanz> AddToBestandAsync(int lebensmittelKatalogId, decimal menge, DateTime verfallsdatum, int lagerortId)
         {
             if (menge <= 0)
                 throw new ArgumentException("Menge muss größer als 0 sein.", nameof(menge));
@@ -153,7 +116,6 @@ namespace FoodDatabase.App.Services.Classes
             {
                 LebensmittelKatalogId = lebensmittelKatalogId,
                 Menge = menge,
-                MindestbestandMenge = mindestbestandMenge,
                 Verfallsdatum = verfallsdatum,
                 Einkaufsdatum = DateTime.Today,
                 LagerortId = lagerortId,

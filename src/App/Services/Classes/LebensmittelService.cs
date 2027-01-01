@@ -32,7 +32,7 @@ namespace FoodDatabase.App.Services.Classes
         /// <param name="lebensmittel">Das zu erstellende Lebensmittel mit Name, Einheit und Kategorie.</param>
         /// <returns>Das neu erstellte Lebensmittel mit ID und Erstellungsdatum.</returns>
         /// <exception cref="ArgumentNullException">Wenn lebensmittel oder Name null/leer ist.</exception>
-        /// <exception cref="ArgumentException">Wenn Name leer oder Einheit ungültig ist.</exception>
+        /// <exception cref="ArgumentException">Wenn Name leer, Einheit ungültig oder Mindestbestand negativ ist.</exception>
         public async Task<LebensmittelKatalog> CreateLebensmittelAsync(LebensmittelKatalog lebensmittel)
         {
             ValidateLebensmittel(lebensmittel);
@@ -42,6 +42,8 @@ namespace FoodDatabase.App.Services.Classes
 
             if (!IsValidEinheit(lebensmittel.Einheit))
                 throw new ArgumentException($"Ungültige Einheit: {lebensmittel.Einheit}");
+
+            ValidateMindestbestand(lebensmittel.MindestbestandMenge);
 
             lebensmittel.ErstelltAm = DateTime.UtcNow;
             return await _repository.AddAsync(lebensmittel);
@@ -87,14 +89,14 @@ namespace FoodDatabase.App.Services.Classes
 
         /// <summary>
         /// Aktualisiert ein bestehendes Lebensmittel mit Validierungen.
-        /// Validiert zuerst, lädt dann die Entity per ID und überträgt Name, Einheit und Kategorie darauf.
+        /// Validiert zuerst, lädt dann die Entity per ID und überträgt Name, Einheit, Kategorie und Mindestbestand darauf.
         /// So funktioniert der Aufruf mit einer losgelösten Kopie (Formular) genauso wie mit der getrackten Instanz;
         /// ErstelltAm und Nährwert bleiben unberührt, und bei ungültiger Eingabe wird nichts geladen oder verändert.
         /// </summary>
         /// <param name="lebensmittel">Das Lebensmittel mit den neuen Werten und der ID des Eintrags.</param>
         /// <returns>Das aktualisierte (geladene) Lebensmittel.</returns>
         /// <exception cref="ArgumentNullException">Wenn lebensmittel oder Name null/leer ist.</exception>
-        /// <exception cref="ArgumentException">Wenn ID <= 0, Name leer, Einheit ungültig oder kein Lebensmittel mit dieser ID vorhanden ist.</exception>
+        /// <exception cref="ArgumentException">Wenn ID <= 0, Name leer, Einheit ungültig, Mindestbestand negativ oder kein Lebensmittel mit dieser ID vorhanden ist.</exception>
         public async Task<LebensmittelKatalog> UpdateLebensmittelAsync(LebensmittelKatalog lebensmittel)
         {
             ValidateLebensmittel(lebensmittel);
@@ -108,6 +110,8 @@ namespace FoodDatabase.App.Services.Classes
             if (!IsValidEinheit(lebensmittel.Einheit))
                 throw new ArgumentException($"Ungültige Einheit: {lebensmittel.Einheit}");
 
+            ValidateMindestbestand(lebensmittel.MindestbestandMenge);
+
             LebensmittelKatalog geladen = await _repository.GetByIdAsync(lebensmittel.Id);
             if (geladen is null)
                 throw new ArgumentException($"Lebensmittel mit ID {lebensmittel.Id} nicht gefunden.");
@@ -117,6 +121,7 @@ namespace FoodDatabase.App.Services.Classes
             geladen.Name = lebensmittel.Name;
             geladen.Einheit = lebensmittel.Einheit;
             geladen.Kategorie = lebensmittel.Kategorie;
+            geladen.MindestbestandMenge = lebensmittel.MindestbestandMenge;
 
             return await _repository.UpdateAsync(geladen);
         }
@@ -162,6 +167,17 @@ namespace FoodDatabase.App.Services.Classes
 
             if (string.IsNullOrWhiteSpace(lebensmittel.Name))
                 throw new ArgumentNullException(nameof(lebensmittel.Name));
+        }
+
+        /// <summary>
+        /// Lehnt negative Mindestbestände ab; 0 ist erlaubt und heißt „nicht überwacht“.
+        /// </summary>
+        /// <param name="mindestbestand">Der zu prüfende Mindestbestand.</param>
+        /// <exception cref="ArgumentException">Wenn der Wert negativ ist.</exception>
+        private static void ValidateMindestbestand(decimal mindestbestand)
+        {
+            if (mindestbestand < 0)
+                throw new ArgumentException("Mindestbestand darf nicht negativ sein.");
         }
 
         /// <summary>

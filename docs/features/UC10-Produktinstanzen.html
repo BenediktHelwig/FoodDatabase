@@ -72,7 +72,6 @@ ProduktInstanz
 ├── Id: int (PK)
 ├── LebensmittelKatalogId: int (FK) ← WELCHES Produkt?
 ├── Menge: decimal ← WIE VIEL?
-├── MindestbestandMenge: decimal ← Schwellenwert für Einkaufslisten
 ├── Verfallsdatum: DateTime ← WANN VERFÄLLT DIESES?
 ├── Einkaufsdatum: DateTime ← WANN GEKAUFT?
 ├── LagerortId: int (FK) ← WO LAGERT ES? (FK auf Lagerort, UC9)
@@ -675,7 +674,6 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
                 <li>ProduktInstanz als zentrale Entity (⭐)</li>
                 <li>Beziehungen zu LebensmittelKatalog (1:N)</li>
                 <li>Beziehung zu Lagerort (N:1, FK ProduktInstanz.LagerortId → Lagerort.Id, Restrict)</li>
-                <li>Beziehungen zu VerfallsdatumWarnung (1:1)</li>
                 <li>Service-Layer: LagerbestandService (UC2)</li>
             </ul>
 
@@ -696,7 +694,6 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
                 <li>ProduktInstanzen (zentral)</li>
                 <li>LebensmittelKatalog (FK zu ProduktInstanzen)</li>
                 <li>Lagerorte (FK ProduktInstanzen.LagerortId, Restrict)</li>
-                <li>VerfallsdatumWarnungen (FK zu ProduktInstanzen)</li>
             </ul>
         </section>
 

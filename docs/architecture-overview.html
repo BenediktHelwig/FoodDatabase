@@ -118,8 +118,8 @@
                 <!-- UC1 -->
                 <div class="uc-card done">
                     <h4><a href="features/UC1-LebensmittelKatalog.html">UC1: Lebensmittel-Katalog</a></h4>
-                    <p>Service (27 Tests + 5 SQLite-Integrationstests) + UI (64 bUnit-Tests) — CRUD Lebensmittel + Nährwert-Editor. Bearbeiten-Formular bindet an eine Kopie, Update lädt die Entity per Id. Bug-Fix: @onclick Handler (2026-08-08).</p>
-                    <span class="status-badge done">✅ Fertig (96/96 Tests GRÜN ✅)</span>
+                    <p>Service (33 Tests + 5 SQLite-Integrationstests) + UI (72 bUnit-Tests) — CRUD Lebensmittel + Nährwert-Editor. Bearbeiten-Formular bindet an eine Kopie, Update lädt die Entity per Id. Bug-Fix: @onclick Handler (2026-08-08).</p>
+                    <span class="status-badge done">✅ Fertig (110/110 Tests GRÜN ✅)</span>
                 </div>
 
                 <!-- UC10 -->
@@ -132,8 +132,8 @@
                 <!-- UC2 -->
                 <div class="uc-card done">
                     <h4><a href="features/UC2-Lagerbestand.html">UC2: Lagerbestand</a></h4>
-                    <p>Service (29 Tests) + UI (12 bUnit-Tests) — Menge + Lagerort aktualisieren.</p>
-                    <span class="status-badge done">✅ Service + UI Complete (41/41 ✅)</span>
+                    <p>Service (33 Tests) + UI (42 bUnit-Tests) — Menge + Lagerort aktualisieren.</p>
+                    <span class="status-badge done">✅ Service + UI Complete (75/75 ✅)</span>
                 </div>
 
                 <!-- UC3 -->
@@ -167,15 +167,15 @@
                 <!-- UC7 -->
                 <div class="uc-card done">
                     <h4><a href="features/UC7-Verfallswarnungen.html">✅ UC7: Verfallsdatum-Warnungen</a></h4>
-                    <p>On-demand berechnet: 🟡 Gelb (0–3 Tage) / 🔴 Rot (abgelaufen).</p>
-                    <span class="status-badge done">✅ Fertig (19/19 Tests GRÜN)</span>
+                    <p>On-demand berechnet: 🟡 Gelb (0–3 Tage) / 🔴 Rot (abgelaufen). Seite <code>/warnungen</code> mit Lagerort und Menge, Kachel auf der Startseite.</p>
+                    <span class="status-badge done">✅ Fertig (Service 23 + UI 10 Tests GRÜN)</span>
                 </div>
 
                 <!-- UC8 -->
                 <div class="uc-card done">
                     <h4><a href="features/UC8-Einkaufslisten.html">✅ UC8: Einkaufslisten</a></h4>
-                    <p>On-demand: Flache Liste, eine Zeile pro Lebensmittel (aggregiert).</p>
-                    <span class="status-badge done">✅ Fertig (17/17 Tests GRÜN)</span>
+                    <p>On-demand: Flache Liste, eine Zeile pro Lebensmittel (aggregiert), Mindestbestand am Lebensmittel. Seite <code>/einkaufsliste</code> und Kachel auf der Startseite.</p>
+                    <span class="status-badge done">✅ Fertig (Service 18 + SQLite 1 + UI 7 Tests GRÜN)</span>
                 </div>
 
                 <!-- UC9 -->
@@ -205,7 +205,7 @@
                 <tr>
                     <td><strong>LebensmittelKatalog</strong></td>
                     <td>Produkt-Template (Was existiert?)</td>
-                    <td>✅ UC1 (27 Service + 5 SQLite + 64 UI = 96 Tests)</td>
+                    <td>✅ UC1 (33 Service + 5 SQLite + 72 UI = 110 Tests)</td>
                 </tr>
                 <tr>
                     <td><strong>ProduktInstanz ⭐</strong></td>
@@ -229,7 +229,7 @@
                 </tr>
                 <tr>
                     <td><strong>EinkaufslistenEintragDto</strong></td>
-                    <td>On-demand: Produkte unter Mindestbestand (aggregiert)</td>
+                    <td>On-demand: Lebensmittel am oder unter dem Mindestbestand (aggregiert)</td>
                     <td>✅ UC8</td>
                 </tr>
                 <tr>
@@ -326,10 +326,10 @@ cat CONTEXT_SUMMARY.md
             <ul style="margin-left: 20px; margin-top: 10px;">
                 <li>✅ Requirements & Use-Cases definiert</li>
                 <li>✅ Architecture-Diagramme erstellt</li>
-                <li>✅ UC1: Lebensmittel-Katalog (27 Service Tests + 5 SQLite-Tests + Code + 4-Teil-Dokumentation)</li>
-                <li>✅ <strong>WP4 UC1: Lebensmittel UI-Komponenten (64 bUnit-Tests + 3 Blazor-Komponenten + 4-Teil-Dokumentation)</strong></li>
-                <li>✅ UC2: Lagerbestand (29 Tests + Code + 4-Teil-Dokumentation)</li>
-                <li>✅ <strong>WP4 UC2: Lagerbestand UI (12 bUnit-Tests + 2 Blazor-Komponenten + 4-Teil-Dokumentation)</strong></li>
+                <li>✅ UC1: Lebensmittel-Katalog (33 Service Tests + 5 SQLite-Tests + Code + 4-Teil-Dokumentation)</li>
+                <li>✅ <strong>WP4 UC1: Lebensmittel UI-Komponenten (72 bUnit-Tests + 3 Blazor-Komponenten + 4-Teil-Dokumentation)</strong></li>
+                <li>✅ UC2: Lagerbestand (33 Tests + Code + 4-Teil-Dokumentation)</li>
+                <li>✅ <strong>WP4 UC2: Lagerbestand UI (42 bUnit-Tests + 2 Blazor-Komponenten + 4-Teil-Dokumentation)</strong></li>
                 <li>✅ UC3: Nährwerte (23 Tests + Code + 4-Teil-Dokumentation)</li>
                 <li>✅ UC4 Service: Rezepte verwalten (67 Tests + Code + 4-Teil-Dokumentation)</li>
                 <li>✅ <strong>WP5 Teil 1: Rezepte-UI (Liste, Formular, Detail + UC5-Anzeige eingebettet; 73 bUnit-Tests + 7 Unit-Tests)</strong></li>
@@ -344,7 +344,8 @@ cat CONTEXT_SUMMARY.md
                 <li>✅ <strong>UC3: Nährwert ↔ LebensmittelKatalog als echte 1:1-Beziehung</strong> (zirkuläre Spalte <code>LebensmittelKatalog.NährwertId</code> entfernt, einziger FK ist <code>Nährwert.LebensmittelId</code>, Migration <code>NaehrwertEinsZuEins</code>; +8 SQLite-Integrationstests; <code>PRAGMA foreign_keys = OFF</code> im Lagerort-Test entfällt)</li>
                 <li>✅ <strong>UC1: LebensmittelForm bindet an eine Kopie</strong> (Update lädt die Entity per Id und überträgt Name, Einheit, Kategorie; unbekannte Id → <code>ArgumentException</code>; „nicht gefunden“ und Ladefehler zeigen kein Formular, auch in <code>RezeptForm</code>; „Speichern“ bleibt nach Fehlern aktiv; +8 Service-, +5 SQLite-, +8 bUnit-Testfälle)</li>
                 <li>✅ <strong>Aufräumen Teil 2</strong> (Tage bis MHD nur noch im <code>MhdTextFormatter</code> über die Überladung <code>GetMhdText(DateTime)</code>; Filterleiste auf <code>/lagerbestand</code> bleibt beim Laden sichtbar; <code>LebensmittelKatalog.Nährwert</code> ist <code>Nährwert?</code> mit Migration <code>NaehrwertOptional</code> ohne Schemaänderung; lesbare Tabellenköpfe in den Feature-Seiten; +7 Unit, +1 Integration, +3 bUnit-Testfälle)</li>
-                <li>✅ <strong>GESAMT: 582/582 Testfälle GRÜN ✅ (Unit: 318 | Integration: 20 | UI-Layer: 244 bUnit; gezählt gegen die Testdateien) — Stand 2026-12-31 (Aufräumen Teil 2)</strong></li>
+                <li>✅ <strong>WP6: Dashboard (UC7/UC8)</strong> (Mindestbestand von der Packung ans Lebensmittel, Migration <code>MindestbestandAmLebensmittel</code>; Seiten <code>/warnungen</code> und <code>/einkaufsliste</code>, zwei Kacheln auf der Startseite; +11 Unit, +1 Integration, +35 bUnit-Testfälle)</li>
+                <li>✅ <strong>GESAMT: 629/629 Testfälle GRÜN ✅ (Unit: 329 | Integration: 21 | UI-Layer: 279 bUnit; gezählt gegen die Testdateien) — Stand 2027-01-01 (WP6)</strong></li>
                 <li>✅ Kontext-Dokumentation + Sequence-Diagramme + 4-Teil-Dokumentation für alle UCs</li>
                 <li>✅ Validierungs-Reports (UC1/UC2/UC3/UC4/UC6/UC9/UC10 Service + WP4 UI = Alle Tests grün)</li>
                 <li>✅ <strong>UI-Fix Phase 2 FERTIG: @onclick Event-Handler Bug-Fix (fehlender Namespace) — 351/351 Tests GRÜN (Stand vor WP4 UC6) ✅</strong></li>
@@ -354,11 +355,11 @@ cat CONTEXT_SUMMARY.md
             <ul style="margin-left: 20px; margin-top: 10px;">
                 <li>✅ UC4: Rezepte verwalten – FERTIG! (Service + UI inkl. Zutaten-CRUD)</li>
                 <li>✅ UC5: Rezept-Nährwerte berechnen – FERTIG! (18/21 Service-Tests GRÜN, Anzeige in Rezept-Detail eingebettet)</li>
-                <li>✅ UC7: Verfallsdatum-Warnungen – FERTIG! (19/19 Tests GRÜN)</li>
-                <li>✅ UC8: Einkaufslisten generieren – FERTIG! (17/17 Tests GRÜN)</li>
+                <li>✅ UC7: Verfallsdatum-Warnungen – FERTIG! (Service 23 + UI 10 Tests GRÜN)</li>
+                <li>✅ UC8: Einkaufslisten generieren – FERTIG! (Service 18 + SQLite 1 + UI 7 Tests GRÜN)</li>
                 <li>✅ <strong>UI-Shell-Layout (Bootstrap 5.3.3)</strong> – FERTIG! (15/24 UI-Tests GRÜN)</li>
-                <li>✅ <strong>WP4 UC2: Lagerbestand UI</strong> – FERTIG! (12/12 bUnit-Tests GRÜN + Dokumentation komplett)</li>
-                <li>✅ <strong>WP4 UC1: Lebensmittel UI</strong> – FERTIG! (64/64 bUnit-Tests GRÜN + Dokumentation komplett)</li>
+                <li>✅ <strong>WP4 UC2: Lagerbestand UI</strong> – FERTIG! (42/42 bUnit-Tests GRÜN + Dokumentation komplett)</li>
+                <li>✅ <strong>WP4 UC1: Lebensmittel UI</strong> – FERTIG! (72/72 bUnit-Tests GRÜN + Dokumentation komplett)</li>
                 <li>✅ <strong>WP4 UC6: Verbrauch ausbuchen UI</strong> – FERTIG! (10 bUnit-Tests + VerbrauchListe.razor)</li>
                 <li>✅ <strong>WP4 UC9: Lagerorte UI</strong> – FERTIG! (8 bUnit-Tests + Liste + Form)</li>
                 <li>✅ <strong>WP4 UC10: MHD-Sichten UI</strong> – FERTIG! (Filterleiste + Packungsliste)</li>
@@ -366,7 +367,7 @@ cat CONTEXT_SUMMARY.md
                 <li>✅ <strong>UC3: Nährwert-Beziehung 1:1</strong> – FERTIG! (Bestehende Datenbanken: <code>dotnet ef database update --project src/App</code> entfernt die Spalte <code>NährwertId</code>)</li>
                 <li>✅ <strong>UC1: Lebensmittel-Formular mit Kopie-Bindung</strong> – FERTIG! (Abbrechen und fehlgeschlagenes Speichern lassen die Datenbank unverändert; keine Migration nötig)</li>
                 <li>⚠️ <strong>Lagerbestand-Export</strong> – kein Use-Case, außerhalb von v1.0 (<code>requirements/analysis.md</code>, Abschnitt Export/Import; Phase 2+)</li>
-                <li>⏳ WP6: UI-Komponenten UC7 und UC8</li>
+                <li>✅ <strong>WP6: UI-Komponenten UC7 und UC8</strong> – FERTIG! (Bestehende Datenbanken: <code>dotnet ef database update --project src/App</code> verschiebt die Spalte <code>MindestbestandMenge</code>)</li>
                 <li>⏳ Integration Test Suite</li>
                 <li>⏳ Docker Deployment auf TrueNAS</li>
             </ul>

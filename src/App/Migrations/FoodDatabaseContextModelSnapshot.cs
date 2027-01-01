@@ -58,6 +58,9 @@ namespace FoodDatabase.App.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("MindestbestandMenge")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -140,9 +143,6 @@ namespace FoodDatabase.App.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("Menge")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("MindestbestandMenge")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("Verfallsdatum")

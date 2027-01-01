@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="draw.io" modified="2027-01-01" agent="Claude Code" version="1.0">
+    <diagram id="sequence_uc7" name="UC7 – Verfallswarnungen">
+        <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="770" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="UC7: Verfallsdatum-Warnungen anzeigen (/warnungen)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontStyle=1;fontSize=14;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="20" width="1080" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="lane0" value="Benutzer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="60" width="140" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="line0" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="90" y="110" as="sourcePoint"/>
+                        <mxPoint x="90" y="650" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lane1" value="Warnungen.razor" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="240" y="60" width="140" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="line1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="110" as="sourcePoint"/>
+                        <mxPoint x="310" y="650" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lane2" value="VerfallsdatumWarnungService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="460" y="60" width="140" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="line2" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="530" y="110" as="sourcePoint"/>
+                        <mxPoint x="530" y="650" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lane3" value="IRepository&lt;ProduktInstanz&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="680" y="60" width="140" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="line3" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="750" y="110" as="sourcePoint"/>
+                        <mxPoint x="750" y="650" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lane4" value="SQLite" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="900" y="60" width="140" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="line4" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="970" y="110" as="sourcePoint"/>
+                        <mxPoint x="970" y="650" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg1" value="1. öffnet /warnungen" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="90" y="150" as="sourcePoint"/>
+                        <mxPoint x="310" y="150" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg2" value="2. Lädt... anzeigen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+                    <mxGeometry x="205" y="178" width="210" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="msg3" value="3. GetWarnungenAsync()" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="250" as="sourcePoint"/>
+                        <mxPoint x="530" y="250" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg4" value="4. GetAllAsync()" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="530" y="300" as="sourcePoint"/>
+                        <mxPoint x="750" y="300" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg5" value="5. SELECT Packungen (AutoInclude Lebensmittel, Lagerort)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="750" y="350" as="sourcePoint"/>
+                        <mxPoint x="970" y="350" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg6" value="6. Zeilen" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="970" y="400" as="sourcePoint"/>
+                        <mxPoint x="750" y="400" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg7" value="7. Packungen" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="750" y="450" as="sourcePoint"/>
+                        <mxPoint x="530" y="450" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg8" value="8. BerechneStatus(), Ok filtern, nach MHD sortieren" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+                    <mxGeometry x="425" y="478" width="210" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="msg9" value="9. List&lt;VerfallsdatumWarnungDto&gt;" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="530" y="550" as="sourcePoint"/>
+                        <mxPoint x="310" y="550" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg10" value="10. Tabelle mit Badges, Link auf /verbrauchen" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="600" as="sourcePoint"/>
+                        <mxPoint x="90" y="600" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="note1" value="Leere Liste: Hinweistext „Keine Warnungen“. Exception: Fehlermeldung statt Tabelle." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="660" width="1080" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="note2" value="Die Kachel auf der Startseite (Home.razor) nutzt denselben Aufruf und zählt nach Status." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="690" width="1080" height="30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

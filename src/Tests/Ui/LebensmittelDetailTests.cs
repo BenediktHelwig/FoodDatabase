@@ -1094,8 +1094,73 @@ namespace FoodDatabase.Tests.Ui
                 Assert.Contains("Keine Packungen vorhanden", cut.Markup);
             }, TimeSpan.FromSeconds(2));
         }
+
+        [Fact]
+        public void Sollte_Mindestbestand_Mit_Einheit_Anzeigen()
+        {
+            // Arrange
+            LebensmittelKatalog lebensmittel = LebensmittelTestDataBuilder.CreateLebensmittel()
+                .WithId(1)
+                .WithName("Mehl")
+                .WithEinheit("g")
+                .Build();
+            lebensmittel.MindestbestandMenge = 500;
+
+            Mock<ILebensmittelService> lebensmittelMock = new();
+            lebensmittelMock.Setup(s => s.GetLebensmittelByIdAsync(1))
+                .ReturnsAsync(lebensmittel);
+
+            Mock<IProduktInstanzService> produktInstanzMock = new();
+            produktInstanzMock.Setup(s => s.GetByLebensmittelAsync(1))
+                .ReturnsAsync(new List<ProduktInstanz>());
+
+            Services.AddSingleton<ILebensmittelService>(lebensmittelMock.Object);
+            Services.AddSingleton<INährwertService>(new Mock<INährwertService>().Object);
+            Services.AddSingleton<IProduktInstanzService>(produktInstanzMock.Object);
+
+            // Act
+            IRenderedComponent<LebensmittelDetail> cut = RenderComponent<LebensmittelDetail>(
+                parameters => parameters.Add(p => p.Id, 1));
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("500 g", cut.Find("[data-testid='info-mindestbestand']").TextContent);
+            }, TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Mindestbestand_Null_Als_Nicht_Ueberwacht_Anzeigen()
+        {
+            // Arrange
+            LebensmittelKatalog lebensmittel = LebensmittelTestDataBuilder.CreateLebensmittel()
+                .WithId(1)
+                .WithName("Mehl")
+                .WithEinheit("g")
+                .Build();
+            lebensmittel.MindestbestandMenge = 0;
+
+            Mock<ILebensmittelService> lebensmittelMock = new();
+            lebensmittelMock.Setup(s => s.GetLebensmittelByIdAsync(1))
+                .ReturnsAsync(lebensmittel);
+
+            Mock<IProduktInstanzService> produktInstanzMock = new();
+            produktInstanzMock.Setup(s => s.GetByLebensmittelAsync(1))
+                .ReturnsAsync(new List<ProduktInstanz>());
+
+            Services.AddSingleton<ILebensmittelService>(lebensmittelMock.Object);
+            Services.AddSingleton<INährwertService>(new Mock<INährwertService>().Object);
+            Services.AddSingleton<IProduktInstanzService>(produktInstanzMock.Object);
+
+            // Act
+            IRenderedComponent<LebensmittelDetail> cut = RenderComponent<LebensmittelDetail>(
+                parameters => parameters.Add(p => p.Id, 1));
+
+            // Assert
+            cut.WaitForAssertion(() =>
+            {
+                Assert.Contains("nicht überwacht", cut.Find("[data-testid='info-mindestbestand']").TextContent);
+            }, TimeSpan.FromSeconds(2));
+        }
     }
 }
-
-
-

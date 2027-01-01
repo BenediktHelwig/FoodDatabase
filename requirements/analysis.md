@@ -27,6 +27,7 @@
   - Produktname
   - Kategorie (optional)
   - Standard-Einheit (g, ml, Stück)
+  - Mindestbestand (in der Standard-Einheit, 0 = nicht überwachen)
 
 ### **UC2: Lagerbestand aktualisieren**
 - **CRUD-Operationen**: Erstellen, Lesen, Aktualisieren, Löschen
@@ -36,7 +37,6 @@
   - Lebensmittel (FK → Katalog)
   - Lagerort
   - Aktuelle Menge
-  - Mindestbestand (Menge + Einheit)
   - Einkaufsdatum
   - **Verfallsdatum** ← Pro Instanz gespeichert!
 - **Operationen**: Neu hinzufügen, Menge ändern, MHD anpassen, Instanz löschen
@@ -88,9 +88,8 @@
 
 ### **UC8: Einkaufslisten generieren**
 - **Trigger**: Automatisch, wenn Mindestbestand erreicht/unterschritten
-- **Inhalt**: Alle Produktinstanzen unter Mindestbestand
-- **Keine Gruppierung**: Einfache flache Liste
-- **Verwaltung**: Abhaken von gekauften Produkten
+- **Inhalt**: Alle Lebensmittel mit Mindestbestand > 0, deren Gesamtbestand ihn erreicht oder unterschreitet (auch komplett verbrauchte)
+- **Keine Gruppierung**: Einfache flache Liste, eine Zeile pro Lebensmittel, reine Anzeige
 - **Rücksetzen**: Nach dem Einkauf Bestände über UC2 aktualisieren
 
 ### **UC9: Lagerorte verwalten**
@@ -136,6 +135,7 @@ LebensmittelKatalog
 ├── Name
 ├── Einheit (g, ml, Stück)
 ├── Kategorie (optional)
+├── MindestbestandMenge (0 = nicht überwacht)
 └── Nährwert (FK → Nährwert)
 
 Nährwert
@@ -154,7 +154,6 @@ ProduktInstanz (⭐ zentral für MHD-Tracking)
 ├── LebensmittelKatalogID (FK)
 ├── Lagerort (FK → Lagerort)
 ├── AktuelleM enge
-├── MindestbestandMenge
 ├── EinkaufsDatum
 ├── VerfallsDatum  ← PRO INSTANZ!
 ├── ErstelltAm
@@ -163,13 +162,6 @@ ProduktInstanz (⭐ zentral für MHD-Tracking)
 Lagerort
 ├── ID (PK)
 ├── Name
-
-VerfallsdatumWarnung
-├── ID (PK)
-├── ProduktInstanzID (FK)
-├── Status (OK, WarningBaldAbgelaufen, Abgelaufen)
-├── AblaufdatumIn Tagen
-├── AktualisertAm
 
 Rezept
 ├── ID (PK)
@@ -184,17 +176,6 @@ RezeptZutat
 ├── LebensmittelKatalogID (FK)
 ├── Menge
 ├── Einheit
-
-Einkaufsliste
-├── ID (PK)
-├── ErstelltAm
-├── AktualisertAm
-└── EinträgeID (FK → ProduktInstanz[], alle mit MindestbestandUnterschritten)
-
-EinkaufsListenEintrag
-├── ID (PK)
-├── ProduktInstanzID (FK)
-├── Gekauft (bool)
 ```
 
 **Wichtige Unterscheidung**:
@@ -211,10 +192,9 @@ EinkaufsListenEintrag
 1. Benutzer öffnet FoodDatabase
 2. Klick: "Neues Lebensmittel" oder "Produkt hinzufügen"
 3. Eingabe:
-   - Produkt aus Katalog auswählen (oder neues Produkt + Nährwerte)
+   - Produkt aus Katalog auswählen (oder neues Produkt + Nährwerte + Mindestbestand)
    - Lagerort auswählen oder neu eintragen (wird dabei angelegt)
    - Aktuelle Menge
-   - Mindestbestand
    - **Verfallsdatum (für diese Instanz!)**
    - Einkaufsdatum
 4. Speichern → ProduktInstanz erstellt
@@ -253,7 +233,7 @@ EinkaufsListenEintrag
 ### **Workflow 5: Einkaufsliste generieren**
 ```
 1. Benutzer öffnet "Einkaufsliste"
-2. System zeigt automatisch alle Produkte unter Mindestbestand
+2. System zeigt automatisch alle Lebensmittel am oder unter dem Mindestbestand
 3. Benutzer kauft Produkte
 4. Benutzer fügt neue ProduktInstanzen hinzu (mit Menge + MHD)
 5. Einkaufsliste wird geleert/aktualisiert

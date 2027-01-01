@@ -605,7 +605,106 @@ namespace FoodDatabase.Tests.Ui
                 Assert.Contains("Eingabefehler", cut.Find("[data-testid='alert-fehler']").TextContent);
             }, TimeSpan.FromSeconds(2));
         }
+
+        // === Mindestbestand ===
+
+        private static LebensmittelKatalog ErzeugeZuckerMitMindestbestand(decimal mindestbestand)
+        {
+            LebensmittelKatalog zucker = ErzeugeZucker();
+            zucker.MindestbestandMenge = mindestbestand;
+            return zucker;
+        }
+
+        private IRenderedComponent<LebensmittelForm> RendereBearbeiten()
+        {
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 5));
+            cut.WaitForAssertion(() => cut.Find("[data-testid='input-mindestbestand']"), TimeSpan.FromSeconds(2));
+            return cut;
+        }
+
+        [Fact]
+        public void Sollte_Mindestbestand_Feld_Mit_Hinweis_Rendern()
+        {
+            // Arrange
+            Services.AddSingleton<ILebensmittelService>(new Mock<ILebensmittelService>().Object);
+
+            // Act
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 0));
+
+            // Assert
+            Assert.NotNull(cut.Find("[data-testid='input-mindestbestand']"));
+            Assert.Contains("0 = nicht überwachen", cut.Markup);
+        }
+
+        [Fact]
+        public void Sollte_Eingegebenen_Mindestbestand_Beim_Anlegen_Uebergeben()
+        {
+            // Arrange
+            Mock<ILebensmittelService> mock = new();
+            Services.AddSingleton<ILebensmittelService>(mock.Object);
+            IRenderedComponent<LebensmittelForm> cut = RenderComponent<LebensmittelForm>(
+                parameters => parameters.Add(p => p.Id, 0));
+
+            // Act
+            cut.Find("[data-testid='input-name']").Change("Mehl");
+            cut.Find("[data-testid='select-einheit']").Change("g");
+            cut.Find("[data-testid='input-kategorie']").Change("Getreide");
+            cut.Find("[data-testid='input-mindestbestand']").Change("250");
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() => mock.Verify(s => s.CreateLebensmittelAsync(
+                It.Is<LebensmittelKatalog>(x => x.MindestbestandMenge == 250m)), Times.Once), TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Gespeicherten_Mindestbestand_Beim_Bearbeiten_Anzeigen()
+        {
+            // Arrange
+            ErzeugeMockMitGeladenem(ErzeugeZuckerMitMindestbestand(750));
+
+            // Act
+            IRenderedComponent<LebensmittelForm> cut = RendereBearbeiten();
+
+            // Assert
+            Assert.Equal("750", cut.Find("[data-testid='input-mindestbestand']").GetAttribute("value"));
+        }
+
+        [Fact]
+        public void Sollte_Mindestbestand_Behalten_Wenn_Nur_Der_Name_Geaendert_Wird()
+        {
+            // Arrange
+            Mock<ILebensmittelService> mock = ErzeugeMockMitGeladenem(ErzeugeZuckerMitMindestbestand(750));
+            IRenderedComponent<LebensmittelForm> cut = RendereBearbeiten();
+
+            // Act
+            cut.Find("[data-testid='input-name']").Change("Puderzucker");
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() => mock.Verify(s => s.UpdateLebensmittelAsync(
+                It.Is<LebensmittelKatalog>(x => x.Name == "Puderzucker" && x.MindestbestandMenge == 750m)), Times.Once),
+                TimeSpan.FromSeconds(2));
+        }
+
+        [Fact]
+        public void Sollte_Fehlermeldung_Bei_Negativem_Mindestbestand_Anzeigen()
+        {
+            // Arrange
+            Mock<ILebensmittelService> mock = ErzeugeMockMitGeladenem(ErzeugeZuckerMitMindestbestand(0));
+            mock.Setup(s => s.UpdateLebensmittelAsync(It.Is<LebensmittelKatalog>(x => x.MindestbestandMenge < 0)))
+                .ThrowsAsync(new ArgumentException("Mindestbestand darf nicht negativ sein."));
+            IRenderedComponent<LebensmittelForm> cut = RendereBearbeiten();
+
+            // Act
+            cut.Find("[data-testid='input-mindestbestand']").Change("-5");
+            cut.Find("form").Submit();
+
+            // Assert
+            cut.WaitForAssertion(() => Assert.Contains("Mindestbestand darf nicht negativ sein.",
+                cut.Find("[data-testid='alert-fehler']").TextContent), TimeSpan.FromSeconds(2));
+        }
     }
 }
-
-
