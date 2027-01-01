@@ -3,15 +3,24 @@
 **Datum**: 2027-01-01  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `feat/wp6-dashboard` (PR offen zur Abnahme) · PR #24 (Aufräumen Teil 2) ist gemergt
+**Aktueller Branch**: `feat/abgelaufen-und-lagerorte` (Plan A, Umsetzung noch nicht begonnen) · PR #25 (WP6 Dashboard) ist gemergt
 
 ---
 
 ## ⏭️ NÄCHSTE SCHRITTE (in dieser Reihenfolge)
 
-Offen zur Abnahme: **PR WP6 Dashboard** (`feat/wp6-dashboard`). **Nach dem Merge: lokale `fooddatabase.db` mit `dotnet ef database update --project src/App` aktualisieren** (Migration `MindestbestandAmLebensmittel`, falls noch offen auch `NaehrwertEinsZuEins` und `NaehrwertOptional`). Ohne sie scheitert jeder Zugriff auf Lebensmittel, weil die Spalte fehlt.
+**Zwei freigegebene Pläne liegen bereit, je eine eigene Sitzung und eine eigene PR.** Die Dateien sind lokal und nicht versioniert (`.agents/` steht in `.gitignore`), sie liegen nur auf diesem Rechner:
 
-1. **Nächstes Feature: WP7 + Deployment.** Alle Use-Cases haben Service und UI. Offen sind der Abschluss aus `UI-PHASE-PLAN.md` (WP7, alle Routen erreichbar) und Phase 4 (Dockerfile, Docker Compose, TrueNAS). Den Zuschnitt vor dem Planen mit dem User klären.
+| Reihenfolge | Plan | Inhalt | Branch |
+| --- | --- | --- | --- |
+| **1. zuerst** | `.agents/plans/plan-a-abgelaufen-und-lagerorte.md` | Abgelaufen zählt wie verbraucht, Löschen auf `/warnungen`; Lagerorte umbenennen und löschen mit Umlagern | `feat/abgelaufen-und-lagerorte` (angelegt, enthält diesen Vermerk) |
+| **2. nach dem Merge von PR A** | `.agents/plans/plan-b-sortiment-und-rezepthinweis.md` | Lebensmittel aus dem Sortiment nehmen (bleibt im Rezept); Einkaufshinweis im Rezept; mit Migration | `feat/sortiment-und-rezepthinweis` (neu von `master`) |
+
+Zwei offene Pläne sind hier Absicht: Es gilt der erste nicht abgehakte Schritt von **Plan A**. Plan B bleibt bis zum Merge von PR A liegen.
+
+Lokale `fooddatabase.db`, falls seit PR #25 noch nicht geschehen: `dotnet ef database update --project src/App` (Migration `MindestbestandAmLebensmittel`). Ohne sie scheitert jeder Zugriff auf Lebensmittel.
+
+1. **Danach: WP7 + Deployment.** Offen sind der Abschluss aus `UI-PHASE-PLAN.md` (WP7, alle Routen erreichbar) und Phase 4 (Dockerfile, Docker Compose, TrueNAS). Den Zuschnitt vor dem Planen mit dem User klären.
 
 2. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Eigener Doku-Auftrag, passt zu WP7.
 
@@ -214,7 +223,7 @@ Weiter **571 Tests**, keine Testdatei geändert.
 ## 🚀 ROADMAP (nach Abschluss von UC6)
 
 ### Phase 1: UI-Komponenten (aktuell)
-WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 und WP6 fertig. Nächstes Paket: WP7 (Abschluss).
+WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 und WP6 fertig. Nächste Pakete: Plan A, Plan B, dann WP7 (Abschluss).
 
 ### Phase 2: UI Rezepte (WP5)
 Teil 1 ✅ (18.10.2026), Teil 2 Zutaten-CRUD ✅ (27.11.2026) — WP5 fertig.
