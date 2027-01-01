@@ -9,30 +9,35 @@ namespace FoodDatabase.App.Services.Classes
 {
     /// <summary>
     /// Service für Verbrauch von Produkten (UC6).
-    /// Implementiert FIFO-Logik: Die älteste Packung (nach Verfallsdatum) wird gelöscht.
+    /// Implementiert FIFO-Logik: Die älteste nicht abgelaufene Packung wird gelöscht.
+    /// Abgelaufene Packungen gelten wie verbraucht und werden nur vom User gelöscht.
     /// </summary>
     public class VerbrauchAusbuchangService : IVerbrauchAusbuchangService
     {
         private readonly IRepository<ProduktInstanz> _repository;
+        private readonly TimeProvider _timeProvider;
 
         /// <summary>
         /// Initialisiert eine neue Instanz des VerbrauchAusbuchangService.
         /// </summary>
         /// <param name="repository">Repository für ProduktInstanz-Persistierung.</param>
-        /// <exception cref="ArgumentNullException">Wenn repository null ist.</exception>
-        public VerbrauchAusbuchangService(IRepository<ProduktInstanz> repository)
+        /// <param name="timeProvider">Zeitquelle für „heute“.</param>
+        /// <exception cref="ArgumentNullException">Wenn repository oder timeProvider null ist.</exception>
+        public VerbrauchAusbuchangService(IRepository<ProduktInstanz> repository, TimeProvider timeProvider)
         {
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         }
 
         /// <summary>
-        /// Bucht die älteste ProduktInstanz (nach Verfallsdatum) aus dem Bestand aus.
-        /// FIFO-Prinzip: Die Packung mit dem frühesten Verfallsdatum wird gelöscht.
+        /// Bucht die älteste nicht abgelaufene ProduktInstanz aus dem Bestand aus.
+        /// FIFO-Prinzip: Unter den brauchbaren Packungen wird die mit dem frühesten Verfallsdatum gelöscht.
         /// </summary>
         /// <param name="lebensmittelKatalogId">ID des zu verbrauchenden Lebensmittels.</param>
         /// <returns>
         /// ServiceResult mit Success=true und Erfolgsmeldung, falls Verbrauch erfolgreich.
-        /// ServiceResult mit Success=false und Fehlermeldung, falls keine Packung vorhanden oder Delete fehlgeschlagen.
+        /// ServiceResult mit Success=false und Fehlermeldung, falls keine Packung vorhanden ist,
+        /// nur abgelaufene Packungen vorhanden sind oder das Löschen fehlgeschlagen ist.
         /// </returns>
         /// <exception cref="ArgumentException">Wenn lebensmittelKatalogId <= 0.</exception>
         public async Task<ServiceResult> VerbauchtProduktAsync(int lebensmittelKatalogId)
@@ -55,12 +60,18 @@ namespace FoodDatabase.App.Services.Classes
             if (!relevanteInstanzen.Any())
                 return ServiceResult.FailureResult($"Lebensmittel (ID: {lebensmittelKatalogId}) ist nicht vorhanden");
 
+            DateTime heute = _timeProvider.GetLocalNow().Date;
+
             // FIFO: Sortiere nach Verfallsdatum (ascending = älteste zuerst)
             var aeltesteInstanz = relevanteInstanzen
+                .Where(x => !x.IstAbgelaufen(heute))
                 .OrderBy(x => x.Verfallsdatum)
-                .First();
+                .FirstOrDefault();
 
-            // Lösche die älteste Packung
+            if (aeltesteInstanz is null)
+                return ServiceResult.FailureResult("Nur abgelaufene Packungen vorhanden. Bitte unter Warnungen löschen.");
+
+            // Lösche die älteste brauchbare Packung
             bool deleted = await _repository.DeleteAsync(aeltesteInstanz.Id);
 
             if (!deleted)

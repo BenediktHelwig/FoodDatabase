@@ -62,6 +62,12 @@ namespace FoodDatabase.App.Data.Repositories
             if (entity is null)
                 return false;
 
+            // FindAsync liefert geladene Entities ohne Abfrage. Hat ein anderer Circuit die Zeile gelöscht,
+            // bliebe die Entity als Deleted im Context und jedes weitere Speichern würde scheitern.
+            await _context.Entry(entity).ReloadAsync();
+            if (_context.Entry(entity).State == EntityState.Detached)
+                return false;
+
             _context.Set<T>().Remove(entity);
             await _context.SaveChangesAsync();
             return true;

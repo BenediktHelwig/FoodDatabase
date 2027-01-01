@@ -3,6 +3,7 @@ using Moq;
 using FoodDatabase.App.Services.Interfaces;
 using FoodDatabase.App.Services.Classes;
 using FoodDatabase.App.Models;
+using FoodDatabase.Tests.Unit.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +13,8 @@ namespace FoodDatabase.Tests.Unit.Services
 {
     public class LagerbestandServiceTests
     {
+        private static readonly DateTime Heute = new(2030, 3, 10);
+        private static readonly DateTime Brauchbar = Heute.AddDays(30);
         private readonly Mock<IRepository<ProduktInstanz>> _mockRepository;
         private readonly Mock<IRepository<LebensmittelKatalog>> _mockKatalogRepository;
         private readonly LagerbestandService _service;
@@ -20,7 +23,7 @@ namespace FoodDatabase.Tests.Unit.Services
         {
             _mockRepository = new Mock<IRepository<ProduktInstanz>>();
             _mockKatalogRepository = new Mock<IRepository<LebensmittelKatalog>>();
-            _service = new LagerbestandService(_mockRepository.Object, _mockKatalogRepository.Object);
+            _service = new LagerbestandService(_mockRepository.Object, _mockKatalogRepository.Object, new FixedTimeProvider(Heute));
         }
 
         // === GetGesamtmengeAsync Tests (4) ===
@@ -32,9 +35,9 @@ namespace FoodDatabase.Tests.Unit.Services
             var lebensmittelId = 1;
             var instanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 1, LebensmittelKatalogId = lebensmittelId, Menge = 500 },
-                new ProduktInstanz { Id = 2, LebensmittelKatalogId = lebensmittelId, Menge = 300 },
-                new ProduktInstanz { Id = 3, LebensmittelKatalogId = lebensmittelId, Menge = 200 }
+                new ProduktInstanz { Id = 1, LebensmittelKatalogId = lebensmittelId, Menge = 500, Verfallsdatum = Brauchbar },
+                new ProduktInstanz { Id = 2, LebensmittelKatalogId = lebensmittelId, Menge = 300, Verfallsdatum = Brauchbar },
+                new ProduktInstanz { Id = 3, LebensmittelKatalogId = lebensmittelId, Menge = 200, Verfallsdatum = Brauchbar }
             };
 
             _mockRepository.Setup(r => r.GetAllAsync())
@@ -71,9 +74,9 @@ namespace FoodDatabase.Tests.Unit.Services
             var lebensmittelId = 1;
             var instanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 500 },
-                new ProduktInstanz { Id = 2, LebensmittelKatalogId = 2, Menge = 300 },
-                new ProduktInstanz { Id = 3, LebensmittelKatalogId = 1, Menge = 200 }
+                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 500, Verfallsdatum = Brauchbar },
+                new ProduktInstanz { Id = 2, LebensmittelKatalogId = 2, Menge = 300, Verfallsdatum = Brauchbar },
+                new ProduktInstanz { Id = 3, LebensmittelKatalogId = 1, Menge = 200, Verfallsdatum = Brauchbar }
             };
 
             _mockRepository.Setup(r => r.GetAllAsync())
@@ -114,8 +117,8 @@ namespace FoodDatabase.Tests.Unit.Services
             SetupKatalog(1, 100);
             var instanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 50 },
-                new ProduktInstanz { Id = 2, LebensmittelKatalogId = 1, Menge = 30 }
+                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 50, Verfallsdatum = Brauchbar },
+                new ProduktInstanz { Id = 2, LebensmittelKatalogId = 1, Menge = 30, Verfallsdatum = Brauchbar }
             };
             _mockRepository.Setup(r => r.GetAllAsync())
                 .ReturnsAsync(instanzen);
@@ -134,8 +137,8 @@ namespace FoodDatabase.Tests.Unit.Services
             SetupKatalog(1, 100);
             var instanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 150 },
-                new ProduktInstanz { Id = 2, LebensmittelKatalogId = 1, Menge = 100 }
+                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 150, Verfallsdatum = Brauchbar },
+                new ProduktInstanz { Id = 2, LebensmittelKatalogId = 1, Menge = 100, Verfallsdatum = Brauchbar }
             };
             _mockRepository.Setup(r => r.GetAllAsync())
                 .ReturnsAsync(instanzen);
@@ -154,7 +157,7 @@ namespace FoodDatabase.Tests.Unit.Services
             SetupKatalog(1, 100);
             var instanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 100 }
+                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 100, Verfallsdatum = Brauchbar }
             };
             _mockRepository.Setup(r => r.GetAllAsync())
                 .ReturnsAsync(instanzen);
@@ -205,7 +208,7 @@ namespace FoodDatabase.Tests.Unit.Services
             SetupKatalog(1, 0);
             var instanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 100 }
+                new ProduktInstanz { Id = 1, LebensmittelKatalogId = 1, Menge = 100, Verfallsdatum = Brauchbar }
             };
             _mockRepository.Setup(r => r.GetAllAsync())
                 .ReturnsAsync(instanzen);
@@ -229,6 +232,55 @@ namespace FoodDatabase.Tests.Unit.Services
 
             // Assert
             Assert.False(result);
+        }
+
+        // === Abgelaufene Packungen zählen nicht zum Bestand ===
+
+        private void SetupPackungen(params (int Menge, int TageBisMhd)[] packungen)
+        {
+            _mockRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(packungen
+                .Select(p => new ProduktInstanz { LebensmittelKatalogId = 1, Menge = p.Menge, Verfallsdatum = Heute.AddDays(p.TageBisMhd) })
+                .ToList());
+        }
+
+        [Fact]
+        public async Task GetGesamtmengeAsync_WithExpiredInstanzen_ShouldCountOnlyUsable()
+        {
+            // Arrange
+            SetupPackungen((500, -1), (200, 0), (300, 30));
+
+            // Act
+            decimal result = await _service.GetGesamtmengeAsync(1);
+
+            // Assert
+            Assert.Equal(500, result);
+        }
+
+        [Fact]
+        public async Task GetGesamtmengeAsync_WithOnlyExpiredInstanzen_ShouldReturnZero()
+        {
+            // Arrange
+            SetupPackungen((500, -1), (300, -20));
+
+            // Act
+            decimal result = await _service.GetGesamtmengeAsync(1);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        [Fact]
+        public async Task CheckMindestbestandUnterschrittenAsync_WithOnlyExpiredInstanzen_ShouldReturnTrue()
+        {
+            // Arrange
+            SetupKatalog(1, 100);
+            SetupPackungen((500, -1));
+
+            // Act
+            bool result = await _service.CheckMindestbestandUnterschrittenAsync(1);
+
+            // Assert
+            Assert.True(result);
         }
 
         // === GetBestaendePorLagerortAsync Tests (3) ===

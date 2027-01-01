@@ -71,7 +71,7 @@
                         ? lebensmittelMap[instanz.LebensmittelKatalogId]
                         : null;
 
-                    bool istAbgelaufen = instanz.Verfallsdatum < DateTime.Today;
+                    bool istAbgelaufen = instanz.IstAbgelaufen(DateTime.Today);
                     string verfallKlasse = istAbgelaufen ? "table-danger" : "";
 
                     string mhdText = MhdTextFormatter.GetMhdText(instanz.Verfallsdatum);
@@ -179,10 +179,9 @@
                 // Abgelaufene abrufen
                 abgerufeneBestaende = await ProduktInstanzService.GetVerfallenenAsync();
 
-                // Nachfilter auf tatsächlich abgelaufene (< heute, nicht <=): Der Service filtert auf <=,
-                // die Färbung nutzt aber <. Diese Einengung sorgt für Konsistenz zwischen Anzeige und Filter.
+                // Nachfilter: Der Service liefert auch Packungen mit MHD heute, die noch nicht abgelaufen sind.
                 abgerufeneBestaende = abgerufeneBestaende
-                    .Where(p => p.Verfallsdatum < DateTime.Today)
+                    .Where(p => p.IstAbgelaufen(DateTime.Today))
                     .ToList();
 
                 // Lagerort-Nachfilter

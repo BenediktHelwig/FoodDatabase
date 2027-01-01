@@ -17,7 +17,7 @@
             <h1>UC7: Verfallsdatum-Warnungen</h1>
             <div class="meta">
                 Use-Case <strong>7</strong> |
-                Status: <span class="status-badge done">✅ FERTIG (Service 23 + UI 10 Tests GRÜN)</span>
+                Status: <span class="status-badge done">✅ FERTIG (Service 23 + Ablauf-Regel 8 + UI 15 Tests GRÜN)</span>
             </div>
         </header>
 
@@ -29,13 +29,14 @@
             <ul>
                 <li><strong>🟢 Ok</strong>: Verfallsdatum > 3 Tage entfernt</li>
                 <li><strong>🟡 BaldAblaufend</strong>: Verfallsdatum in 0–3 Tagen (MHD == heute ⇒ Gelb!)</li>
-                <li><strong>🔴 Abgelaufen</strong>: Verfallsdatum überschritten (negative Tage)</li>
+                <li><strong>🔴 Abgelaufen</strong>: Verfallsdatum überschritten (negative Tage). Dieselbe Regel liefert <code>ProduktInstanz.IstAbgelaufen(heute)</code></li>
             </ul>
 
             <h3>Besonderheiten</h3>
             <ul>
                 <li>Sortierung: Abgelaufene zuerst, dann nach Datum aufsteigend</li>
                 <li>Integration mit UC6: Verbrauchte Produkte verschwinden automatisch aus der Warnliste</li>
+                <li>Abgelaufen und verbraucht sind gleichgestellt: Abgelaufene Packungen zählen nicht zum Bestand, werden nicht ausgebucht und nie automatisch gelöscht. Der Benutzer löscht sie hier</li>
                 <li>Berechnung: `(ProduktInstanz.Verfallsdatum - Heute).Days` → rein on-demand, keine DB-Änderung</li>
             </ul>
         </section>
@@ -147,7 +148,11 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
 3. Berechnung: Verfallsdatum - Heute für alle Packungen
 4. Filterung: nur BaldAblaufend + Abgelaufen, sortiert nach Verfallsdatum
 5. Tabelle: Lebensmittel, Menge + Einheit, Lagerort, Verfallsdatum (dd.MM.yyyy), Tage-Text, Badge
-6. Über der Tabelle führt ein Link auf /verbrauchen; die Zeilen haben keine Aktion
+6. Gibt es mindestens eine Zeile „Läuft bald ab“, führt ein Link über der Tabelle auf /verbrauchen
+7. Abgelaufene Zeilen haben einen Knopf „Löschen“ (andere Zeilen keine Aktion)
+8. Bestätigungsdialog; „Abbrechen“ löscht nichts
+9. „Löschen“ ruft IProduktInstanzService.DeleteAsync(id) auf, danach lädt die Liste neu
+10. Scheitert das Löschen, steht „Fehler beim Löschen: …“ über der Liste, die benutzbar bleibt
             </pre>
 
             <h3>Integration mit UC6</h3>
@@ -161,6 +166,7 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
             <ul>
                 <li>Badge rot „Abgelaufen“ bzw. gelb „Läuft bald ab“</li>
                 <li>Tage-Text aus <code>MhdTextFormatter.GetMhdText(TageBisAblauf)</code></li>
+                <li>Löschen-Knopf mit Bestätigungsdialog nur bei abgelaufenen Packungen; Fehler beim Löschen erscheinen über der Liste</li>
                 <li>Ladezustand, Leerzustand („Keine Warnungen. …“) und Fehlerzustand („Fehler beim Laden der Warnungen: …“)</li>
             </ul>
             <h3>Kachel auf der Startseite</h3>
@@ -188,8 +194,13 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
                     <td>✅ GRÜN</td>
                 </tr>
                 <tr>
+                    <td>Ablauf-Regel (ProduktInstanzTests)</td>
+                    <td>8</td>
+                    <td>✅ GRÜN</td>
+                </tr>
+                <tr>
                     <td>bUnit: WarnungenTests</td>
-                    <td>10</td>
+                    <td>15</td>
                     <td>✅ GRÜN</td>
                 </tr>
                 <tr>
@@ -228,16 +239,24 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
                 <li>Lagerort null → Fallback "Lagerort #ID"</li>
             </ul>
 
+            <h3>ProduktInstanzTests (Ablauf-Regel)</h3>
+            <ul>
+                <li>MHD gestern → abgelaufen</li>
+                <li>MHD heute (auch mit Uhrzeit) und morgen → nicht abgelaufen</li>
+                <li>Gestern, heute, morgen: Ergebnis stimmt mit <code>BerechneStatus</code> überein</li>
+            </ul>
+
             <h3>WarnungenTests (bUnit)</h3>
             <ul>
                 <li>Spaltenköpfe; Zeile mit Menge, Lagerort, Datum und Tage-Text; eine Zeile je Warnung</li>
                 <li>Badge passend zum Status (2 Fälle)</li>
-                <li>Link auf <code>/verbrauchen</code>, keine Zeilenaktion</li>
+                <li>Link auf <code>/verbrauchen</code> nur bei „Läuft bald ab“</li>
+                <li>Löschen nur bei abgelaufenen: Dialog, Abbrechen, Löschen mit Neuladen, Fehlerfall</li>
                 <li>Leer-, Fehler- und Ladezustand</li>
             </ul>
 
             <h3>Test-Datei</h3>
-            <p>Location: <code>src/Tests/Unit/Services/VerfallsdatumWarnungServiceTests.cs</code>, <code>src/Tests/Ui/WarnungenTests.cs</code>, <code>src/Tests/Ui/HomeTests.cs</code></p>
+            <p>Location: <code>src/Tests/Unit/Services/VerfallsdatumWarnungServiceTests.cs</code>, <code>src/Tests/Unit/ProduktInstanzTests.cs</code>, <code>src/Tests/Ui/WarnungenTests.cs</code>, <code>src/Tests/Ui/HomeTests.cs</code></p>
             <p>Stil: xUnit + Moq, `FixedTimeProvider` für maschinenunabhängige Datums-Tests</p>
         </section>
 
@@ -249,6 +268,7 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
                 <li><strong>UC2</strong>: ProduktInstanz liefert Verfallsdatum</li>
                 <li><strong>UC1</strong>: LebensmittelKatalog für Produktname</li>
                 <li><strong>UC6</strong>: Verbrauchte Produkte verschwinden automatisch</li>
+                <li><strong>UC10</strong>: <code>IProduktInstanzService.DeleteAsync</code> löscht abgelaufene Packungen</li>
             </ul>
 
             <h3>Unabhängigkeit</h3>

@@ -3,11 +3,19 @@
 @using FoodDatabase.App.Services.Dtos
 @using FoodDatabase.App.Services.Interfaces
 @inject IVerfallsdatumWarnungService VerfallsdatumWarnungService
+@inject IProduktInstanzService ProduktInstanzService
 
 <PageTitle>FoodDatabase – Warnungen</PageTitle>
 
 <div class="container mt-4">
     <h2>Verfallswarnungen</h2>
+
+    @if (!string.IsNullOrEmpty(aktionsFehler))
+    {
+        <div class="alert alert-danger" data-testid="alert-aktion-fehler">
+            @aktionsFehler
+        </div>
+    }
 
     @if (lädt)
     {
@@ -24,9 +32,12 @@
     }
     else if (warnungen.Any())
     {
-        <p>
-            <a href="/verbrauchen" data-testid="link-verbrauchen">Packungen verbrauchen</a>
-        </p>
+        @if (warnungen.Any(w => w.Status == VerfallsdatumStatus.BaldAblaufend))
+        {
+            <p>
+                <a href="/verbrauchen" data-testid="link-verbrauchen">Packungen verbrauchen</a>
+            </p>
+        }
         <div class="table-responsive">
             <table class="table table-striped" data-testid="tabelle-warnungen">
                 <thead>
@@ -37,6 +48,7 @@
                         <th>Verfallsdatum</th>
                         <th>Tage bis MHD</th>
                         <th>Status</th>
+                        <th>Aktionen</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -58,6 +70,17 @@
                                     <span class="badge bg-warning text-dark">Läuft bald ab</span>
                                 }
                             </td>
+                            <td>
+                                @if (warnung.Status == VerfallsdatumStatus.Abgelaufen)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger"
+                                            @onclick="() => zuLöschendeId = warnung.ProduktInstanzId"
+                                            data-testid="btn-löschen-@warnung.ProduktInstanzId">
+                                        Löschen
+                                    </button>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -72,12 +95,72 @@
     }
 </div>
 
+@if (zuLöschendeId is not null)
+{
+    <div class="modal fade show" style="display: block;" data-testid="modal-bestätigung">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Bestätigung erforderlich</h5>
+                </div>
+                <div class="modal-body">
+                    Möchten Sie diese Packung wirklich löschen?
+                </div>
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="() => zuLöschendeId = null"
+                            data-testid="btn-abbrechen">
+                        Abbrechen
+                    </button>
+                    <button type="button"
+                            class="btn btn-danger"
+                            @onclick="LöschenBestätigt"
+                            data-testid="btn-löschen-bestätigt">
+                        Löschen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
 @code {
     private List<VerfallsdatumWarnungDto> warnungen = new();
     private bool lädt = true;
     private string fehler = "";
+    private string aktionsFehler = "";
+    private int? zuLöschendeId;
 
     protected override async Task OnInitializedAsync()
+    {
+        await WarnungenLaden();
+    }
+
+    private async Task LöschenBestätigt()
+    {
+        if (zuLöschendeId is not int id)
+        {
+            return;
+        }
+
+        zuLöschendeId = null;
+        aktionsFehler = "";
+        try
+        {
+            await ProduktInstanzService.DeleteAsync(id);
+        }
+        catch (Exception ex)
+        {
+            aktionsFehler = $"Fehler beim Löschen: {ex.Message}";
+        }
+
+        // Auch nach einem Fehler neu laden: Die Packung kann inzwischen anderweitig gelöscht sein.
+        await WarnungenLaden();
+    }
+
+    private async Task WarnungenLaden()
     {
         try
         {

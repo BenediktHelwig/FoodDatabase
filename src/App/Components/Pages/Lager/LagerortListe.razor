@@ -13,6 +13,11 @@
         </div>
     </div>
 
+    @if (!string.IsNullOrEmpty(aktionsFehler))
+    {
+        <div class="alert alert-danger" data-testid="alert-aktion-fehler">@aktionsFehler</div>
+    }
+
     @if (lädt)
     {
         <div class="alert alert-info">
@@ -31,6 +36,7 @@
                 <tr>
                     <th>Name</th>
                     <th>Erstellt am</th>
+                    <th>Aktionen</th>
                 </tr>
             </thead>
             <tbody>
@@ -39,6 +45,19 @@
                     <tr data-testid="zeile-@lagerort.Id">
                         <td>@lagerort.Name</td>
                         <td>@lagerort.CreatedAt.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <a href="/lagerorte/@lagerort.Id/bearbeiten"
+                               class="btn btn-sm btn-warning"
+                               data-testid="btn-umbenennen-@lagerort.Id">
+                                Umbenennen
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    @onclick="() => LöschenAnfragen(lagerort)"
+                                    data-testid="btn-löschen-@lagerort.Id">
+                                Löschen
+                            </button>
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -50,18 +69,123 @@
     }
 </div>
 
+@if (zuLöschen is not null)
+{
+    List<Lagerort> ziele = (lagerortListe ?? Enumerable.Empty<Lagerort>()).Where(l => l.Id != zuLöschen.Id).ToList();
+    bool belegt = anzahlPackungen > 0;
+
+    <div class="modal fade show" style="display: block;" data-testid="modal-bestätigung">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Lagerort „@zuLöschen.Name“ löschen</h5>
+                </div>
+                <div class="modal-body">
+                    @if (!belegt)
+                    {
+                        <p>Möchten Sie diesen Lagerort wirklich löschen?</p>
+                    }
+                    else
+                    {
+                        <p>Anzahl Packungen in diesem Lagerort: @anzahlPackungen</p>
+
+                        @if (ziele.Any())
+                        {
+                            <label for="zielLagerort" class="form-label">Neuer Lagerort *</label>
+                            <select id="zielLagerort" @bind="zielLagerortId" class="form-select" data-testid="select-ziel-lagerort">
+                                <option value="">-- Lagerort wählen --</option>
+                                @foreach (Lagerort ziel in ziele)
+                                {
+                                    <option value="@ziel.Id">@ziel.Name</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning" data-testid="alert-kein-ziel">
+                                Es gibt keinen anderen Lagerort für diese Packungen.
+                                <a href="/lagerorte/neu" data-testid="link-neuer-lagerort">Neuen Lagerort anlegen</a>
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="() => zuLöschen = null"
+                            data-testid="btn-abbrechen">
+                        Abbrechen
+                    </button>
+                    @if (!belegt || ziele.Any())
+                    {
+                        <button type="button"
+                                class="btn btn-danger"
+                                @onclick="LöschenBestätigt"
+                                disabled="@(belegt && zielLagerortId is null)"
+                                data-testid="btn-löschen-bestätigt">
+                            Löschen
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
 @code {
     /// <summary>
     /// Liste der Lagerorte (UC9: Lagerorte verwalten).
     /// Zeigt alle aktiven Lagerorte in einer Tabelle an.
-    /// Ermöglicht das Anlegen neuer Lagerorte über den "Neu"-Button.
+    /// Ermöglicht das Anlegen neuer Lagerorte über den "Neu"-Button sowie je Zeile das Umbenennen und Löschen.
     /// </summary>
     private IEnumerable<Lagerort>? lagerortListe;
     private string fehler = "";
     private bool lädt = false;
+    private string aktionsFehler = "";
+    private Lagerort? zuLöschen;
+    private int anzahlPackungen;
+    private int? zielLagerortId;
 
     protected override async Task OnInitializedAsync()
     {
+        await AlleAbrufen();
+    }
+
+    private async Task LöschenAnfragen(Lagerort lagerort)
+    {
+        aktionsFehler = "";
+        try
+        {
+            anzahlPackungen = await LagerortService.GetAnzahlPackungenAsync(lagerort.Id);
+            zielLagerortId = null;
+            zuLöschen = lagerort;
+        }
+        catch (Exception ex)
+        {
+            aktionsFehler = $"Fehler beim Prüfen des Lagerorts: {ex.Message}";
+        }
+    }
+
+    private async Task LöschenBestätigt()
+    {
+        if (zuLöschen is null)
+        {
+            return;
+        }
+
+        int id = zuLöschen.Id;
+        zuLöschen = null;
+        try
+        {
+            await LagerortService.DeleteAsync(id, zielLagerortId);
+        }
+        catch (Exception ex)
+        {
+            aktionsFehler = $"Fehler beim Löschen: {ex.Message}";
+        }
+
+        // Auch nach einem Fehler neu laden: Der Bestand an Lagerorten kann sich geändert haben.
         await AlleAbrufen();
     }
 

@@ -17,8 +17,8 @@
         </mxCell>
 
         <!-- ProduktInstanz (zentral) - Updated für UC2 -->
-        <mxCell id="class3" value="ProduktInstanz (UC10 + UC2)&#10;─────────────────────────────&#10;- ID: int (PK)&#10;- LebensmittelKatalogID: int (FK)&#10;- Menge: decimal&#10;- Verfallsdatum: DateTime&#10;- Einkaufsdatum: DateTime&#10;- LagerortID: int (FK)&#10;- ErstelltAm: DateTime&#10;- LebensmittelKatalog: nav property&#10;- Lagerort: nav property&#10;─────────────────────────────" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#ffff99;strokeWidth=3;strokeColor:#ff0000;" vertex="1" parent="1">
-          <mxGeometry x="650" y="50" width="320" height="252" as="geometry"/>
+        <mxCell id="class3" value="ProduktInstanz (UC10 + UC2)&#10;─────────────────────────────&#10;- ID: int (PK)&#10;- LebensmittelKatalogID: int (FK)&#10;- Menge: decimal&#10;- Verfallsdatum: DateTime&#10;- Einkaufsdatum: DateTime&#10;- LagerortID: int (FK)&#10;- ErstelltAm: DateTime&#10;- LebensmittelKatalog: nav property&#10;- Lagerort: nav property&#10;─────────────────────────────&#10;+ IstAbgelaufen(heute): bool" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#ffff99;strokeWidth=3;strokeColor:#ff0000;" vertex="1" parent="1">
+          <mxGeometry x="650" y="50" width="320" height="270" as="geometry"/>
         </mxCell>
 
         <!-- Lagerort -->
@@ -27,8 +27,8 @@
         </mxCell>
 
         <!-- LagerbestandService (UC2) - NEW -->
-        <mxCell id="class5-lagerbestand" value="«Service» LagerbestandService (UC2)&#10;─────────────────────────────&#10;- _repository: IRepository(ProduktInstanz)&#10;- _katalogRepository: IRepository(Katalog)&#10;─────────────────────────────&#10;+ GetGesamtmengeAsync(lebensmittelKatalogId)&#10;+ CheckMindestbestandUnterschrittenAsync()&#10;+ GetBestaendePorLagerortAsync(lagerort)&#10;+ AddToBestandAsync()&#10;+ UpdateMengeAsync(id, newMenge)&#10;+ RemoveFromBestandAsync(id)&#10;+ ValidateBestandAsync(id, requiredMenge)&#10;───────────────────────────────&#10;UC2 Operations: 7 public Methods&#10;Test Coverage: 33 Unit Tests (100%)&#10;Status: COMPLETE" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=8;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#fff0f5;strokeWidth=2;strokeColor:#d81b60;" vertex="1" parent="1">
-          <mxGeometry x="1050" y="50" width="340" height="260" as="geometry"/>
+        <mxCell id="class5-lagerbestand" value="«Service» LagerbestandService (UC2)&#10;─────────────────────────────&#10;- _repository: IRepository(ProduktInstanz)&#10;- _katalogRepository: IRepository(Katalog)&#10;- _timeProvider: TimeProvider&#10;─────────────────────────────&#10;+ GetGesamtmengeAsync(lebensmittelKatalogId)&#10;+ CheckMindestbestandUnterschrittenAsync()&#10;+ GetBestaendePorLagerortAsync(lagerort)&#10;+ AddToBestandAsync()&#10;+ UpdateMengeAsync(id, newMenge)&#10;+ RemoveFromBestandAsync(id)&#10;+ ValidateBestandAsync(id, requiredMenge)&#10;───────────────────────────────&#10;UC2 Operations: 7 public Methods&#10;Test Coverage: 36 Unit Tests (100%)&#10;Status: COMPLETE" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=8;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#fff0f5;strokeWidth=2;strokeColor:#d81b60;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="50" width="340" height="275" as="geometry"/>
         </mxCell>
 
         <!-- RezeptService (UC4) - NEW -->

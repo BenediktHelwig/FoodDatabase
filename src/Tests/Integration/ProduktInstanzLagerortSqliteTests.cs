@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Xunit;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using FoodDatabase.App.Data;
+using FoodDatabase.App.Data.Repositories;
 using FoodDatabase.App.Models;
+using FoodDatabase.App.Services.Classes;
 
 namespace FoodDatabase.Tests.Integration
 {
@@ -137,6 +140,42 @@ namespace FoodDatabase.Tests.Integration
                 actContext.Lagerorte.Remove(zuLoeschen);
                 await Assert.ThrowsAsync<DbUpdateException>(() => actContext.SaveChangesAsync());
             }
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithExternGeloeschterPackung_ShouldThrowKeyNotFoundAndStayUsable()
+        {
+            // Arrange: Der Circuit hat beide Packungen geladen, ein zweiter Tab löscht danach die erste.
+            int katalogId = await LegeKatalogEintragAnAsync();
+            int geloeschtId;
+            int andereId;
+            using (FoodDatabaseContext arrangeContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                Lagerort lagerort = new Lagerort { Name = "Keller" };
+                ProduktInstanz erste = new ProduktInstanz { LebensmittelKatalogId = katalogId, Lagerort = lagerort, Menge = 100, Verfallsdatum = DateTime.Today.AddDays(-1) };
+                ProduktInstanz zweite = new ProduktInstanz { LebensmittelKatalogId = katalogId, Lagerort = lagerort, Menge = 200, Verfallsdatum = DateTime.Today.AddDays(-1) };
+                arrangeContext.ProduktInstanzen.AddRange(erste, zweite);
+                await arrangeContext.SaveChangesAsync();
+                geloeschtId = erste.Id;
+                andereId = zweite.Id;
+            }
+
+            using FoodDatabaseContext circuitContext = new FoodDatabaseContext(_dbContextOptions);
+            ProduktInstanzService service = new(
+                new EfRepository<ProduktInstanz>(circuitContext), new EfRepository<Lagerort>(circuitContext));
+            await service.GetNachVerfallsdatumSortiertAsync();
+            using (FoodDatabaseContext externContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                externContext.ProduktInstanzen.Remove(await externContext.ProduktInstanzen.SingleAsync(p => p.Id == geloeschtId));
+                await externContext.SaveChangesAsync();
+            }
+
+            // Act & Assert
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => service.DeleteAsync(geloeschtId));
+            await service.DeleteAsync(andereId);
+
+            using FoodDatabaseContext assertContext = new FoodDatabaseContext(_dbContextOptions);
+            Assert.Empty(await assertContext.ProduktInstanzen.ToListAsync());
         }
 
         public void Dispose()

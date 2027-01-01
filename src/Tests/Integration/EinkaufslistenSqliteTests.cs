@@ -57,7 +57,7 @@ namespace FoodDatabase.Tests.Integration
                 LebensmittelKatalog mehl = await lebensmittelService.CreateLebensmittelAsync(
                     new LebensmittelKatalog { Name = "Mehl", Einheit = "g", Kategorie = "Vorrat", MindestbestandMenge = 500 });
 
-                LagerbestandService lagerbestandService = new(packungen, katalog);
+                LagerbestandService lagerbestandService = new(packungen, katalog, TimeProvider.System);
                 ProduktInstanz packung = await lagerbestandService.AddToBestandAsync(
                     mehl.Id, 1000, DateTime.Today.AddDays(30), lagerort.Id);
                 await lagerbestandService.RemoveFromBestandAsync(packung.Id);
@@ -68,7 +68,7 @@ namespace FoodDatabase.Tests.Integration
             using (FoodDatabaseContext context = new FoodDatabaseContext(_dbContextOptions))
             {
                 EinkaufslistenService service = new(
-                    new EfRepository<ProduktInstanz>(context), new EfRepository<LebensmittelKatalog>(context));
+                    new EfRepository<ProduktInstanz>(context), new EfRepository<LebensmittelKatalog>(context), TimeProvider.System);
                 result = await service.GetEinkaufslisteAsync();
             }
 

@@ -3,23 +3,29 @@
 **Datum**: 2027-01-01  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `feat/wp6-dashboard` (PR offen zur Abnahme) · PR #24 (Aufräumen Teil 2) ist gemergt
+**Aktueller Branch**: `feat/abgelaufen-und-lagerorte` (Plan A fertig, PR wartet auf Review und Merge durch den User)
 
 ---
 
 ## ⏭️ NÄCHSTE SCHRITTE (in dieser Reihenfolge)
 
-Offen zur Abnahme: **PR WP6 Dashboard** (`feat/wp6-dashboard`). **Nach dem Merge: lokale `fooddatabase.db` mit `dotnet ef database update --project src/App` aktualisieren** (Migration `MindestbestandAmLebensmittel`, falls noch offen auch `NaehrwertEinsZuEins` und `NaehrwertOptional`). Ohne sie scheitert jeder Zugriff auf Lebensmittel, weil die Spalte fehlt.
+1. **Menülinks reparieren** (eigener kleiner Fix, Branch `fix/navigation-menue`, von `master` nach dem Merge von PR A). Die Links im Navigationsmenü reagieren nicht auf Klicks, geprüft am 01.01.2027 in Chrome am Link „Lagerorte“ bei 1200 und 500 px Breite. Alle Links in `NavMenu.razor` tragen `data-bs-dismiss="offcanvas"`. Vermutete Ursache: Bootstrap ruft bei `<a>` mit diesem Attribut `preventDefault()` auf, und Blazor navigiert dann nicht. Das Off-Canvas-Menü muss nach dem Klick trotzdem schließen. `NavMenuTests.cs:91` schreibt das Attribut fest und muss mit angepasst werden. bUnit führt kein Bootstrap-JavaScript aus, der Fix braucht deshalb eine Prüfung im Browser.
 
-1. **Nächstes Feature: WP7 + Deployment.** Alle Use-Cases haben Service und UI. Offen sind der Abschluss aus `UI-PHASE-PLAN.md` (WP7, alle Routen erreichbar) und Phase 4 (Dockerfile, Docker Compose, TrueNAS). Den Zuschnitt vor dem Planen mit dem User klären.
+2. **Plan B umsetzen**: `.agents/plans/plan-b-sortiment-und-rezepthinweis.md`, Branch `feat/sortiment-und-rezepthinweis` (neu von `master` nach dem Merge von PR A). Inhalt: Lebensmittel aus dem Sortiment nehmen (bleibt im Rezept), Einkaufshinweis im Rezept, mit Migration. Der Plan ist freigegeben, liegt nur lokal auf diesem Rechner (`.agents/` steht in `.gitignore`) und wurde vor PR A geschrieben. Seine Annahmen vor dem Start am Code prüfen.
 
-2. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Eigener Doku-Auftrag, passt zu WP7.
+Lokale `fooddatabase.db`, falls seit PR #25 noch nicht geschehen: `dotnet ef database update --project src/App` (Migration `MindestbestandAmLebensmittel`). Ohne sie scheitert jeder Zugriff auf Lebensmittel.
 
-3. **`architecture-components.drawio`**: `arrow1` bis `arrow3` zeigen auf nicht vorhandene Elemente. Bestand schon vor WP6.
+3. **Danach: WP7 + Deployment.** Offen sind der Abschluss aus `UI-PHASE-PLAN.md` (WP7, alle Routen erreichbar) und Phase 4 (Dockerfile, Docker Compose, TrueNAS). Den Zuschnitt vor dem Planen mit dem User klären.
 
-4. **Optional, UC4-Entwurfsdiagramme**: `architecture-class-uc4.drawio` und `database-schema-uc4-update.drawio` sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen. `rel3` ist seit dem Aufräum-PR 1:1.
+4. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Eigener Doku-Auftrag, passt zu WP7.
 
-5. **Restlich vage**: „einzelne Begründungen in der UC10-Filter-Sektion sind schwächer als die Aussage“. Ohne konkrete Stelle ist das nicht abarbeitbar, erst beim nächsten Anfassen der UC10-Seite.
+5. **`architecture-components.drawio`**: `arrow1` bis `arrow3` zeigen auf nicht vorhandene Elemente. Bestand schon vor WP6.
+
+6. **Optional, UC4-Entwurfsdiagramme**: `architecture-class-uc4.drawio` und `database-schema-uc4-update.drawio` sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen. `rel3` ist seit dem Aufräum-PR 1:1.
+
+7. **Restlich vage**: „einzelne Begründungen in der UC10-Filter-Sektion sind schwächer als die Aussage“. Ohne konkrete Stelle ist das nicht abarbeitbar, erst beim nächsten Anfassen der UC10-Seite.
+
+8. **Kleinigkeiten aus PR A, optional**: Der Löschdialog auf `/warnungen` nennt die betroffene Packung nicht. `LagerbestandService.RemoveFromBestandAsync` ignoriert den Rückgabewert von `DeleteAsync` (keine Seite ruft die Methode auf).
 
 ---
 
@@ -34,7 +40,7 @@ Offen zur Abnahme: **PR WP6 Dashboard** (`feat/wp6-dashboard`). **Nach dem Merge
 ✅ WP3: UI Lebensmittel
 ✅ WP4 UC1: Lebensmittel-Katalog (LebensmittelListe/Form/Detail)
 ✅ WP4 UC2: Lagerbestand (LagerbestandBearbeiten + ProduktInstanzForm)
-✅ WP4 UC9: Lagerorte (LagerortListe + LagerortForm) – nur Liste + Neu; Service kann kein Update/Delete – Doku vollständig seit 19.09.2026 · Umlaute + ß erlaubt seit 16.10.2026 · per FK an ProduktInstanz seit 28.11.2026
+✅ WP4 UC9: Lagerorte (LagerortListe + LagerortForm) – Liste, Neu, Umbenennen, Löschen mit Umlagern (seit 01.01.2027) – Doku vollständig seit 19.09.2026 · Umlaute + ß erlaubt seit 16.10.2026 · per FK an ProduktInstanz seit 28.11.2026
 ✅ WP4 UC6: Verbrauch ausbuchen (VerbrauchListe + VerbrauchZeile) – Doku vollständig seit 11.09.2026
 ✅ WP4 UC10: MHD-Sichten (Filterleiste + Packungsliste) – Doku vollständig seit 19.09.2026
 ➖ Lagerbestand-Export: kein Use-Case, laut requirements/analysis.md außerhalb v1.0
@@ -42,17 +48,18 @@ Offen zur Abnahme: **PR WP6 Dashboard** (`feat/wp6-dashboard`). **Nach dem Merge
 ✅ WP5 Teil 1: Rezepte-UI (RezeptListe/Form/Detail + RezeptNährwertAnzeige eingebettet, Portionen-Fix) – 18.10.2026
 ✅ WP5 Teil 2: Zutaten-CRUD (UC4) – Bearbeitungsmodus auf /rezepte/{id}, leeres Rezept → Löschen-Modal – 27.11.2026
 ✅ WP6: Dashboard (UC7/UC8) – /warnungen, /einkaufsliste, Kacheln auf der Startseite, Mindestbestand am Lebensmittel – 01.01.2027
+✅ Plan A: Abgelaufen zählt wie verbraucht, Löschen auf /warnungen – 01.01.2027
 ```
 
 ### Test-Status (verifiziert 2027-01-01, `dotnet test` vom Repo-Root, gezählt in Testfällen)
 ```
-Unit:          329 Testfälle ✅  (Services + Formatter)
-Integration:    21 Testfälle ✅  (2 EfRepository + 1 Einkaufslisten/SQLite + 1 LagerortService/SQLite + 3 ProduktInstanz-Lagerort/SQLite + 9 Nährwert-Lebensmittel/SQLite + 5 LebensmittelUpdate/SQLite)
-UI (bUnit):    279 Testfälle ✅  (davon Rezept-UI 110)
+Unit:          366 Testfälle ✅  (Services + Formatter)
+Integration:    31 Testfälle ✅  (2 EfRepository + 1 Einkaufslisten/SQLite + 10 LagerortService/SQLite + 4 ProduktInstanz-Lagerort/SQLite + 9 Nährwert-Lebensmittel/SQLite + 5 LebensmittelUpdate/SQLite)
+UI (bUnit):    298 Testfälle ✅  (davon Rezept-UI 110)
 ────────────────────────────────────
-TOTAL:         629 Testfälle ✅  (0 rot)
+TOTAL:         695 Testfälle ✅  (0 rot)
 ```
-UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 · LebensmittelDetail 24 · LagerbestandBearbeiten 21 · ProduktInstanzForm 21 · VerbrauchListe 10 · LagerortListe 5 · LagerortForm 3 · NavMenu 6 · MainLayout 3 · Home 11 · Warnungen 10 · Einkaufsliste 7 · Rezept-UI 110 (Detail 52 · Liste 23 · Form 20 · NährwertAnzeige 15). Die frühere Aufschlüsselung nach UC ging nicht auf (Summe 247 statt 241), deshalb jetzt pro Datei.
+UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 · LebensmittelDetail 24 · LagerbestandBearbeiten 21 · ProduktInstanzForm 21 · VerbrauchListe 10 · LagerortListe 15 · LagerortForm 7 · NavMenu 6 · MainLayout 3 · Home 11 · Warnungen 15 · Einkaufsliste 7 · Rezept-UI 110 (Detail 52 · Liste 23 · Form 20 · NährwertAnzeige 15). Die frühere Aufschlüsselung nach UC ging nicht auf (Summe 247 statt 241), deshalb jetzt pro Datei.
 
 ### Infrastruktur
 ```
@@ -91,6 +98,8 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 
 - **Eine Mängelliste deckt nicht alle Stellen ab, die dieselbe Aussage tragen.** Bei UC9/UC10 (16.10.2026) erzeugte eine korrigierte Datumsangabe einen Widerspruch zur zweiten Angabe derselben Seite, die nicht auf der Liste stand. Bei Datum-/Stand-Korrekturen im Auftrag alle Vorkommen per grep mitnennen.
 - **Ladeverhalten steht im DbContext, nicht im Repository.** `FoodDatabaseContext.cs:110` hat `AutoInclude()` für `RezeptZutat.Lebensmittel` — eine Plan-Annahme in WP5 Teil 1 war daran falsch.
 - **Blazor-Formulare nie direkt an geladene Entities binden.** Der `FoodDatabaseContext` lebt pro Circuit; was das Formular in die Entity schreibt, ist für EF bereits eine Änderung — der Service sieht beim Update den neuen Wert als „alten“ (Duplikat-Prüfung wirkungslos), und nach Abbrechen landet die Eingabe mit dem nächsten `SaveChanges` irgendeines Services in der DB. Formular auf eine Kopie binden (Muster: `RezeptForm.razor`).
+- **`FindAsync` ist keine Existenzprüfung.** Der Context lebt pro Circuit, `FindAsync` liefert geladene Entities ohne Datenbankabfrage, auch wenn ein anderer Tab die Zeile gelöscht hat. Das Speichern scheitert dann, und die Änderung bleibt im Context hängen, sodass auch alle weiteren Speichervorgänge des Circuits scheitern. Zum Prüfen `FirstOrDefaultAsync` oder `ReloadAsync` nehmen und mit zwei Contexten gegen SQLite testen (Muster: `LagerortServiceSqliteTests.cs`).
+- **bUnit führt kein Bootstrap-JavaScript aus.** Was von Bootstrap abhängt (Menü, Off-Canvas), muss im Browser geprüft werden.
 
 ---
 
@@ -104,7 +113,25 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 
 
 ---
 
-## ✅ ZULETZT FERTIGGESTELLT: WP6 Dashboard (01.01.2027)
+## ✅ ZULETZT FERTIGGESTELLT: Plan A, abgelaufene Packungen und Lagerorte (01.01.2027)
+
+**Geliefert**:
+- **Services und Model (TDD)**:
+  - `ProduktInstanz.IstAbgelaufen(heute)` ist die eine Regel: abgelaufen ab dem Tag nach dem MHD. Bestand, Mindestbestand-Badge und Einkaufsliste zählen Abgelaufenes nicht mit, Verbrauchen überspringt es.
+  - `ILagerortService` kann `RenameAsync`, `GetAnzahlPackungenAsync` und `DeleteAsync` mit Umlagern.
+  - `EfRepository.DeleteAsync` erkennt Zeilen, die ein anderer Tab schon gelöscht hat, und liefert `false`.
+- **UI**: Löschen abgelaufener Packungen auf `/warnungen`, Umbenennen und Löschen auf `/lagerorte`, `/lagerorte/{id}/bearbeiten`.
+- **Doku**: UC2, UC6 bis UC10, Overview, Sequenzdiagramme UC6 bis UC9, `analysis.md`. **629 → 695 Tests.**
+
+**User-Entscheidungen**: abgelaufen = verbraucht, gelöscht wird nur durch den User · Löschen eines belegten Lagerorts verlangt ein Ziel · abgelaufene Packungen sind nicht bearbeitbar.
+
+**Lauf**: Versuch 1 und 2 lieferten Mängel, vor allem bei parallelen Änderungen aus zwei Tabs, Versuch 3 war `PASS`. Gemischte Schicht-Regel: roter Commit `e8410d9`, UI-Test-Commit `695428f`. In der laufenden App gegen eine temporäre DB geprüft.
+
+**Prozess-Lehre**: Bei jedem Service, der prüft und dann schreibt, gehört der Fall „ein anderer Tab hat es schon gelöscht“ von Anfang an in die Testfälle des Plans.
+
+---
+
+## ✅ VORLETZT FERTIGGESTELLT: WP6 Dashboard (01.01.2027)
 
 **Geliefert**:
 - **Services und Model (TDD)**:
@@ -124,7 +151,7 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 
 
 ---
 
-## ✅ VORLETZT FERTIGGESTELLT: Aufräumen Teil 2 (31.12.2026)
+## ✅ FRÜHER FERTIGGESTELLT: Aufräumen Teil 2 (31.12.2026)
 
 **Geliefert**:
 - **Models (TDD)**:
@@ -214,7 +241,7 @@ Weiter **571 Tests**, keine Testdatei geändert.
 ## 🚀 ROADMAP (nach Abschluss von UC6)
 
 ### Phase 1: UI-Komponenten (aktuell)
-WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 und WP6 fertig. Nächstes Paket: WP7 (Abschluss).
+WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 und WP6 fertig. Plan A fertig. Nächste Pakete: Menülinks, Plan B, dann WP7 (Abschluss).
 
 ### Phase 2: UI Rezepte (WP5)
 Teil 1 ✅ (18.10.2026), Teil 2 Zutaten-CRUD ✅ (27.11.2026) — WP5 fertig.

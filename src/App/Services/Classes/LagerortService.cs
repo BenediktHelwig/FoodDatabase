@@ -2,6 +2,7 @@ using FoodDatabase.App.Data;
 using FoodDatabase.App.Models;
 using FoodDatabase.App.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -173,6 +174,108 @@ namespace FoodDatabase.App.Services.Classes
             await _context.SaveChangesAsync();
 
             return newLagerort;
+        }
+
+        /// <inheritdoc />
+        public async Task RenameAsync(int id, string neuerName)
+        {
+            ValidateLagerort(neuerName);
+            string normalizedName = NormalisiereLagerort(neuerName);
+
+            Lagerort lagerort = await FindeLagerortAsync(id);
+
+            // Auch archivierte Lagerorte belegen ihren Namen (UNIQUE Index).
+            if (await _context.Lagerorte.AnyAsync(l => l.Id != id && l.Name == normalizedName))
+            {
+                throw new ArgumentException($"Lagerort „{normalizedName}“ existiert bereits.", nameof(neuerName));
+            }
+
+            // Erst nach allen Prüfungen ändern: Der DbContext lebt pro Circuit, eine verworfene
+            // Änderung würde sonst mit dem nächsten SaveChanges doch gespeichert.
+            lagerort.Name = normalizedName;
+            await _context.SaveChangesAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task<int> GetAnzahlPackungenAsync(int id)
+        {
+            return await _context.ProduktInstanzen.CountAsync(p => p.LagerortId == id);
+        }
+
+        /// <inheritdoc />
+        public async Task DeleteAsync(int id, int? zielLagerortId)
+        {
+            Lagerort lagerort = await FindeLagerortAsync(id);
+
+            Lagerort? ziel = null;
+            if (zielLagerortId is not null)
+            {
+                if (zielLagerortId == id)
+                {
+                    throw new ArgumentException("Der neue Lagerort muss ein anderer sein.", nameof(zielLagerortId));
+                }
+
+                ziel = await SucheInDatenbankAsync(zielLagerortId.Value);
+                if (ziel is null || ziel.IsArchived)
+                {
+                    throw new ArgumentException("Der neue Lagerort existiert nicht oder ist archiviert.", nameof(zielLagerortId));
+                }
+            }
+
+            List<ProduktInstanz> packungen = await _context.ProduktInstanzen
+                .Where(p => p.LagerortId == id)
+                .ToListAsync();
+
+            LoeseVeraltetePackungen(id, packungen);
+
+            if (packungen.Count > 0)
+            {
+                if (ziel is null)
+                {
+                    throw new ArgumentException("Im Lagerort liegen noch Packungen. Bitte einen neuen Lagerort wählen.", nameof(zielLagerortId));
+                }
+
+                foreach (ProduktInstanz packung in packungen)
+                {
+                    packung.LagerortId = ziel.Id;
+                    packung.Lagerort = ziel;
+
+                    // Eine geladene Packung kann schon das Ziel zeigen, in der DB aber noch hier liegen. Mit dem
+                    // DB-Stand als Originalwert schreibt EF das UPDATE, und zwar vor dem DELETE des Lagerorts.
+                    PropertyEntry<ProduktInstanz, int> lagerortDerPackung = _context.Entry(packung).Property(p => p.LagerortId);
+                    lagerortDerPackung.OriginalValue = id;
+                    lagerortDerPackung.IsModified = true;
+                }
+            }
+
+            _context.Lagerorte.Remove(lagerort);
+            await _context.SaveChangesAsync();
+        }
+
+        // Der DbContext lebt pro Circuit: Geladene Packungen, die laut DB nicht mehr in diesem Lagerort liegen,
+        // würden das Löschen sonst blockieren.
+        private void LoeseVeraltetePackungen(int lagerortId, List<ProduktInstanz> aktuelle)
+        {
+            var veraltete = _context.ChangeTracker.Entries<ProduktInstanz>()
+                .Where(e => e.Entity.LagerortId == lagerortId && !aktuelle.Contains(e.Entity))
+                .ToList();
+
+            foreach (EntityEntry<ProduktInstanz> eintrag in veraltete)
+            {
+                eintrag.State = EntityState.Detached;
+            }
+        }
+
+        private async Task<Lagerort> FindeLagerortAsync(int id)
+        {
+            return await SucheInDatenbankAsync(id)
+                ?? throw new KeyNotFoundException($"Lagerort mit ID {id} nicht gefunden.");
+        }
+
+        // Nicht FindAsync: Das liefert geladene Entities ohne Abfrage, auch wenn ein anderer Circuit sie gelöscht hat.
+        private async Task<Lagerort?> SucheInDatenbankAsync(int id)
+        {
+            return await _context.Lagerorte.FirstOrDefaultAsync(l => l.Id == id);
         }
     }
 }

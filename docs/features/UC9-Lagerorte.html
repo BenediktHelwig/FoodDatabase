@@ -17,7 +17,7 @@
             <h1>UC9: Dynamische Lagerorte Verwaltung</h1>
             <div class="meta">
                 Use-Case <strong>9-Erweiterung</strong> |
-                Phase: <span class="phase-badge">🔧 Service + 🎨 UI (List + Form)</span> |
+                Phase: <span class="phase-badge">🔧 Service + 🎨 UI (Liste + Formular + Löschdialog)</span> |
                 Status: <span class="status-badge complete">✅ FERTIG (Service + UI)</span>
             </div>
         </header>
@@ -32,7 +32,7 @@
                 <li>Auto-Complete mit Fuzzy-Matching für Benutzerfreundlichkeit</li>
                 <li>Normalisierung von Eingaben (z.B. "lagerA" → "LagerA")</li>
                 <li>Persistierung in separater Lagerorte-Tabelle (SQLite)</li>
-                <li>Keine Löschung von Lagerorten (Audit-Trail)</li>
+                <li>Lagerorte umbenennen und löschen; Packungen eines gelöschten Lagerorts ziehen an einen neuen um</li>
             </ul>
 
             <h3>Geschäftsnutzen</h3>
@@ -80,9 +80,14 @@
                     <td>User kann 100+ Lagerorte anlegen</td>
                 </tr>
                 <tr>
+                    <td><strong>Umbenennen</strong></td>
+                    <td>Gleiche Validierung und Normalisierung wie beim Anlegen. Ein vergebener Name (auch eines archivierten Lagerorts) wird abgelehnt, der unveränderte Name ist erlaubt</td>
+                    <td>"Keller" → "öLKELLER" ergibt "Ölkeller"</td>
+                </tr>
+                <tr>
                     <td><strong>Löschung</strong></td>
-                    <td>NICHT erlaubt (Audit-Trail bleibt sauber)</td>
-                    <td>Gelöschte Lagerorte: → Soft-Delete mit IsArchived-Flag (optional)</td>
+                    <td>Endgültig. Liegen Packungen darin (auch abgelaufene), ist ein anderer, nicht archivierter Lagerort Pflicht; Umzug und Löschen werden in einem <code>SaveChangesAsync</code> gespeichert</td>
+                    <td>"Keller" (3 Packungen) löschen → Packungen ziehen nach "Speicher" um</td>
                 </tr>
             </table>
         </section>
@@ -125,6 +130,7 @@ public class Lagerort
     public bool IsArchived { get; set; } = false;
 }
             </pre>
+            <p><code>IsArchived</code> blendet einen Lagerort aus und sperrt ihn für neue Zuordnungen. Die App setzt das Flag derzeit nirgends, weil Löschen endgültig ist.</p>
 
             <h3>Service Interfaces</h3>
             <pre>
@@ -135,6 +141,9 @@ public interface ILagerortService
     void ValidateLagerort(string name);
     string NormalisiereLagerort(string input);
     Task&lt;Lagerort&gt; GetOrCreateAsync(string name);
+    Task RenameAsync(int id, string neuerName);
+    Task&lt;int&gt; GetAnzahlPackungenAsync(int id);
+    Task DeleteAsync(int id, int? zielLagerortId);
 }
             </pre>
         </section>
@@ -173,7 +182,7 @@ public interface ILagerortService
             <pre>
 1. Benutzer klickt im Menü auf "Lagerorte" → Route /lagerorte
 2. LagerortListe.razor (OnInitializedAsync) ruft ILagerortService.GetAlleLagerorte()
-3. Erfolg: Tabelle zeigt alle Lagerorte (Spalten: Name, Erstellt am [dd.MM.yyyy])
+3. Erfolg: Tabelle zeigt alle Lagerorte (Spalten: Name, Erstellt am [dd.MM.yyyy], Aktionen: Umbenennen, Löschen)
    Leer: Hinweis "Keine Lagerorte gefunden."
    Exception: alert-danger "Fehler beim Abrufen der Lagerorte: [Message]"
 4. Benutzer klickt "+ Neu" → Route /lagerorte/neu
@@ -187,6 +196,27 @@ public interface ILagerortService
    Fehler (ArgumentException/ArgumentNullException) → alert-danger "Eingabefehler: [Message]"
             </pre>
 
+            <h3>Workflow 4: Lagerort umbenennen</h3>
+            <pre>
+1. In /lagerorte auf "Umbenennen" → /lagerorte/{id}/bearbeiten
+2. LagerortForm sucht die Id in GetAlleLagerorte() und belegt das Feld "Name" vor
+   Unbekannte Id: "Lagerort nicht gefunden.", kein Formular
+3. "Speichern" → RenameAsync(id, name) → zurück zur Liste
+4. Ungültiger oder vergebener Name: "Eingabefehler: [Message]", "Speichern" bleibt klickbar
+            </pre>
+
+            <h3>Workflow 5: Lagerort löschen</h3>
+            <pre>
+1. In /lagerorte auf "Löschen" → GetAnzahlPackungenAsync(id) (zählt auch abgelaufene)
+2. Dialog je nach Bestand:
+   a) leer: einfache Bestätigung
+   b) belegt: Anzahl der Packungen und Pflichtauswahl des neuen Lagerorts;
+      "Löschen" ist bis zur Auswahl gesperrt
+   c) belegt und kein anderer Lagerort: Hinweis mit Link auf /lagerorte/neu, kein Löschen
+3. "Löschen" → DeleteAsync(id, zielLagerortId) → Liste lädt neu
+4. Fehler: Meldung über der Liste ("Fehler beim Löschen: [Message]"), die Liste bleibt benutzbar
+            </pre>
+
             <h3>Auto-Complete Fuzzy-Matching</h3>
             <pre>
 Existierende Lagerorte: ["LagerA", "LagerB", "KuehlraumEins"]
@@ -198,9 +228,9 @@ Input: "xxx" → Result: [] (kein Match → neuer Lagerort möglich)
         </section>
 
         <section>
-            <h2>✅ Tests (34 Service-Testfälle + 1 SQLite-Integration + 8 UI = 43 GRÜN ✅)</h2>
+            <h2>✅ Tests (55 Service-Testfälle + 10 SQLite-Integration + 22 UI = 87 GRÜN ✅)</h2>
 
-            <h3>LagerortService Tests (29 Testmethoden / 34 Testfälle - Backend)</h3>
+            <h3>LagerortService Tests (46 Testmethoden / 55 Testfälle - Backend)</h3>
             <div class="checklist">
                 <ul>
                     <li><input type="checkbox" checked> GetAlleLagerorte: Happy Path – ✅ GRÜN</li>
@@ -232,10 +262,16 @@ Input: "xxx" → Result: [] (kein Match → neuer Lagerort möglich)
                     <li><input type="checkbox" checked> ValidateLagerort: Leerzeichen im Namen abgelehnt – ✅ GRÜN</li>
                     <li><input type="checkbox" checked> NormalisiereLagerort: Umlaute (Theory, 3 Fälle: "kühlschrank", "TIEFKÜHLER", "öLKELLER") – ✅ GRÜN</li>
                     <li><input type="checkbox" checked> GetOrCreateAsync: Umlaut wird gespeichert ("kühlschrank" → "Kühlschrank") – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> RenameAsync: neuer Name, Normalisierung, unveränderter Name, unbekannte Id – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> RenameAsync: ungültige Namen (Theory, 3 Fälle) und leerer Name – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> RenameAsync: vergebener Name, auch archiviert (Theory, 2 Fälle) – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> GetAnzahlPackungenAsync: zählt abgelaufene mit; leerer Lagerort = 0 – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> DeleteAsync: leer; belegt ohne Ziel; mit Ziel ziehen alle um und die Quelle verschwindet – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> DeleteAsync: Ziel gleich Quelle (Theory, 2 Fälle), unbekannt, archiviert; unbekannte Id – ✅ GRÜN</li>
                 </ul>
             </div>
 
-            <h3>LagerortListe.razor Tests (5 Tests - UI)</h3>
+            <h3>LagerortListe.razor Tests (15 Tests - UI)</h3>
             <div class="checklist">
                 <ul>
                     <li><input type="checkbox" checked> Sollte_Tabelle_Mit_Lagerorten_Rendern – ✅ GRÜN</li>
@@ -243,42 +279,63 @@ Input: "xxx" → Result: [] (kein Match → neuer Lagerort möglich)
                     <li><input type="checkbox" checked> Sollte_Meldung_Anzeigen_Wenn_Liste_Leer – ✅ GRÜN</li>
                     <li><input type="checkbox" checked> Sollte_Neu_Button_Haben – ✅ GRÜN</li>
                     <li><input type="checkbox" checked> Sollte_Fehler_Anzeigen_Bei_Service_Exception – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Je_Zeile_Umbenennen_Verlinken – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Bei_Leerem_Lagerort_Nur_Bestaetigung_Verlangen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Leeren_Lagerort_Ohne_Ziel_Loeschen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Beim_Abbrechen_Nichts_Loeschen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Bei_Belegtem_Lagerort_Anzahl_Und_Andere_Lagerorte_Anbieten – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Loeschen_Bis_Zur_Auswahl_Sperren – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Belegten_Lagerort_Mit_Gewaehltem_Ziel_Loeschen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Ohne_Anderen_Lagerort_Auf_Neuanlage_Verweisen_Und_Nicht_Loeschen_Lassen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Fehler_Beim_Loeschen_Anzeigen_Und_Liste_Behalten – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Fehler_Beim_Zaehlen_Anzeigen_Ohne_Dialog – ✅ GRÜN</li>
                 </ul>
             </div>
 
-            <h3>LagerortForm.razor Tests (3 Tests - UI)</h3>
+            <h3>LagerortForm.razor Tests (7 Tests - UI)</h3>
             <div class="checklist">
                 <ul>
                     <li><input type="checkbox" checked> Sollte_Formular_Rendern – ✅ GRÜN</li>
                     <li><input type="checkbox" checked> Sollte_Service_Aufrufen_Beim_Speichern – ✅ GRÜN</li>
                     <li><input type="checkbox" checked> Sollte_Fehler_Anzeigen_Bei_Ungültigem_Namen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Beim_Umbenennen_Namen_Vorbelegen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Beim_Speichern_Umbenennen_Statt_Anlegen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Bei_Unbekannter_Id_Meldung_Ohne_Formular_Anzeigen – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> Sollte_Nach_Fehler_Beim_Umbenennen_Speichern_Klickbar_Lassen – ✅ GRÜN</li>
                 </ul>
             </div>
 
-            <h3>LagerortService SQLite-Integration (1 Testfall)</h3>
+            <h3>LagerortService SQLite-Integration (10 Testfälle)</h3>
             <div class="checklist">
                 <ul>
                     <li><input type="checkbox" checked> GetAutoComplete: Umlaut-Präfix "öl" findet "Ölkeller" gegen echte SQLite-DB – ✅ GRÜN (LagerortServiceSqliteTests.cs)</li>
+                    <li><input type="checkbox" checked> DeleteAsync: Umzug und Löschen in einem Speichervorgang – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> DeleteAsync: abgelaufene Packung zieht mit um – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> DeleteAsync: bereits geladene Packungen zeigen den neuen Lagerort – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> RenameAsync: Umlaut wird normalisiert gespeichert – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> RenameAsync: doppelter Umlaut-Name wird abgelehnt – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> DeleteAsync: Ziel-Lagerort inzwischen extern gelöscht → ArgumentException – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> RenameAsync: Lagerort inzwischen extern gelöscht → KeyNotFoundException – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> DeleteAsync: geladene Packung extern gelöscht → leerer Lagerort wird gelöscht – ✅ GRÜN</li>
+                    <li><input type="checkbox" checked> DeleteAsync: geladene Packung extern in die Quelle umgezogen → liegt danach im Ziel – ✅ GRÜN</li>
                 </ul>
             </div>
 
             <h3>Test Coverage Statistiken</h3>
             <ul>
-                <li><strong>Service Tests:</strong> 34 Testfälle aus 29 Testmethoden (27 Fact + 2 Theory mit 7 InlineData-Fällen) ✅ (Backend: GetAlleLagerorte, Validation, Normalization, GetOrCreate, Autocomplete)</li>
-                <li><strong>SQLite-Integration:</strong> 1 Testfall ✅ (LagerortServiceSqliteTests.cs, Autocomplete gegen SQLite)</li>
-                <li><strong>FK-Beziehung zu ProduktInstanz:</strong> 3 weitere SQLite-Integrationstests (ProduktInstanzLagerortSqliteTests.cs) und die 21 Formular-Tests (ProduktInstanzFormTests, gelistet und gezählt in UC2-Lagerbestand) sind nicht in diesen 43 enthalten</li>
-                <li><strong>UI Tests (Liste):</strong> 5 ✅ (Table rendering, columns, empty state, new-button, error handling)</li>
-                <li><strong>UI Tests (Form):</strong> 3 ✅ (Form rendering, service call, validation errors)</li>
-                <li><strong>Total Tests:</strong> 43 Testfälle (Service 34 + SQLite-Integration 1 + UI 8) ✅</li>
-                <li><strong>Status:</strong> 43/43 GRÜN ✅ (Gesamtlauf: 394/394)</li>
+                <li><strong>Service Tests:</strong> 55 Testfälle aus 46 Testmethoden (41 Fact + 5 Theory mit 14 InlineData-Fällen) ✅ (Backend: GetAlleLagerorte, Validation, Normalization, GetOrCreate, Autocomplete, Rename, Anzahl, Delete)</li>
+                <li><strong>SQLite-Integration:</strong> 10 Testfälle ✅ (LagerortServiceSqliteTests.cs: Autocomplete, Umbenennen, Löschen mit Umzug, extern geänderte Lagerorte und Packungen)</li>
+                <li><strong>FK-Beziehung zu ProduktInstanz:</strong> 4 weitere SQLite-Integrationstests (ProduktInstanzLagerortSqliteTests.cs) und die 21 Formular-Tests (ProduktInstanzFormTests, gelistet und gezählt in UC2-Lagerbestand) sind nicht in diesen 87 enthalten</li>
+                <li><strong>UI Tests (Liste):</strong> 15 ✅ (Tabelle, Leer- und Fehlerzustand, Umbenennen-Link, Löschdialog in drei Varianten, Fehlerfälle)</li>
+                <li><strong>UI Tests (Form):</strong> 7 ✅ (Anlegen und Umbenennen, unbekannte Id, Validierungsfehler)</li>
+                <li><strong>Total Tests:</strong> 87 Testfälle (Service 55 + SQLite-Integration 10 + UI 22) ✅</li>
+                <li><strong>Status:</strong> 87/87 GRÜN ✅ (Gesamtlauf: 695/695)</li>
             </ul>
 
-            <h3>UI Test Scope (Intentional Simplifications)</h3>
+            <h3>UI Test Scope</h3>
             <ul>
-                <li>❌ <strong>Keine Bearbeitung / Umbenennungs-Tests</strong> – Service unterstützt kein Update</li>
-                <li>❌ <strong>Keine Lösch-Tests / Lösch-Modal</strong> – Service unterstützt kein Delete</li>
-                <li>❌ <strong>Keine Detail-Seite Tests</strong> – UC9-UI ist nur Liste + Formular</li>
-                <li>✅ <strong>Nur List & Create getestet</strong> – Minimal viable feature für UC9</li>
+                <li>✅ Liste, Anlegen, Umbenennen und Löschen sind per bUnit getestet (Services gemockt)</li>
+                <li>❌ <strong>Keine Detail-Seite</strong> – UC9-UI besteht aus Liste und Formular</li>
             </ul>
         </section>
 
@@ -292,23 +349,23 @@ src/App/
 │   └── Lagerort.cs ✅ (Entity mit XML-Docs)
 ├── Services/
 │   ├── Interfaces/
-│   │   └── ILagerortService.cs ✅ (5 Methoden)
+│   │   └── ILagerortService.cs ✅ (8 Methoden)
 │   └── Classes/
 │       └── LagerortService.cs ✅ (Produktivcode)
 ├── Components/Pages/Lager/
 │   ├── LagerortListe.razor ✅ (Route /lagerorte)
-│   └── LagerortForm.razor ✅ (Route /lagerorte/neu)
+│   └── LagerortForm.razor ✅ (Routes /lagerorte/neu, /lagerorte/{id}/bearbeiten)
 └── Data/
     └── FoodDatabaseContext.cs ✅ (DbSet&lt;Lagerort&gt;)
 
 src/Tests/
 ├── Integration/
-│   └── LagerortServiceSqliteTests.cs ✅ (1 Test)
+│   └── LagerortServiceSqliteTests.cs ✅ (10 Tests)
 ├── Unit/Services/
-│   └── LagerortServiceTests.cs ✅ (29 Testmethoden, 34 Testfälle)
+│   └── LagerortServiceTests.cs ✅ (46 Testmethoden, 55 Testfälle)
 └── Ui/
-    ├── LagerortListeTests.cs ✅ (5 Tests)
-    └── LagerortFormTests.cs ✅ (3 Tests)
+    ├── LagerortListeTests.cs ✅ (15 Tests)
+    └── LagerortFormTests.cs ✅ (7 Tests)
             </pre>
 
             <h3>Service-Methoden implementiert</h3>
@@ -343,6 +400,21 @@ src/Tests/
                     <td>Validate → Normalize → DB Check → Create if not exists</td>
                     <td>✅ FERTIG</td>
                 </tr>
+                <tr>
+                    <td><strong>RenameAsync(id, neuerName)</strong></td>
+                    <td>Validate → Normalize → Id und Duplikat prüfen → erst dann ändern und speichern; <code>ArgumentException</code> bzw. <code>KeyNotFoundException</code></td>
+                    <td>✅ FERTIG</td>
+                </tr>
+                <tr>
+                    <td><strong>GetAnzahlPackungenAsync(id)</strong></td>
+                    <td>Zählt alle Packungen des Lagerorts, auch abgelaufene</td>
+                    <td>✅ FERTIG</td>
+                </tr>
+                <tr>
+                    <td><strong>DeleteAsync(id, zielLagerortId)</strong></td>
+                    <td>Alle Prüfungen vorab, dann Packungen umhängen und Lagerort entfernen in einem <code>SaveChangesAsync</code></td>
+                    <td>✅ FERTIG</td>
+                </tr>
             </table>
 
             <h3>UI-Komponenten (NEU - Phase 2)</h3>
@@ -354,12 +426,12 @@ src/Tests/
                 </tr>
                 <tr>
                     <td><strong>LagerortListe.razor</strong></td>
-                    <td>Tabelle aller Lagerorte mit Namen + Erstellungsdatum, "Neu"-Button zur Anlage</td>
+                    <td>Tabelle aller Lagerorte mit Namen + Erstellungsdatum, "Neu"-Button, je Zeile Umbenennen und Löschen mit Dialog</td>
                     <td>✅ FERTIG</td>
                 </tr>
                 <tr>
                     <td><strong>LagerortForm.razor</strong></td>
-                    <td>Form zur Anlage neuer Lagerorte (Validierung + Service-Aufruf)</td>
+                    <td>Form zum Anlegen und Umbenennen (Validierung + Service-Aufruf)</td>
                     <td>✅ FERTIG</td>
                 </tr>
             </table>
@@ -368,11 +440,11 @@ src/Tests/
 
             <h4>LagerortListe.razor</h4>
             <p><strong>Route:</strong> <code>/lagerorte</code></p>
-            <p><strong>Beschreibung:</strong> Interaktive Tabelle aller Lagerorte mit Name und Erstellungsdatum. Button "+ Neu" zur Anlage.</p>
+            <p><strong>Beschreibung:</strong> Interaktive Tabelle aller Lagerorte mit Name und Erstellungsdatum. Button "+ Neu" zur Anlage, je Zeile "Umbenennen" (Link) und "Löschen" (Dialog).</p>
 
             <h4>Service-Abhängigkeiten (Dependency Injection)</h4>
             <ul>
-                <li><code>ILagerortService</code> — GetAlleLagerorte() zum Laden aller Lagerorte</li>
+                <li><code>ILagerortService</code> — GetAlleLagerorte(), GetAnzahlPackungenAsync(id), DeleteAsync(id, zielLagerortId)</li>
             </ul>
 
             <h4>Komponenten-Struktur</h4>
@@ -402,6 +474,16 @@ src/Tests/
                     <td>&lt;a&gt; (data-testid="btn-neu")</td>
                     <td>Button zu /lagerorte/neu</td>
                 </tr>
+                <tr>
+                    <td><code>zuLöschen</code>, <code>anzahlPackungen</code>, <code>zielLagerortId</code></td>
+                    <td>Lagerort?, int, int?</td>
+                    <td>Zustand des Löschdialogs</td>
+                </tr>
+                <tr>
+                    <td><code>aktionsFehler</code></td>
+                    <td>string</td>
+                    <td>Fehler beim Zählen oder Löschen; die Liste bleibt sichtbar</td>
+                </tr>
             </table>
 
             <h4>Verhalten</h4>
@@ -409,19 +491,19 @@ src/Tests/
                 <li><strong>Lade-Zustand:</strong> Spinner + "Lädt..." während Service-Aufruf</li>
                 <li><strong>Leer-Zustand:</strong> "Keine Lagerorte gefunden." (wenn List leer)</li>
                 <li><strong>Fehler-Zustand:</strong> alert-danger "Fehler beim Abrufen der Lagerorte: [Message]"</li>
-                <li><strong>Erfolgs-Zustand:</strong> Tabelle mit Spalten [Name | Erstellt am]</li>
+                <li><strong>Erfolgs-Zustand:</strong> Tabelle mit Spalten [Name | Erstellt am | Aktionen]</li>
                 <li><strong>Datum-Format:</strong> dd.MM.yyyy</li>
             </ul>
 
             <hr>
 
             <h4>LagerortForm.razor</h4>
-            <p><strong>Route:</strong> <code>/lagerorte/neu</code></p>
-            <p><strong>Beschreibung:</strong> Formular zur Anlage neuer Lagerorte mit Validierung und Service-Aufruf.</p>
+            <p><strong>Routes:</strong> <code>/lagerorte/neu</code>, <code>/lagerorte/{id}/bearbeiten</code></p>
+            <p><strong>Beschreibung:</strong> Formular zum Anlegen und Umbenennen von Lagerorten. Gebunden wird an <code>LagerortFormModel</code>, nie an die Entity.</p>
 
             <h4>Service-Abhängigkeiten (Dependency Injection)</h4>
             <ul>
-                <li><code>ILagerortService</code> — GetOrCreateAsync(name) zum Erstellen/Abrufen des Lagerorts</li>
+                <li><code>ILagerortService</code> — GetOrCreateAsync(name) beim Anlegen; GetAlleLagerorte() und RenameAsync(id, name) beim Umbenennen</li>
                 <li><code>NavigationManager</code> — Umleitung nach erfolgreichem Speichern</li>
             </ul>
 
@@ -456,6 +538,7 @@ src/Tests/
                 <li><strong>Fehler-Zustand:</strong> alert-danger "Eingabefehler: [Message]" bei ArgumentException oder ArgumentNullException; alert-danger "Fehler beim Speichern: [Message]" bei anderen Exceptions</li>
                 <li><strong>Button States:</strong> Speichern-Button wird disabled, während Service läuft</li>
                 <li><strong>Abbrechen:</strong> Link zu /lagerorte (Formular wird verworfen)</li>
+                <li><strong>Unbekannte Id:</strong> "Lagerort nicht gefunden." ohne Formular</li>
             </ul>
 
             <h4>Navigation-Menu-Eintrag</h4>
@@ -508,6 +591,7 @@ src/Tests/
                     <li><input type="checkbox" checked> Dokumentation fertig – ✅ FERTIG (4-Teil-Check: Code + HTML + Overview + Diagramme)</li>
                     <li><input type="checkbox" checked> User Review & Approval – ✅ Code auf master seit 23eb5fc (Direkt-Commit, kein PR); Doku-Gate nachgeholt am 2026-09-19, siehe reviews/uc9-wp4-doku-review-1.md und -2.md</li>
                     <li><input type="checkbox" checked> Merged zu Master – ✅ FERTIG (Commit 23eb5fc, 30.07.2026 — kein PR)</li>
+                    <li><input type="checkbox" checked> Umbenennen und Löschen mit Umlagern – ✅ FERTIG (Branch feat/abgelaufen-und-lagerorte)</li>
                 </ul>
             </div>
 
@@ -582,7 +666,7 @@ src/Tests/
         </section>
 
         <footer>
-            <p><small>Dokumentation erstellt: 2026-06-25 | Aktualisiert: 2026-10-16 | Status: FERTIG (Service + UI, auf master seit 23eb5fc)</small></p>
+            <p><small>Dokumentation erstellt: 2026-06-25 | Aktualisiert: 2027-01-01 | Status: FERTIG (Service + UI)</small></p>
         </footer>
     </div>
 </body>

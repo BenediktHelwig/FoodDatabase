@@ -23,17 +23,17 @@
 
         <section>
             <h2>📋 Übersicht</h2>
-            <p><strong>Beschreibung</strong>: Bucht eine verbrauchte Packung aus dem Lagerbestand aus. Das System verwendet das FIFO-Prinzip (First-In-First-Out) nach Verfallsdatum.</p>
+            <p><strong>Beschreibung</strong>: Bucht eine verbrauchte Packung aus dem Lagerbestand aus. Das System verwendet das FIFO-Prinzip (First-In-First-Out) nach Verfallsdatum. Abgelaufene Packungen gelten wie verbraucht: Sie werden übersprungen und nur vom Benutzer unter <code>/warnungen</code> gelöscht.</p>
 
             <h3>Hauptziele</h3>
             <ul>
                 <li>Ganze Packung aus dem Bestand entfernen (Delete)</li>
-                <li>FIFO-Reihenfolge nach Verfallsdatum (älteste zuerst)</li>
+                <li>FIFO-Reihenfolge nach Verfallsdatum (älteste nicht abgelaufene zuerst)</li>
                 <li>Fehlerbehandlung wenn keine Packung vorhanden</li>
             </ul>
 
             <h3>Geschäftsnutzen</h3>
-            <p>Der Benutzer kann verbrauchte Lebensmittel registrieren. Das System removes automatisch die älteste Packung nach MHD, um Verschwendung durch Verfall zu vermeiden.</p>
+            <p>Der Benutzer kann verbrauchte Lebensmittel registrieren. Das System entfernt automatisch die älteste nicht abgelaufene Packung nach MHD, um Verschwendung durch Verfall zu vermeiden.</p>
         </section>
 
         <section>
@@ -74,9 +74,10 @@ Verbrauch ausbuchen:
   Input: LebensmittelKatalogId
   1. Validierung: lebensmittelKatalogId > 0?
   2. Filter: Alle ProduktInstanzen nach LebensmittelId
-  3. Sortierung: Nach Verfallsdatum (ascending = älteste zuerst)
-  4. Aktion: Älteste ProduktInstanz komplett löschen
-  5. Result: ServiceResult(Success=true, Message="Produkt erfolgreich verbraucht")
+  3. Abgelaufene überspringen (Verfallsdatum vor heute; MHD heute ist noch brauchbar)
+  4. Sortierung: Nach Verfallsdatum (ascending = älteste zuerst)
+  5. Aktion: Älteste brauchbare ProduktInstanz komplett löschen
+  6. Result: ServiceResult(Success=true, Message="Produkt erfolgreich verbraucht")
             </pre>
         </section>
 
@@ -88,7 +89,7 @@ Verbrauch ausbuchen:
 1. Benutzer öffnet "Verbrauch ausbuchen"
 2. Wählt Lebensmittel (z.B. "Mehl" mit ID 5)
 3. Klickt "Verbrauchen"
-4. System findet älteste Packung (nach MHD)
+4. System findet die älteste nicht abgelaufene Packung (nach MHD)
 5. System löscht die Packung
 6. Bestätigung: "Produkt erfolgreich verbraucht"
             </pre>
@@ -101,6 +102,14 @@ Verbrauch ausbuchen:
 4. Fehlermeldung: "Produkt nicht vorhanden"
             </pre>
 
+            <h3>Fehlerfall: Nur abgelaufene Packungen</h3>
+            <pre>
+1. Alle Packungen des Lebensmittels sind abgelaufen
+2. ServiceResult(false, "Nur abgelaufene Packungen vorhanden. Bitte unter Warnungen löschen.")
+3. Es wird nichts gelöscht
+            </pre>
+            <p>Auf <code>/verbrauchen</code> steht in diesem Fall Menge 0 und der Knopf ist gesperrt. Die Meldung erscheint dort nur, wenn die Seite veraltet ist.</p>
+
             <h3>Fehlerfall 2: Ungültige Eingabe</h3>
             <pre>
 1. Benutzer gibt LebensmittelId <= 0 ein
@@ -109,7 +118,7 @@ Verbrauch ausbuchen:
             </pre>
 
             <h3>FIFO-Verhalten</h3>
-            <p>Wenn mehrere Packungen im Bestand sind, wird die mit dem <strong>frühesten Verfallsdatum</strong> gelöscht (älteste zuerst). Dies verhindert unnötige Verschwendung.</p>
+            <p>Wenn mehrere Packungen im Bestand sind, wird unter den nicht abgelaufenen die mit dem <strong>frühesten Verfallsdatum</strong> gelöscht (älteste zuerst). Dies verhindert unnötige Verschwendung.</p>
         </section>
 
         <section>
@@ -120,8 +129,11 @@ Verbrauch ausbuchen:
 public interface IVerbrauchAusbuchangService
 {
     /// &lt;summary&gt;
-    /// Bucht die älteste ProduktInstanz (nach Verfallsdatum) aus.
+    /// Bucht die älteste nicht abgelaufene ProduktInstanz (nach Verfallsdatum, FIFO) aus.
+    /// Löscht die Packung komplett aus dem Bestand.
     /// &lt;/summary&gt;
+    /// &lt;param name="lebensmittelKatalogId"&gt;Die Lebensmittel-ID der zu verbrauchenden Packung&lt;/param&gt;
+    /// &lt;returns&gt;ServiceResult mit Success=true bei erfolgreichem Verbrauch, false wenn keine Packung oder nur abgelaufene Packungen vorhanden sind&lt;/returns&gt;
     Task&lt;ServiceResult&gt; VerbauchtProduktAsync(int lebensmittelKatalogId);
 }
             </pre>
@@ -131,9 +143,10 @@ public interface IVerbrauchAusbuchangService
 1. Validierung: lebensmittelKatalogId > 0 (throw ArgumentException wenn nicht)
 2. GetAllAsync(): Alle ProduktInstanzen abrufen
 3. Filter: Where(x => x.LebensmittelKatalogId == lebensmittelKatalogId)
-4. Sort: OrderBy(x => x.Verfallsdatum).First() (FIFO = älteste zuerst)
-5. Delete: DeleteAsync(aeltesteInstanz.Id)
-6. Return: ServiceResult(true/false, Message)
+4. Filter + Sort: Where(x => !x.IstAbgelaufen(heute)).OrderBy(x => x.Verfallsdatum) (heute aus TimeProvider)
+5. Keine brauchbare Packung: ServiceResult(false, "Nur abgelaufene Packungen vorhanden. ...")
+6. Delete: DeleteAsync(aeltesteInstanz.Id)
+7. Return: ServiceResult(true/false, Message)
             </pre>
         </section>
 
@@ -142,7 +155,7 @@ public interface IVerbrauchAusbuchangService
 
             <h3>VerbrauchListe.razor Komponente</h3>
             <p><strong>Route:</strong> <code>/verbrauchen</code> (Blazor Page)</p>
-            <p><strong>Beschreibung:</strong> Interaktive Tabelle mit allen Lebensmitteln im Bestand. Für jedes Lebensmittel zeigt die UI die Gesamtmenge an sowie einen Button zum Ausbuchen (FIFO nach Verfallsdatum). Bei unterschrittenem Mindestbestand wird ein gelbes Badge angezeigt. Der Mindestbestand steht am Lebensmittel (<code>LebensmittelKatalog.MindestbestandMenge</code>); das Badge erscheint bei Gesamtmenge &lt; Mindestbestand, bei Mindestbestand 0 („nicht überwacht“) nie.</p>
+            <p><strong>Beschreibung:</strong> Interaktive Tabelle mit allen Lebensmitteln im Bestand. Für jedes Lebensmittel zeigt die UI die Gesamtmenge an (ohne abgelaufene Packungen) sowie einen Button zum Ausbuchen (FIFO nach Verfallsdatum). Bei unterschrittenem Mindestbestand wird ein gelbes Badge angezeigt. Der Mindestbestand steht am Lebensmittel (<code>LebensmittelKatalog.MindestbestandMenge</code>); das Badge erscheint bei Gesamtmenge &lt; Mindestbestand, bei Mindestbestand 0 („nicht überwacht“) nie.</p>
 
             <h4>Service-Abhängigkeiten (Dependency Injection)</h4>
             <ul>
@@ -194,7 +207,7 @@ public interface IVerbrauchAusbuchangService
 5. Benutzer klickt "Verbrauchen" Button (z.B. für ID 5)
 6. VerbrauchtAusbuchung(5) wird aufgerufen:
    - Ruft IVerbrauchAusbuchangService.VerbauchtProduktAsync(5) auf
-   - Service: Findet älteste Packung nach MHD, löscht sie (FIFO), gibt ServiceResult zurück
+   - Service: Findet älteste nicht abgelaufene Packung nach MHD, löscht sie (FIFO), gibt ServiceResult zurück
 7. UI zeigt Ergebnis-Alert (grün bei Erfolg, gelb bei Fehler)
 8. AlleAbrufen() lädt Tabelle neu (aktualisierte Mengen)
             </pre>
@@ -212,7 +225,7 @@ public interface IVerbrauchAusbuchangService
                 <li><strong>Leere Liste:</strong> Wenn keine Lebensmittel vorhanden → Message: "Keine Lebensmittel vorhanden."</li>
                 <li><strong>Gesamtmenge ≤ 0:</strong> Button wird disabled (kann nicht ausbuchen)</li>
                 <li><strong>Exception während Service-Call:</strong> Fehler-Alert mit Exception-Message</li>
-                <li><strong>Multiple Packungen:</strong> Service sortiert nach MHD, älteste wird gelöscht (FIFO)</li>
+                <li><strong>Multiple Packungen:</strong> Service sortiert nach MHD, die älteste nicht abgelaufene wird gelöscht (FIFO)</li>
             </ul>
 
             <h3>View-Model: VerbrauchZeile.cs</h3>
@@ -223,7 +236,7 @@ public class VerbrauchZeile
     public int Id { get; set; }                                    // LebensmittelKatalog-ID
     public string Name { get; set; } = "";                         // z.B. "Milch"
     public string Einheit { get; set; } = "";                      // z.B. "l"
-    public decimal Gesamtmenge { get; set; }                       // Summe aller ProduktInstanzen
+    public decimal Gesamtmenge { get; set; }                       // Summe der nicht abgelaufenen Packungen
     public bool MindestbestandUnterschritten { get; set; }         // Für Badge-Anzeige
 }
             </pre>
@@ -240,7 +253,7 @@ public class VerbrauchZeile
         <section>
             <h2>✅ Tests</h2>
 
-            <h3>Test Coverage (20/20 GRÜN ✅ — 10 Unit Service + 10 UI bUnit)</h3>
+            <h3>Test Coverage (23/23 GRÜN ✅ — 13 Unit Service + 10 UI bUnit)</h3>
 
             <h4>Service-Tests (Unit, xUnit + Moq)</h4>
             <div class="checklist">
@@ -254,10 +267,13 @@ public class VerbrauchZeile
                     <li><input type="checkbox" checked> FIFO: Korrekte Sortierung nach Verfallsdatum</li>
                     <li><input type="checkbox" checked> FIFO: Ignoriert andere Lebensmittel</li>
                     <li><input type="checkbox" checked> Edge Case: Delete schlägt fehl</li>
-                    <li><input type="checkbox" checked> Edge Case: Abgelaufenes Produkt wird trotzdem gelöscht</li>
+                    <li><input type="checkbox" checked> Abgelaufen: Die brauchbare Packung geht, nicht die abgelaufene</li>
+                    <li><input type="checkbox" checked> Abgelaufen: MHD heute wird verbraucht</li>
+                    <li><input type="checkbox" checked> Abgelaufen: Nur abgelaufene → Fehlermeldung</li>
+                    <li><input type="checkbox" checked> Abgelaufen: Nur abgelaufene → nichts wird gelöscht</li>
                 </ul>
             </div>
-            <p><strong>Service-Test-Datei:</strong> <code>src/Tests/Unit/Services/VerbrauchAusbuchangServiceTests.cs</code> — 10 Tests ✅</p>
+            <p><strong>Service-Test-Datei:</strong> <code>src/Tests/Unit/Services/VerbrauchAusbuchangServiceTests.cs</code> — 13 Tests ✅</p>
 
             <h4>UI-Tests (bUnit)</h4>
             <div class="checklist">
@@ -277,14 +293,14 @@ public class VerbrauchZeile
             <p><strong>UI-Test-Datei:</strong> <code>src/Tests/Ui/VerbrauchListeTests.cs</code> — 10 bUnit-Tests ✅</p>
 
             <h3>Test-Zusammenfassung</h3>
-            <p><strong>Gesamt:</strong> 20/20 Tests GRÜN ✅ (10 Service-Unit + 10 UI-bUnit)</p>
-            <p><strong>Service-Layer:</strong> UC6-spezifische FIFO-Ausbuchungs-Logik (älteste Packung nach MHD)</p>
+            <p><strong>Gesamt:</strong> 23/23 Tests GRÜN ✅ (13 Service-Unit + 10 UI-bUnit)</p>
+            <p><strong>Service-Layer:</strong> UC6-spezifische FIFO-Ausbuchungs-Logik (älteste nicht abgelaufene Packung nach MHD)</p>
             <p><strong>UI-Layer:</strong> VerbrauchListe Komponente (Tabelle, Buttons, Alerts, Error-Handling)</p>
 
             <h3>Diagramme</h3>
             <ul>
                 <li><strong>Sequence-Diagramm:</strong> <a href="../../diagrams/sequence-uc6-verbrauchausbuchangung.drawio"><code>diagrams/sequence-uc6-verbrauchausbuchangung.drawio</code></a> — seit Commit 1758dbe mit UI-Ebene (Klick → VerbrauchtAusbuchung() → Alert)</li>
-                <li><strong>Use-Case-Diagramm:</strong> <a href="../../requirements/use-cases.drawio"><code>requirements/use-cases.drawio</code></a> (UC6 grün, Legende "10 Service + 10 UI")</li>
+                <li><strong>Use-Case-Diagramm:</strong> <a href="../../requirements/use-cases.drawio"><code>requirements/use-cases.drawio</code></a> (UC6 grün)</li>
             </ul>
         </section>
 
@@ -340,7 +356,7 @@ public class VerbrauchZeile
 
             <h3>Implementierungs-Highlights</h3>
             <ul>
-                <li><strong>FIFO-Prinzip:</strong> Älteste Packung (nach MHD) wird zuerst verbraucht → Minimierung von Verschwendung</li>
+                <li><strong>FIFO-Prinzip:</strong> Älteste nicht abgelaufene Packung (nach MHD) wird zuerst verbraucht → Minimierung von Verschwendung</li>
                 <li><strong>Ganze Packungen:</strong> Keine Gramm-genaue Ausbuchung, sondern komplette Packung-Löschung</li>
                 <li><strong>ServiceResult Pattern:</strong> Bessere Fehlerbehandlung mit Success-Flag + Message (statt Exceptions für normale Fehler)</li>
                 <li><strong>TDD-Ansatz:</strong> 10 Unit-Tests vor Code → 100% Test-Coverage</li>

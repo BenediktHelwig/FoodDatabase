@@ -49,5 +49,31 @@ namespace FoodDatabase.App.Services.Interfaces
         /// <returns>Der neu erstellte oder bestehende Lagerort.</returns>
         /// <exception cref="ArgumentException">Wenn der Name ungültig ist (nicht nur Buchstaben).</exception>
         Task<Lagerort> GetOrCreateAsync(string name);
+
+        /// <summary>
+        /// Benennt einen Lagerort um. Validierung und Normalisierung wie bei <see cref="GetOrCreateAsync"/>.
+        /// </summary>
+        /// <param name="id">ID des Lagerorts.</param>
+        /// <param name="neuerName">Neuer Name (wird normalisiert); der unveränderte Name ist erlaubt.</param>
+        /// <exception cref="ArgumentException">Wenn der Name ungültig oder bereits vergeben ist (auch von einem archivierten Lagerort).</exception>
+        /// <exception cref="KeyNotFoundException">Wenn kein Lagerort mit dieser ID existiert.</exception>
+        Task RenameAsync(int id, string neuerName);
+
+        /// <summary>
+        /// Zählt alle Packungen an einem Lagerort, auch abgelaufene.
+        /// </summary>
+        /// <param name="id">ID des Lagerorts.</param>
+        Task<int> GetAnzahlPackungenAsync(int id);
+
+        /// <summary>
+        /// Löscht einen Lagerort endgültig. Liegen Packungen darin, ziehen sie vorher an den Ziel-Lagerort um.
+        /// Umzug und Löschen werden in einem Schritt gespeichert.
+        /// </summary>
+        /// <param name="id">ID des zu löschenden Lagerorts.</param>
+        /// <param name="zielLagerortId">Neuer Lagerort der Packungen; bei leerem Lagerort nicht nötig.</param>
+        /// <exception cref="ArgumentException">Wenn der Lagerort belegt ist und das Ziel fehlt, oder das Ziel
+        /// gleich der Quelle, unbekannt oder archiviert ist.</exception>
+        /// <exception cref="KeyNotFoundException">Wenn kein Lagerort mit dieser ID existiert.</exception>
+        Task DeleteAsync(int id, int? zielLagerortId);
     }
 }

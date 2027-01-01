@@ -49,5 +49,12 @@ namespace FoodDatabase.App.Models
 
         /// <summary>Navigation property: Lagerort der Packung (wird automatisch mitgeladen).</summary>
         public Lagerort Lagerort { get; set; }
+
+        /// <summary>
+        /// Abgelaufen ist eine Packung ab dem Tag nach ihrem Verfallsdatum; am Tag des MHD ist sie
+        /// noch brauchbar. Uhrzeiten zählen nicht.
+        /// </summary>
+        /// <param name="heute">Referenzdatum.</param>
+        public bool IstAbgelaufen(DateTime heute) => Verfallsdatum.Date < heute.Date;
     }
 }

@@ -92,7 +92,7 @@
                         <mxPoint x="530" y="450" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="msg8" value="8. Summe je Lebensmittel; Mindestbestand &gt; 0 und Summe &lt;= Mindestbestand" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+                <mxCell id="msg8" value="8. Summe ohne abgelaufene; Mindestbestand &gt; 0 und Summe &lt;= Mindestbestand" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
                     <mxGeometry x="425" y="478" width="210" height="34" as="geometry"/>
                 </mxCell>
                 <mxCell id="msg9" value="9. List&lt;EinkaufslistenEintragDto&gt; (nach Name)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=10;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
@@ -110,7 +110,7 @@
                 <mxCell id="note1" value="Die Abfragen laufen nacheinander, weil beide Repositories denselben DbContext nutzen." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
                     <mxGeometry x="20" y="660" width="1080" height="30" as="geometry"/>
                 </mxCell>
-                <mxCell id="note2" value="Ohne Packung ist der Bestand 0. Leere Liste: Hinweistext. Exception: Fehlermeldung." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
+                <mxCell id="note2" value="Abgelaufene Packungen zählen nicht; ohne brauchbare Packung ist der Bestand 0. Leere Liste: Hinweistext. Exception: Fehlermeldung." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontSize=11;" parent="1" vertex="1">
                     <mxGeometry x="20" y="690" width="1080" height="30" as="geometry"/>
                 </mxCell>
             </root>

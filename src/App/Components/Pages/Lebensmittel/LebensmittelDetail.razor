@@ -233,7 +233,7 @@
                         <tbody>
                             @foreach (ProduktInstanz instanz in packungen)
                             {
-                                bool istAbgelaufen = instanz.Verfallsdatum < DateTime.Today;
+                                bool istAbgelaufen = instanz.IstAbgelaufen(DateTime.Today);
                                 string verfallKlasse = istAbgelaufen ? "table-danger" : "";
 
                                 string mhdText = MhdTextFormatter.GetMhdText(instanz.Verfallsdatum);

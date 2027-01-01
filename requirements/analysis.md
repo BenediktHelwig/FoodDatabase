@@ -76,6 +76,7 @@
   - Instanz vollständig löschen (wenn leer)
   - Optional: Barcode-Scan zur schnellen Erfassung (später implementieren)
 - **Effekt**: Aktualisiert Lagerbestände, kann Einkaufslisten-Trigger auslösen
+- **Abgelaufen = verbraucht**: Eine Packung ist ab dem Tag nach ihrem MHD abgelaufen. Sie zählt nicht zum Bestand und wird nicht ausgebucht; ausgebucht wird die älteste noch brauchbare Packung
 
 ### **UC7: Verfallsdatum-Warnungen anzeigen**
 - **Automatische Überwachung**: Zeige alle Produkte mit kritischem MHD
@@ -85,9 +86,10 @@
 - **Übersicht**: Sortiert nach Dringlichkeit (abgelaufen zuerst, dann nach Datum)
 - **Ziel**: Schnell sichtbar machen, welche Produkte bald weg müssen
 - **Integration mit UC6**: Verbrauchte Produkte werden aus der Warnliste entfernt
+- **Löschen**: Abgelaufene Packungen löscht der Benutzer selbst (in der Warnliste, mit Bestätigung), nie das System automatisch
 
 ### **UC8: Einkaufslisten generieren**
-- **Trigger**: Automatisch, wenn Mindestbestand erreicht/unterschritten
+- **Trigger**: Automatisch, wenn Mindestbestand erreicht/unterschritten (abgelaufene Packungen zählen nicht)
 - **Inhalt**: Alle Lebensmittel mit Mindestbestand > 0, deren Gesamtbestand ihn erreicht oder unterschreitet (auch komplett verbrauchte)
 - **Keine Gruppierung**: Einfache flache Liste, eine Zeile pro Lebensmittel, reine Anzeige
 - **Rücksetzen**: Nach dem Einkauf Bestände über UC2 aktualisieren
@@ -96,6 +98,8 @@
 - **CRUD-Operationen**: Erstellen, Lesen, Aktualisieren, Löschen
 - **Verwendung**: In UC2 zum Klassifizieren von Produktinstanzen
 - **Entstehung**: Lagerorte sind keine feste Liste, sondern entstehen beim Anlegen einer Packung: bestehenden Lagerort wählen oder „Neuer Lagerort…“ eintragen (z.B. Kühlschrank, Keller, Balkon). Jede Packung verweist per FK auf genau einen Lagerort.
+- **Umbenennen**: Für den neuen Namen gelten dieselben Regeln wie beim Anlegen; ein vergebener Name wird abgelehnt
+- **Löschen**: Ein leerer Lagerort wird nach Bestätigung gelöscht. Liegen noch Packungen darin, muss ein neuer Lagerort gewählt werden; die Packungen ziehen dabei um
 
 ### **UC10: Produktinstanzen mit MHD verwalten (zentral)**
 - **Zentrale Datenentität**: Jede gekaufte Produktinstanz bekommt eigenes MHD
@@ -206,7 +210,7 @@ RezeptZutat
 1. Benutzer öffnet "Warnungen" oder Startseite
 2. System zeigt:
    - 🟡 Gelb: Produkte mit MHD in den nächsten 3 Tagen
-   - 🔴 Rot: Bereits abgelaufen (sollten verbraucht/gelöscht werden)
+   - 🔴 Rot: Bereits abgelaufen (gelten als verbraucht, der Benutzer löscht sie)
 3. Benutzer kann direkt auf verbrauchtes Produkt zugreifen (UC6)
 ```
 
