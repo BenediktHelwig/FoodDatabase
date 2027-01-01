@@ -15,7 +15,7 @@ namespace FoodDatabase.Tests.Unit.Services
     /// <summary>
     /// UC8: Einkaufslistenservice Tests.
     /// Ausgangspunkt ist der Lebensmittel-Katalog. Ein Lebensmittel kommt auf die Liste,
-    /// wenn sein Mindestbestand > 0 ist und die Gesamtmenge aller Packungen ihn erreicht oder unterschreitet.
+    /// wenn sein Mindestbestand > 0 ist und die Gesamtmenge der nicht abgelaufenen Packungen ihn erreicht oder unterschreitet.
     /// </summary>
     public class EinkaufslistenServiceTests
     {

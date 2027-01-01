@@ -181,8 +181,8 @@
                 <!-- UC9 -->
                 <div class="uc-card done">
                     <h4><a href="features/UC9-Lagerorte.html">UC9: Lagerorte (Erweiterung)</a></h4>
-                    <p>Service (55 Testfälle) + SQLite-Integration (8) + UI (22 bUnit-Tests) — Dynamische Lagerorte anlegen, umbenennen und löschen (Packungen ziehen um).</p>
-                    <span class="status-badge done">✅ Service + UI Complete (85/85 ✅)</span>
+                    <p>Service (55 Testfälle) + SQLite-Integration (10) + UI (22 bUnit-Tests) — Dynamische Lagerorte anlegen, umbenennen und löschen (Packungen ziehen um).</p>
+                    <span class="status-badge done">✅ Service + UI Complete (87/87 ✅)</span>
                 </div>
             </div>
 
@@ -336,7 +336,7 @@ cat CONTEXT_SUMMARY.md
                 <li>✅ <strong>WP5 Teil 2: Zutaten-CRUD auf der Rezept-Detailseite (UC4 fertig; RezeptDetailTests auf 51 Testfälle erweitert)</strong></li>
                 <li>✅ UC6: Verbrauch ausbuchen (13 Service-Tests + Code + 4-Teil-Dokumentation)</li>
                 <li>✅ <strong>WP4 UC6: Verbrauch ausbuchen UI (10 bUnit-Tests + VerbrauchListe.razor + VerbrauchZeile.cs + 4-Teil-Dokumentation)</strong></li>
-                <li>✅ UC9: Lagerorte (55 Service-Testfälle + 8 SQLite-Integrationstests + Code + 4-Teil-Dokumentation)</li>
+                <li>✅ UC9: Lagerorte (55 Service-Testfälle + 10 SQLite-Integrationstests + Code + 4-Teil-Dokumentation)</li>
                 <li>✅ <strong>UC9→UC10-Integration: Lagerort als Fremdschlüssel</strong> (ProduktInstanz.LagerortId mit FK Restrict, Migration, Formular mit Dropdown + „Neuer Lagerort…“, Filter aus UC9; +33 Tests: 12 Service, 3 SQLite-Integration, 18 bUnit; LagerortKonstanten entfallen)</li>
                 <li>✅ <strong>WP4 UC9: Lagerorte UI (22 bUnit-Tests + LagerortListe.razor + LagerortForm.razor + 4-Teil-Dokumentation)</strong></li>
                 <li>✅ UC10: Produktinstanzen mit MHD (32 Service-Tests + Code + 4-Teil-Dokumentation)</li>
@@ -345,8 +345,8 @@ cat CONTEXT_SUMMARY.md
                 <li>✅ <strong>UC1: LebensmittelForm bindet an eine Kopie</strong> (Update lädt die Entity per Id und überträgt Name, Einheit, Kategorie; unbekannte Id → <code>ArgumentException</code>; „nicht gefunden“ und Ladefehler zeigen kein Formular, auch in <code>RezeptForm</code>; „Speichern“ bleibt nach Fehlern aktiv; +8 Service-, +5 SQLite-, +8 bUnit-Testfälle)</li>
                 <li>✅ <strong>Aufräumen Teil 2</strong> (Tage bis MHD nur noch im <code>MhdTextFormatter</code> über die Überladung <code>GetMhdText(DateTime)</code>; Filterleiste auf <code>/lagerbestand</code> bleibt beim Laden sichtbar; <code>LebensmittelKatalog.Nährwert</code> ist <code>Nährwert?</code> mit Migration <code>NaehrwertOptional</code> ohne Schemaänderung; lesbare Tabellenköpfe in den Feature-Seiten; +7 Unit, +1 Integration, +3 bUnit-Testfälle)</li>
                 <li>✅ <strong>WP6: Dashboard (UC7/UC8)</strong> (Mindestbestand von der Packung ans Lebensmittel, Migration <code>MindestbestandAmLebensmittel</code>; Seiten <code>/warnungen</code> und <code>/einkaufsliste</code>, zwei Kacheln auf der Startseite; +11 Unit, +1 Integration, +35 bUnit-Testfälle)</li>
-                <li>✅ <strong>Abgelaufene Packungen und Lagerorte verwalten</strong> (abgelaufen = verbraucht in UC2, UC6 und UC8; Löschen abgelaufener Packungen auf <code>/warnungen</code>; Lagerorte umbenennen und löschen mit Umlagern; keine Migration; +37 Unit, +7 Integration, +19 bUnit-Testfälle)</li>
-                <li>✅ <strong>GESAMT: 692/692 Testfälle GRÜN ✅ (Unit: 366 | Integration: 28 | UI-Layer: 298 bUnit; gezählt gegen die Testausgabe) — Stand 2027-01-01</strong></li>
+                <li>✅ <strong>Abgelaufene Packungen und Lagerorte verwalten</strong> (abgelaufen = verbraucht in UC2, UC6 und UC8; Löschen abgelaufener Packungen auf <code>/warnungen</code>; Lagerorte umbenennen und löschen mit Umlagern; keine Migration; +37 Unit, +9 Integration, +19 bUnit-Testfälle)</li>
+                <li>✅ <strong>GESAMT: 694/694 Testfälle GRÜN ✅ (Unit: 366 | Integration: 30 | UI-Layer: 298 bUnit; gezählt gegen die Testausgabe) — Stand 2027-01-01</strong></li>
                 <li>✅ Kontext-Dokumentation + Sequence-Diagramme + 4-Teil-Dokumentation für alle UCs</li>
                 <li>✅ Validierungs-Reports (UC1/UC2/UC3/UC4/UC6/UC9/UC10 Service + WP4 UI = Alle Tests grün)</li>
                 <li>✅ <strong>UI-Fix Phase 2 FERTIG: @onclick Event-Handler Bug-Fix (fehlender Namespace) — 351/351 Tests GRÜN (Stand vor WP4 UC6) ✅</strong></li>
