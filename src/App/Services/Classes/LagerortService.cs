@@ -2,6 +2,7 @@ using FoodDatabase.App.Data;
 using FoodDatabase.App.Models;
 using FoodDatabase.App.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -225,6 +226,8 @@ namespace FoodDatabase.App.Services.Classes
                 .Where(p => p.LagerortId == id)
                 .ToListAsync();
 
+            LoeseVeraltetePackungen(id, packungen);
+
             if (packungen.Count > 0)
             {
                 if (ziel is null)
@@ -236,11 +239,31 @@ namespace FoodDatabase.App.Services.Classes
                 {
                     packung.LagerortId = ziel.Id;
                     packung.Lagerort = ziel;
+
+                    // Eine geladene Packung kann schon das Ziel zeigen, in der DB aber noch hier liegen. Mit dem
+                    // DB-Stand als Originalwert schreibt EF das UPDATE, und zwar vor dem DELETE des Lagerorts.
+                    PropertyEntry<ProduktInstanz, int> lagerortDerPackung = _context.Entry(packung).Property(p => p.LagerortId);
+                    lagerortDerPackung.OriginalValue = id;
+                    lagerortDerPackung.IsModified = true;
                 }
             }
 
             _context.Lagerorte.Remove(lagerort);
             await _context.SaveChangesAsync();
+        }
+
+        // Der DbContext lebt pro Circuit: Geladene Packungen, die laut DB nicht mehr in diesem Lagerort liegen,
+        // würden das Löschen sonst blockieren.
+        private void LoeseVeraltetePackungen(int lagerortId, List<ProduktInstanz> aktuelle)
+        {
+            var veraltete = _context.ChangeTracker.Entries<ProduktInstanz>()
+                .Where(e => e.Entity.LagerortId == lagerortId && !aktuelle.Contains(e.Entity))
+                .ToList();
+
+            foreach (EntityEntry<ProduktInstanz> eintrag in veraltete)
+            {
+                eintrag.State = EntityState.Detached;
+            }
         }
 
         private async Task<Lagerort> FindeLagerortAsync(int id)
