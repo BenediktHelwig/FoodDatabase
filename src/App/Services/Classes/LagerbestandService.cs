@@ -20,7 +20,8 @@ namespace FoodDatabase.App.Services.Classes
         /// Initialisiert eine neue Instanz des LagerbestandService.
         /// </summary>
         /// <param name="repository">Repository für ProduktInstanz-Persistierung.</param>
-        public LagerbestandService(IRepository<ProduktInstanz> repository)
+        /// <param name="katalogRepository">Repository für den Lebensmittel-Katalog.</param>
+        public LagerbestandService(IRepository<ProduktInstanz> repository, IRepository<LebensmittelKatalog> katalogRepository)
         {
             _repository = repository;
         }
@@ -133,12 +134,11 @@ namespace FoodDatabase.App.Services.Classes
         /// </summary>
         /// <param name="lebensmittelKatalogId">ID des Lebensmittels aus dem Katalog.</param>
         /// <param name="menge">Menge der neuen Packung (muss > 0 sein).</param>
-        /// <param name="mindestbestandMenge">Mindestbestand für dieses Lebensmittel.</param>
         /// <param name="verfallsdatum">Verfallsdatum der Packung (darf nicht in Vergangenheit liegen).</param>
         /// <param name="lagerortId">ID des Lagerorts der Packung (UC9). Muss größer als 0 sein.</param>
         /// <returns>Die neu erstellte ProduktInstanz mit ID und Timestamps.</returns>
         /// <exception cref="ArgumentException">Wenn Menge <= 0, Verfallsdatum in der Vergangenheit oder lagerortId <= 0.</exception>
-        public async Task<ProduktInstanz> AddToBestandAsync(int lebensmittelKatalogId, decimal menge, decimal mindestbestandMenge, DateTime verfallsdatum, int lagerortId)
+        public async Task<ProduktInstanz> AddToBestandAsync(int lebensmittelKatalogId, decimal menge, DateTime verfallsdatum, int lagerortId)
         {
             if (menge <= 0)
                 throw new ArgumentException("Menge muss größer als 0 sein.", nameof(menge));
@@ -153,7 +153,6 @@ namespace FoodDatabase.App.Services.Classes
             {
                 LebensmittelKatalogId = lebensmittelKatalogId,
                 Menge = menge,
-                MindestbestandMenge = mindestbestandMenge,
                 Verfallsdatum = verfallsdatum,
                 Einkaufsdatum = DateTime.Today,
                 LagerortId = lagerortId,

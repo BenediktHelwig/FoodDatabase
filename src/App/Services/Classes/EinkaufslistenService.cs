@@ -21,7 +21,8 @@ namespace FoodDatabase.App.Services.Classes
         /// Initialisiert eine neue Instanz des EinkaufslistenService.
         /// </summary>
         /// <param name="repository">Repository für ProduktInstanz-Persistierung.</param>
-        public EinkaufslistenService(IRepository<ProduktInstanz> repository)
+        /// <param name="katalogRepository">Repository für den Lebensmittel-Katalog.</param>
+        public EinkaufslistenService(IRepository<ProduktInstanz> repository, IRepository<LebensmittelKatalog> katalogRepository)
         {
             _repository = repository;
         }

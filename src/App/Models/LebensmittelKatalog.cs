@@ -32,6 +32,12 @@ namespace FoodDatabase.App.Models
         public string Kategorie { get; set; }
 
         /// <summary>
+        /// Mindestbestand dieses Lebensmittels in seiner Einheit (Schwellenwert für die Einkaufsliste, UC8).
+        /// 0 heißt „nicht überwacht“.
+        /// </summary>
+        public decimal MindestbestandMenge { get; set; }
+
+        /// <summary>
         /// Zeitstempel, wann dieser Katalog-Eintrag erstellt wurde.
         /// Standard: UTC-Jetzt.
         /// </summary>
