@@ -18,7 +18,7 @@
             <div class="meta">
                 Use-Case <strong>10</strong> |
                 Status: <span class="status-badge complete">✅ COMPLETE (Service + WP4 UI)</span> |
-                Tests: <strong>40 Service + 28 UI (bUnit) + 12 Unit + 3 SQLite-Integration PASSING</strong> |
+                Tests: <strong>40 Service + 28 UI (bUnit) + 12 Unit + 4 SQLite-Integration PASSING</strong> |
                 Code: <strong>Production Ready</strong>
             </div>
         </header>
@@ -519,7 +519,7 @@ Färbung: Zeile mit Klasse table-danger, wenn instanz.IstAbgelaufen(DateTime.Tod
         </section>
 
         <section>
-            <h2>✅ Tests (40 Service Unit + 28 bUnit + 12 Unit + 3 SQLite-Integration = 83 PASSING ✅)</h2>
+            <h2>✅ Tests (40 Service Unit + 28 bUnit + 12 Unit + 4 SQLite-Integration = 84 PASSING ✅)</h2>
 
             <h3>CREATE Tests (8 Testfälle, 6 Methoden)</h3>
             <div class="checklist">
@@ -590,9 +590,16 @@ Färbung: Zeile mit Klasse table-danger, wenn instanz.IstAbgelaufen(DateTime.Tod
                 </ul>
             </div>
 
+            <h3>SQLite-Integration: Löschen bei extern gelöschter Packung</h3>
+            <div class="checklist">
+                <ul>
+                    <li>✅ DeleteAsync_WithExternGeloeschterPackung_ShouldThrowKeyNotFoundAndStayUsable — eine im Circuit geladene, anderswo gelöschte Packung ergibt <code>KeyNotFoundException</code>; danach lässt sich die nächste Packung löschen</li>
+                </ul>
+            </div>
+
             <h3>Test-Datei & Status</h3>
             <p><strong>Location:</strong> <code>src/Tests/Unit/Services/ProduktInstanzServiceTests.cs</code></p>
-            <p><strong>Test Count:</strong> 40 Unit Tests (28 Fact + 4 Theory mit 12 Fällen; xUnit + Moq) und 3 SQLite-Integrationstests in <code>src/Tests/Integration/ProduktInstanzLagerortSqliteTests.cs</code></p>
+            <p><strong>Test Count:</strong> 40 Unit Tests (28 Fact + 4 Theory mit 12 Fällen; xUnit + Moq) und 4 SQLite-Integrationstests in <code>src/Tests/Integration/ProduktInstanzLagerortSqliteTests.cs</code></p>
             <p><strong>Coverage:</strong> 100% ✅ | <strong>Status:</strong> ALL PASSING ✅ | <strong>Production Ready:</strong> YES</p>
         </section>
 
@@ -627,7 +634,7 @@ Färbung: Zeile mit Klasse table-danger, wenn instanz.IstAbgelaufen(DateTime.Tod
                 </tr>
                 <tr>
                     <td><strong>Tests</strong></td>
-                    <td>✅ 83/83 PASSING (100%) — 40 Service Unit + 28 bUnit + 12 Unit + 3 SQLite-Integration</td>
+                    <td>✅ 84/84 PASSING (100%) — 40 Service Unit + 28 bUnit + 12 Unit + 4 SQLite-Integration</td>
                 </tr>
                 <tr>
                     <td><strong>Service</strong></td>
@@ -868,7 +875,7 @@ Färbung: Zeile mit Klasse table-danger, wenn instanz.IstAbgelaufen(DateTime.Tod
 
         <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 0.9em;">
             <p>FoodDatabase | UC10 | Produktinstanzen mit MHD (ZENTRAL!)</p>
-            <p>Status: ✅ COMPLETE (83/83 Tests Passing) | Doc Version: 2.3 | Updated: 2026-12-31</p>
+            <p>Status: ✅ COMPLETE (84/84 Tests Passing) | Doc Version: 2.3 | Updated: 2026-12-31</p>
             <p><a href="../architecture-overview.html">← Zurück zur Übersicht</a></p>
         </footer>
     </div>
