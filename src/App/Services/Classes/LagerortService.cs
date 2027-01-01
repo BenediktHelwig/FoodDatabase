@@ -214,7 +214,7 @@ namespace FoodDatabase.App.Services.Classes
                     throw new ArgumentException("Der neue Lagerort muss ein anderer sein.", nameof(zielLagerortId));
                 }
 
-                ziel = await _context.Lagerorte.FindAsync(zielLagerortId.Value);
+                ziel = await SucheInDatenbankAsync(zielLagerortId.Value);
                 if (ziel is null || ziel.IsArchived)
                 {
                     throw new ArgumentException("Der neue Lagerort existiert nicht oder ist archiviert.", nameof(zielLagerortId));
@@ -245,8 +245,14 @@ namespace FoodDatabase.App.Services.Classes
 
         private async Task<Lagerort> FindeLagerortAsync(int id)
         {
-            return await _context.Lagerorte.FindAsync(id)
+            return await SucheInDatenbankAsync(id)
                 ?? throw new KeyNotFoundException($"Lagerort mit ID {id} nicht gefunden.");
+        }
+
+        // Nicht FindAsync: Das liefert geladene Entities ohne Abfrage, auch wenn ein anderer Circuit sie gelöscht hat.
+        private async Task<Lagerort?> SucheInDatenbankAsync(int id)
+        {
+            return await _context.Lagerorte.FirstOrDefaultAsync(l => l.Id == id);
         }
     }
 }
