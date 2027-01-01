@@ -11,7 +11,7 @@ namespace FoodDatabase.Tests.Ui
 {
     /// <summary>
     /// bUnit Tests für LagerortForm.razor Komponente (UC9).
-    /// Testet Funktionalität: Formular-Rendering, Service-Aufruf, Fehlerbehandlung.
+    /// Testet Funktionalität: Formular-Rendering, Service-Aufruf (Anlegen und Umbenennen), Fehlerbehandlung.
     /// </summary>
     public class LagerortFormTests : TestContext
     {
@@ -91,6 +91,74 @@ namespace FoodDatabase.Tests.Ui
                 Assert.NotEmpty(errorAlert);
                 Assert.True(cut.Markup.Contains("Eingabefehler"));
             }, TimeSpan.FromSeconds(2));
+        }
+
+        private static Mock<ILagerortService> MockMitKeller()
+        {
+            Mock<ILagerortService> mock = new();
+            mock.Setup(s => s.GetAlleLagerorte())
+                .ReturnsAsync(new List<Lagerort> { new() { Id = 4, Name = "Keller" } });
+            return mock;
+        }
+
+        private IRenderedComponent<LagerortForm> RendereBearbeiten(Mock<ILagerortService> mock, int id)
+        {
+            Services.AddSingleton<ILagerortService>(mock.Object);
+            return RenderComponent<LagerortForm>(p => p.Add(f => f.Id, id));
+        }
+
+        [Fact]
+        public void Sollte_Beim_Umbenennen_Namen_Vorbelegen()
+        {
+            // Arrange & Act
+            IRenderedComponent<LagerortForm> cut = RendereBearbeiten(MockMitKeller(), 4);
+
+            // Assert
+            Assert.Equal("Keller", cut.Find("[data-testid='input-name']").GetAttribute("value"));
+        }
+
+        [Fact]
+        public void Sollte_Beim_Speichern_Umbenennen_Statt_Anlegen()
+        {
+            // Arrange
+            Mock<ILagerortService> mock = MockMitKeller();
+            IRenderedComponent<LagerortForm> cut = RendereBearbeiten(mock, 4);
+            cut.Find("[data-testid='input-name']").Change("Speicher");
+
+            // Act
+            cut.Find("form").Submit();
+
+            // Assert
+            mock.Verify(s => s.RenameAsync(4, "Speicher"), Times.Once);
+            mock.Verify(s => s.GetOrCreateAsync(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void Sollte_Bei_Unbekannter_Id_Meldung_Ohne_Formular_Anzeigen()
+        {
+            // Arrange & Act
+            IRenderedComponent<LagerortForm> cut = RendereBearbeiten(MockMitKeller(), 99);
+
+            // Assert
+            Assert.Contains("Lagerort nicht gefunden", cut.Find("[data-testid='alert-fehler']").TextContent);
+            Assert.Empty(cut.FindAll("form"));
+        }
+
+        [Fact]
+        public void Sollte_Nach_Fehler_Beim_Umbenennen_Speichern_Klickbar_Lassen()
+        {
+            // Arrange
+            Mock<ILagerortService> mock = MockMitKeller();
+            mock.Setup(s => s.RenameAsync(4, "Speicher")).ThrowsAsync(new ArgumentException("existiert bereits"));
+            IRenderedComponent<LagerortForm> cut = RendereBearbeiten(mock, 4);
+            cut.Find("[data-testid='input-name']").Change("Speicher");
+
+            // Act
+            cut.Find("form").Submit();
+
+            // Assert
+            Assert.Contains("existiert bereits", cut.Find("[data-testid='alert-fehler']").TextContent);
+            Assert.False(cut.Find("[data-testid='btn-speichern']").HasAttribute("disabled"));
         }
     }
 }

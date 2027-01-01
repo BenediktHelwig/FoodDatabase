@@ -17,11 +17,13 @@ namespace FoodDatabase.Tests.Ui
     public class WarnungenTests : TestContext
     {
         private readonly Mock<IVerfallsdatumWarnungService> _mock = new();
+        private readonly Mock<IProduktInstanzService> _packungenMock = new();
 
         public WarnungenTests()
         {
             JSInterop.Mode = JSRuntimeMode.Loose;
             Services.AddSingleton<IVerfallsdatumWarnungService>(_mock.Object);
+            Services.AddSingleton<IProduktInstanzService>(_packungenMock.Object);
         }
 
         private static VerfallsdatumWarnungDto Warnung(int id, VerfallsdatumStatus status, int tage)
@@ -60,7 +62,7 @@ namespace FoodDatabase.Tests.Ui
 
             // Assert
             Assert.Equal(
-                new[] { "Lebensmittel", "Menge", "Lagerort", "Verfallsdatum", "Tage bis MHD", "Status" },
+                new[] { "Lebensmittel", "Menge", "Lagerort", "Verfallsdatum", "Tage bis MHD", "Status", "Aktionen" },
                 cut.FindAll("th").Select(th => th.TextContent.Trim()));
         }
 
@@ -72,7 +74,7 @@ namespace FoodDatabase.Tests.Ui
 
             // Assert
             Assert.Equal(
-                new[] { "Lebensmittel 1", "250 ml", "Kühlschrank", "05.03.2027", "2 Tage verbleibend", "Läuft bald ab" },
+                new[] { "Lebensmittel 1", "250 ml", "Kühlschrank", "05.03.2027", "2 Tage verbleibend", "Läuft bald ab", "" },
                 Zellen(cut, 1));
         }
 
@@ -106,20 +108,99 @@ namespace FoodDatabase.Tests.Ui
         public void Sollte_Link_Auf_Verbrauchen_Anzeigen()
         {
             // Arrange & Act
-            IRenderedComponent<Warnungen> cut = RendereMit(Warnung(1, VerfallsdatumStatus.Abgelaufen, -1));
+            IRenderedComponent<Warnungen> cut = RendereMit(
+                Warnung(1, VerfallsdatumStatus.Abgelaufen, -1),
+                Warnung(2, VerfallsdatumStatus.BaldAblaufend, 2));
 
             // Assert
             Assert.Equal("/verbrauchen", cut.Find("[data-testid='link-verbrauchen']").GetAttribute("href"));
         }
 
         [Fact]
-        public void Sollte_Keine_Zeilenaktion_Anbieten()
+        public void Sollte_Ohne_Bald_Ablaufende_Packung_Keinen_Link_Auf_Verbrauchen_Anzeigen()
         {
             // Arrange & Act
             IRenderedComponent<Warnungen> cut = RendereMit(Warnung(1, VerfallsdatumStatus.Abgelaufen, -1));
 
             // Assert
-            Assert.Empty(cut.FindAll("tbody a, tbody button"));
+            Assert.Empty(cut.FindAll("[data-testid='link-verbrauchen']"));
+        }
+
+        [Fact]
+        public void Sollte_Loeschen_Nur_Bei_Abgelaufenen_Anbieten()
+        {
+            // Arrange & Act
+            IRenderedComponent<Warnungen> cut = RendereMit(
+                Warnung(1, VerfallsdatumStatus.Abgelaufen, -1),
+                Warnung(2, VerfallsdatumStatus.BaldAblaufend, 0));
+
+            // Assert
+            Assert.Equal(
+                new[] { "btn-löschen-1" },
+                cut.FindAll("tbody button").Select(b => b.GetAttribute("data-testid")));
+        }
+
+        [Fact]
+        public void Sollte_Vor_Dem_Loeschen_Bestaetigung_Verlangen()
+        {
+            // Arrange
+            IRenderedComponent<Warnungen> cut = RendereMit(Warnung(1, VerfallsdatumStatus.Abgelaufen, -1));
+
+            // Act
+            cut.Find("[data-testid='btn-löschen-1']").Click();
+
+            // Assert
+            Assert.Single(cut.FindAll("[data-testid='modal-bestätigung']"));
+            _packungenMock.Verify(s => s.DeleteAsync(It.IsAny<int>()), Times.Never);
+        }
+
+        [Fact]
+        public void Sollte_Beim_Abbrechen_Nichts_Loeschen()
+        {
+            // Arrange
+            IRenderedComponent<Warnungen> cut = RendereMit(Warnung(1, VerfallsdatumStatus.Abgelaufen, -1));
+            cut.Find("[data-testid='btn-löschen-1']").Click();
+
+            // Act
+            cut.Find("[data-testid='btn-abbrechen']").Click();
+
+            // Assert
+            Assert.Empty(cut.FindAll("[data-testid='modal-bestätigung']"));
+            _packungenMock.Verify(s => s.DeleteAsync(It.IsAny<int>()), Times.Never);
+        }
+
+        [Fact]
+        public void Sollte_Nach_Bestaetigung_Loeschen_Und_Liste_Neu_Laden()
+        {
+            // Arrange
+            _mock.SetupSequence(s => s.GetWarnungenAsync())
+                .ReturnsAsync(new List<VerfallsdatumWarnungDto> { Warnung(7, VerfallsdatumStatus.Abgelaufen, -1) })
+                .ReturnsAsync(new List<VerfallsdatumWarnungDto>());
+            IRenderedComponent<Warnungen> cut = RenderComponent<Warnungen>();
+            cut.Find("[data-testid='btn-löschen-7']").Click();
+
+            // Act
+            cut.Find("[data-testid='btn-löschen-bestätigt']").Click();
+
+            // Assert
+            _packungenMock.Verify(s => s.DeleteAsync(7), Times.Once);
+            Assert.Single(cut.FindAll("[data-testid='alert-leer']"));
+        }
+
+        [Fact]
+        public void Sollte_Fehler_Beim_Loeschen_Anzeigen_Und_Liste_Behalten()
+        {
+            // Arrange
+            _packungenMock.Setup(s => s.DeleteAsync(1)).ThrowsAsync(new InvalidOperationException("gesperrt"));
+            IRenderedComponent<Warnungen> cut = RendereMit(Warnung(1, VerfallsdatumStatus.Abgelaufen, -1));
+            cut.Find("[data-testid='btn-löschen-1']").Click();
+
+            // Act
+            cut.Find("[data-testid='btn-löschen-bestätigt']").Click();
+
+            // Assert
+            Assert.Contains("gesperrt", cut.Find("[data-testid='alert-aktion-fehler']").TextContent);
+            Assert.Single(cut.FindAll("[data-testid='zeile-warnung-1']"));
         }
 
         [Fact]
