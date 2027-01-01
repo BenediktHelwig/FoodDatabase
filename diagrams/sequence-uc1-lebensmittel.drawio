@@ -242,7 +242,7 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="msg24" value="5: Kopie binden: new LebensmittelKatalog {Id, Name, Einheit, Kategorie}" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-ui" target="actor-ui">
+        <mxCell id="msg24" value="5: Kopie binden: new LebensmittelKatalog {Id, Name, Einheit, Kategorie, MindestbestandMenge}" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-ui" target="actor-ui">
           <mxGeometry width="100" relative="1" as="geometry">
             <mxPoint x="250" y="980" as="sourcePoint"/>
             <mxPoint x="310" y="980" as="targetPoint"/>
@@ -256,7 +256,7 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="msg26" value="7: Validierung (Id, Name, Einheit) vor dem Laden" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-service">
+        <mxCell id="msg26" value="7: Validierung (Id, Name, Einheit, Mindestbestand) vor dem Laden" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-service">
           <mxGeometry width="100" relative="1" as="geometry">
             <mxPoint x="460" y="1040" as="sourcePoint"/>
             <mxPoint x="520" y="1040" as="targetPoint"/>
@@ -270,7 +270,7 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="msg28" value="9: Name, Einheit, Kategorie auf geladene Instanz kopieren" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-service">
+        <mxCell id="msg28" value="9: Name, Einheit, Kategorie, MindestbestandMenge auf geladene Instanz kopieren" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;rounded=0;fontSize=9;strokeWidth=1;" edge="1" parent="1" source="actor-service" target="actor-service">
           <mxGeometry width="100" relative="1" as="geometry">
             <mxPoint x="460" y="1100" as="sourcePoint"/>
             <mxPoint x="520" y="1100" as="targetPoint"/>

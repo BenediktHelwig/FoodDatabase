@@ -96,7 +96,7 @@ namespace FoodDatabase.App.Services.Classes
         /// <param name="lebensmittel">Das Lebensmittel mit den neuen Werten und der ID des Eintrags.</param>
         /// <returns>Das aktualisierte (geladene) Lebensmittel.</returns>
         /// <exception cref="ArgumentNullException">Wenn lebensmittel oder Name null/leer ist.</exception>
-        /// <exception cref="ArgumentException">Wenn ID <= 0, Name leer, Einheit ungültig Mindestbestand negativ oder kein Lebensmittel mit dieser ID vorhanden ist.</exception>
+        /// <exception cref="ArgumentException">Wenn ID <= 0, Name leer, Einheit ungültig, Mindestbestand negativ oder kein Lebensmittel mit dieser ID vorhanden ist.</exception>
         public async Task<LebensmittelKatalog> UpdateLebensmittelAsync(LebensmittelKatalog lebensmittel)
         {
             ValidateLebensmittel(lebensmittel);

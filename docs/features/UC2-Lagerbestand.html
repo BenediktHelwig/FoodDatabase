@@ -314,7 +314,7 @@ await ProduktInstanzService.DeleteAsync(zuLöschendeId);
 await AlleAbrufen(); // Refresh Tabelle
                 </pre>
 
-                <h4>Test-Coverage (6 Tests):</h4>
+                <h4>Test-Coverage (21 Tests, Namen in der UI Test Statistik; Auswahl):</h4>
                 <ol>
                     <li>✅ Tabelle mit Produktinstanzen rendern</li>
                     <li>✅ Leer-Meldung bei keine Instanzen</li>
@@ -416,7 +416,7 @@ else
 NavigationManager.NavigateTo("/lagerbestand");
                 </pre>
 
-                <h4>Test-Coverage (7 Tests):</h4>
+                <h4>Test-Coverage (21 Tests, Namen in der UI Test Statistik; Auswahl):</h4>
                 <ol>
                     <li>✅ Neue-Packung-Form rendern mit Dropdown</li>
                     <li>✅ Bearbeitungs-Form rendern mit geladenen Daten</li>
@@ -501,7 +501,7 @@ Benutzer-Flow:
         </section>
 
         <section>
-            <h2>✅ Tests (33 Service + 26 UI = 59 Tests - All Green)</h2>
+            <h2>✅ Tests (33 Service + 42 UI = 75 Tests - All Green)</h2>
 
             <h3>Test-Datei: LagerbestandServiceTests.cs</h3>
             <p><strong>Framework:</strong> xUnit + Moq | <strong>Status:</strong> ✅ ALL PASSING</p>
@@ -637,7 +637,7 @@ Benutzer-Flow:
                     <th style="padding: 10px; border: 1px solid #ddd;">Status</th>
                 </tr>
                 <tr>
-                    <td style="padding: 10px; border: 1px solid #ddd;" rowspan="6"><strong>LagerbestandBearbeiten</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;" rowspan="21"><strong>LagerbestandBearbeiten</strong></td>
                     <td style="padding: 10px; border: 1px solid #ddd;">RendersTable_WithAllProduktInstanzen</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
                 </tr>
@@ -657,8 +657,68 @@ Benutzer-Flow:
                     <td style="padding: 10px; border: 1px solid #ddd;">HasNewButton</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
                 </tr>
-                <tr style="background-color: #f9f9f9;">
-                    <td style="padding: 10px; border: 1px solid #ddd;">DeleteModal_Renders (implicit)</td>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">StatusFilter_Ruft_GetVerfallenenAsync_Auf</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">LagerortFilter_Ruft_GetByLagerortAsync_Mit_Wert_Auf</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">TodayExpiredItem_DoesNotAppear_InExpiredFilter</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">FilteredList_IsSortedByVerfallsdatum</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">WithoutFilter_CallsGetNachVerfallsdatumSortiertAsync</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">MhdColumn_ShowsFutureDays</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">MhdColumn_ShowsPastDays</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">MhdColumn_ShowsTodayExpiring</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">CombinedFilters_WorksCorrectly</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">EmptyState_WithFilter_ShowsDifferentMessage</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">ExpiredFilter_FiltersByLagerortId</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">ExpiredFilter_IsSortedByVerfallsdatum</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">LagerortFilter_Options_ComeFromLagerortServiceWithIdAsValueAndNameAsText</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Row_ShowsTheNameOfTheLagerort</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">LagerortFilter_WithoutStatusFilter_ShowsOnlyRowsOfTheChosenLagerort</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">Sollte_Filterleiste_Waehrend_Des_Ladens_Anzeigen</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
                 </tr>
                 <tr>
@@ -748,12 +808,12 @@ Benutzer-Flow:
                 </tr>
                 <tr style="background-color: #d4edda; font-weight: bold;">
                     <td style="padding: 10px; border: 1px solid #ddd;">UI SUBTOTAL</td>
-                    <td style="padding: 10px; border: 1px solid #ddd;">26 Tests (5 LagerbestandBearbeiten + 21 ProduktInstanzForm)</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">42 Tests (21 LagerbestandBearbeiten + 21 ProduktInstanzForm)</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745; font-weight: bold;">✅ ALL PASS</td>
                 </tr>
                 <tr style="background-color: #c8e6c9; font-weight: bold;">
                     <td style="padding: 10px; border: 1px solid #ddd;" colspan="2"><strong>UC2 GRAND TOTAL (Service + UI)</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; color: #28a745; font-weight: bold;">59/59 ✅ ALL PASS</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; color: #28a745; font-weight: bold;">75/75 ✅ ALL PASS</td>
                 </tr>
             </table>
 
@@ -946,7 +1006,7 @@ src/App/Models/ProduktInstanz.cs
 └── Navigation: LebensmittelKatalog
 
 src/Tests/Unit/Services/LagerbestandServiceTests.cs
-└── 29 Unit Tests (xUnit + Moq)
+└── 33 Unit Tests (xUnit + Moq)
             </pre>
         </section>
 
@@ -1000,7 +1060,7 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                     <tr style="background-color: #d4edda;">
                         <td style="padding: 10px; border: 1px solid #ddd;"><strong>Service Tests</strong></td>
                         <td style="padding: 10px; border: 1px solid #ddd;">UC2</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">✅ PASS (29/29)</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">✅ PASS (33/33)</td>
                         <td style="padding: 10px; border: 1px solid #ddd;">LagerbestandService: 100% Coverage</td>
                     </tr>
                     <tr>
@@ -1012,7 +1072,7 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                     <tr style="background-color: #f9f9f9;">
                         <td style="padding: 10px; border: 1px solid #ddd;"><strong>UI Tests</strong></td>
                         <td style="padding: 10px; border: 1px solid #ddd;">WP4</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">✅ PASS (12/12)</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">✅ PASS (42/42)</td>
                         <td style="padding: 10px; border: 1px solid #ddd;">bUnit: LagerbestandBearbeiten + ProduktInstanzForm</td>
                     </tr>
                     <tr>
@@ -1042,15 +1102,15 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                     <tr style="background-color: #e8f5e9;">
                         <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;"><strong>GRAND TOTAL</strong></td>
                         <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">UC2 + WP4</td>
-                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">✅ 41/41 PASS</td>
-                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Service (29) + UI (12)</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">✅ 75/75 PASS</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Service (33) + UI (42)</td>
                     </tr>
                 </table>
 
                 <h4 style="margin-top: 20px;">Implementierungs-Timeline:</h4>
                 <ol>
-                    <li>✅ <strong>UC2 Phase</strong>: LagerbestandService + 29 Service-Tests (100% grün)</li>
-                    <li>✅ <strong>WP4 Phase</strong>: UI-Komponenten (LagerbestandBearbeiten, ProduktInstanzForm) + 12 bUnit-Tests (100% grün)</li>
+                    <li>✅ <strong>UC2 Phase</strong>: LagerbestandService + 33 Service-Tests (100% grün)</li>
+                    <li>✅ <strong>WP4 Phase</strong>: UI-Komponenten (LagerbestandBearbeiten, ProduktInstanzForm) + 42 bUnit-Tests (100% grün)</li>
                     <li>✅ <strong>Dokumentation</strong>: 4-Teil-Check (Code + Feature-HTML + Architecture-Overview + Diagramme)</li>
                 </ol>
 

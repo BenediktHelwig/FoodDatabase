@@ -163,13 +163,6 @@ Lagerort
 ├── ID (PK)
 ├── Name
 
-VerfallsdatumWarnung
-├── ID (PK)
-├── ProduktInstanzID (FK)
-├── Status (OK, WarningBaldAbgelaufen, Abgelaufen)
-├── AblaufdatumIn Tagen
-├── AktualisertAm
-
 Rezept
 ├── ID (PK)
 ├── Name
