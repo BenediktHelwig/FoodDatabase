@@ -3,7 +3,7 @@ namespace FoodDatabase.App.Services.Dtos
     /// <summary>
     /// UC8: Einkaufslisten-Eintrag (DTO für Einkaufslistenservice).
     /// Repräsentiert ein Lebensmittel, das gekauft werden muss (Gesamtmenge <= Mindestbestand).
-    /// Aggregiert alle ProduktInstanzen desselben LebensmittelKatalogId.
+    /// Aggregiert die nicht abgelaufenen ProduktInstanzen desselben LebensmittelKatalogId.
     /// </summary>
     public class EinkaufslistenEintragDto
     {
@@ -13,7 +13,7 @@ namespace FoodDatabase.App.Services.Dtos
         /// <summary>Name des Lebensmittels (aus LebensmittelKatalog.Name).</summary>
         public string LebensmittelName { get; set; }
 
-        /// <summary>Aktuelle Gesamtmenge aller Instanzen dieses Lebensmittels.</summary>
+        /// <summary>Aktuelle Gesamtmenge der nicht abgelaufenen Instanzen dieses Lebensmittels.</summary>
         public decimal AktuelleGesamtmenge { get; set; }
 
         /// <summary>Mindestbestand aus dem Lebensmittel-Katalog.</summary>

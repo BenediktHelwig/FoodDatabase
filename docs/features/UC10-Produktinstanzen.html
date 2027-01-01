@@ -276,7 +276,7 @@ Filter-Ablauf im UI — Drei verschiedene Zweige nach Status und Lagerort:
 
 1. Status = „Nur abgelaufene" (ohne Lagerort):
    → GetVerfallenenAsync() (Service liefert Verfallsdatum ≤ heute)
-   → UI-Nachfilter: Where(p => p.Verfallsdatum &lt; DateTime.Today) — In-Memory, weil nur dieser Pfad in-memory nachfiltert
+   → UI-Nachfilter: Where(p => p.IstAbgelaufen(DateTime.Today)) — In-Memory, weil nur dieser Pfad in-memory nachfiltert
    → Lagerort-Nachfilter (wenn gewählt): Where(p => p.LagerortId == lagerortFilterId)
    → OrderBy(p => p.Verfallsdatum) — Nachfilter erfordert Sortierung
 
@@ -417,7 +417,7 @@ Tabelle mit Spalten:
 - Link „Bearbeiten" → /lagerbestand/{ProduktInstanzId}/bearbeiten
 
 Sortierung: Nach Verfallsdatum aufsteigend (älteste/früheste zuerst, FIFO)
-Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today)
+Färbung: Zeile mit Klasse table-danger, wenn instanz.IstAbgelaufen(DateTime.Today)
             </pre>
 
             <h4>Edge Cases &amp; Leerzustände (Packungen)</h4>

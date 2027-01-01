@@ -22,8 +22,8 @@ namespace FoodDatabase.App.Components.Pages.Lager
         public string Einheit { get; set; } = "";
 
         /// <summary>
-        /// Gesamtmenge aller Packungen dieses Lebensmittels im Bestand.
-        /// Summe über alle ProduktInstanzen des Lebensmittels.
+        /// Gesamtmenge der nicht abgelaufenen Packungen dieses Lebensmittels.
+        /// Abgelaufene ProduktInstanzen zählen nicht mit.
         /// </summary>
         public decimal Gesamtmenge { get; set; }
 

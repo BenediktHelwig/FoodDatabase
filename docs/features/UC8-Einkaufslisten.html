@@ -29,12 +29,12 @@
             <ul>
                 <li>Flache Liste mit einem Eintrag pro Lebensmittel (aggregiert)</li>
                 <li>On-demand Berechnung (keine Persistierung)</li>
-                <li>Trigger: Mindestbestand &gt; 0 und Gesamtmenge &lt;= MindestbestandMenge (aggregiert über alle Instanzen)</li>
+                <li>Trigger: Mindestbestand &gt; 0 und Gesamtmenge &lt;= MindestbestandMenge (aggregiert über alle nicht abgelaufenen Instanzen)</li>
                 <li>Sortierung nach Lebensmittel-Name</li>
             </ul>
 
             <h3>Geschäftsnutzen</h3>
-            <p>Der Benutzer sieht in Echtzeit, welche Produkte zum Einkaufen notwendig sind, ohne dass die Liste manuell gepflegt werden muss. Die Aggregation über alle Packungen ermöglicht realistische Mindestbestands-Prüfungen.</p>
+            <p>Der Benutzer sieht in Echtzeit, welche Produkte zum Einkaufen notwendig sind, ohne dass die Liste manuell gepflegt werden muss. Die Aggregation über alle nicht abgelaufenen Packungen ermöglicht realistische Mindestbestands-Prüfungen.</p>
         </section>
 
         <section>
@@ -113,12 +113,22 @@ Alle Packungen verbraucht:
 
             <h3>Service-Definition</h3>
             <pre>
+/// &lt;summary&gt;
+/// UC8: Service für Einkaufslistengeneration basierend auf Mindestbestand.
+/// Generiert eine flache Liste mit einem Eintrag pro Lebensmittel.
+/// Trigger: Gesamtmenge &lt;= MindestbestandMenge (on-demand berechnet, nicht persistiert).
+/// &lt;/summary&gt;
 public interface IEinkaufslistenService
 {
-    /// <summary>
-    /// Generiert eine Einkaufsliste für Lebensmittel, deren Gesamtbestand
-    /// den Mindestbestand erreicht oder unterschreitet (<=).
-    /// </summary>
+    /// &lt;summary&gt;
+    /// Generiert eine Einkaufsliste für Lebensmittel mit Mindestbestand &gt; 0, deren Gesamtbestand
+    /// den Mindestbestand erreicht oder unterschreitet (&lt;=).
+    /// Aggregiert die nicht abgelaufenen ProduktInstanzen pro Lebensmittel; ohne solche ist der Bestand 0.
+    /// &lt;/summary&gt;
+    /// &lt;returns&gt;
+    /// Liste von EinkaufslistenEintragDto, eine pro unterschrittenem Lebensmittel,
+    /// sortiert nach LebensmittelName. Leere Liste, wenn nichts nachzukaufen ist.
+    /// &lt;/returns&gt;
     Task&lt;List&lt;EinkaufslistenEintragDto&gt;&gt; GetEinkaufslisteAsync();
 }
             </pre>

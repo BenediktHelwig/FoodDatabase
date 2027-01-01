@@ -71,7 +71,7 @@ namespace FoodDatabase.App.Services.Classes
             if (aeltesteInstanz is null)
                 return ServiceResult.FailureResult("Nur abgelaufene Packungen vorhanden. Bitte unter Warnungen löschen.");
 
-            // Lösche die älteste Packung
+            // Lösche die älteste brauchbare Packung
             bool deleted = await _repository.DeleteAsync(aeltesteInstanz.Id);
 
             if (!deleted)

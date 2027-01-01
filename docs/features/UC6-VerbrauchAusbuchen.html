@@ -33,7 +33,7 @@
             </ul>
 
             <h3>Geschäftsnutzen</h3>
-            <p>Der Benutzer kann verbrauchte Lebensmittel registrieren. Das System removes automatisch die älteste Packung nach MHD, um Verschwendung durch Verfall zu vermeiden.</p>
+            <p>Der Benutzer kann verbrauchte Lebensmittel registrieren. Das System entfernt automatisch die älteste nicht abgelaufene Packung nach MHD, um Verschwendung durch Verfall zu vermeiden.</p>
         </section>
 
         <section>
@@ -129,8 +129,11 @@ Verbrauch ausbuchen:
 public interface IVerbrauchAusbuchangService
 {
     /// &lt;summary&gt;
-    /// Bucht die älteste nicht abgelaufene ProduktInstanz (nach Verfallsdatum) aus.
+    /// Bucht die älteste nicht abgelaufene ProduktInstanz (nach Verfallsdatum, FIFO) aus.
+    /// Löscht die Packung komplett aus dem Bestand.
     /// &lt;/summary&gt;
+    /// &lt;param name="lebensmittelKatalogId"&gt;Die Lebensmittel-ID der zu verbrauchenden Packung&lt;/param&gt;
+    /// &lt;returns&gt;ServiceResult mit Success=true bei erfolgreichem Verbrauch, false wenn keine Packung oder nur abgelaufene Packungen vorhanden sind&lt;/returns&gt;
     Task&lt;ServiceResult&gt; VerbauchtProduktAsync(int lebensmittelKatalogId);
 }
             </pre>
@@ -291,7 +294,7 @@ public class VerbrauchZeile
 
             <h3>Test-Zusammenfassung</h3>
             <p><strong>Gesamt:</strong> 23/23 Tests GRÜN ✅ (13 Service-Unit + 10 UI-bUnit)</p>
-            <p><strong>Service-Layer:</strong> UC6-spezifische FIFO-Ausbuchungs-Logik (älteste Packung nach MHD)</p>
+            <p><strong>Service-Layer:</strong> UC6-spezifische FIFO-Ausbuchungs-Logik (älteste nicht abgelaufene Packung nach MHD)</p>
             <p><strong>UI-Layer:</strong> VerbrauchListe Komponente (Tabelle, Buttons, Alerts, Error-Handling)</p>
 
             <h3>Diagramme</h3>

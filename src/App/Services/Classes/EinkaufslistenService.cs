@@ -34,7 +34,7 @@ namespace FoodDatabase.App.Services.Classes
         }
 
         /// <summary>
-        /// Generiert eine Einkaufsliste aller Lebensmittel mit Mindestbestand > 0, deren Gesamtbestand
+        /// Generiert eine Einkaufsliste aller Lebensmittel mit Mindestbestand > 0, deren Gesamtbestand (ohne Abgelaufenes)
         /// den Mindestbestand erreicht oder unterschreitet (<= Trigger).
         /// Ausgangspunkt ist der Katalog, damit auch komplett verbrauchte Lebensmittel erscheinen.
         /// </summary>

@@ -11,10 +11,10 @@ namespace FoodDatabase.App.Services.Interfaces
     /// </summary>
     public interface ILagerbestandService
     {
-        /// <summary>Berechnet die Gesamtmenge aller Instanzen eines Lebensmittels (Summe über alle Packungen).</summary>
+        /// <summary>Berechnet die Gesamtmenge eines Lebensmittels (Summe der nicht abgelaufenen Packungen).</summary>
         Task<decimal> GetGesamtmengeAsync(int lebensmittelKatalogId);
 
-        /// <summary>Prüft, ob der Mindestbestand für ein Lebensmittel unterschritten ist (Gesamtmenge < Mindestbestand des Lebensmittels; bei Mindestbestand 0 nie).</summary>
+        /// <summary>Prüft, ob der Mindestbestand für ein Lebensmittel unterschritten ist (Gesamtmenge der nicht abgelaufenen Packungen < Mindestbestand des Lebensmittels; bei Mindestbestand 0 nie).</summary>
         Task<bool> CheckMindestbestandUnterschrittenAsync(int lebensmittelKatalogId);
 
         /// <summary>Ruft alle Instanzen für einen bestimmten Lagerort ab (UC9).</summary>

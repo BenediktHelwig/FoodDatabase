@@ -32,7 +32,7 @@ namespace FoodDatabase.App.Services.Classes
         }
 
         /// <summary>
-        /// Berechnet die Gesamtmenge eines Lebensmittels über alle ProduktInstanzen hinweg.
+        /// Berechnet die Gesamtmenge eines Lebensmittels über seine ProduktInstanzen.
         /// Summiert die Menge-Felder aller nicht abgelaufenen Packungen dieses Lebensmittels.
         /// </summary>
         /// <param name="lebensmittelKatalogId">ID des Lebensmittels aus dem Katalog.</param>
