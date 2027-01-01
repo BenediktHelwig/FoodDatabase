@@ -3,23 +3,36 @@
 **Datum**: 2027-01-01  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `feat/abgelaufen-und-lagerorte` (Plan A fertig, PR wartet auf Review und Merge durch den User)
+**Aktueller Branch**: `fix/navigation-menue` (angelegt von `master`, enthält bisher nur diesen Vermerk) · PR #26 (Plan A) ist gemergt
 
 ---
 
 ## ⏭️ NÄCHSTE SCHRITTE (in dieser Reihenfolge)
 
-1. **Menülinks reparieren** (eigener kleiner Fix, Branch `fix/navigation-menue`, von `master` nach dem Merge von PR A). Die Links im Navigationsmenü reagieren nicht auf Klicks, geprüft am 01.01.2027 in Chrome am Link „Lagerorte“ bei 1200 und 500 px Breite. Alle Links in `NavMenu.razor` tragen `data-bs-dismiss="offcanvas"`. Vermutete Ursache: Bootstrap ruft bei `<a>` mit diesem Attribut `preventDefault()` auf, und Blazor navigiert dann nicht. Das Off-Canvas-Menü muss nach dem Klick trotzdem schließen. `NavMenuTests.cs:91` schreibt das Attribut fest und muss mit angepasst werden. bUnit führt kein Bootstrap-JavaScript aus, der Fix braucht deshalb eine Prüfung im Browser.
+**Ziel: Der letzte Schritt ist der Container samt Deployment auf TrueNAS.** Der Fahrplan steht ausführlich in `.agents/plans/fahrplan-deployment.md` (nur lokal auf diesem Rechner). Jede Zeile ist eine eigene PR mit eigenem Detailplan und eigener Sitzung:
 
-2. **Plan B umsetzen**: `.agents/plans/plan-b-sortiment-und-rezepthinweis.md`, Branch `feat/sortiment-und-rezepthinweis` (neu von `master` nach dem Merge von PR A). Inhalt: Lebensmittel aus dem Sortiment nehmen (bleibt im Rezept), Einkaufshinweis im Rezept, mit Migration. Der Plan ist freigegeben, liegt nur lokal auf diesem Rechner (`.agents/` steht in `.gitignore`) und wurde vor PR A geschrieben. Seine Annahmen vor dem Start am Code prüfen.
+| # | PR | Kern |
+| --- | --- | --- |
+| 1 | Menülinks reparieren | siehe Punkt 1 unten |
+| 2 | Plan B | siehe Punkt 2 unten |
+| 3 | Umstieg auf .NET 10 | .NET 8 bekommt seit 10.11.2026 keine Sicherheitsupdates mehr. Der User installiert vorher das .NET 10 SDK (vorhanden ist nur 9) |
+| 4 | Datenbankstart und Backup | Die App legt die Datenbank beim Start an bzw. migriert sie. Tägliches Backup und eines vor jeder Migration, dazu feste Kultur `de-DE` |
+| 5 | Abschluss (WP7) | Kern-Workflows im Browser, `README.md` neu |
+| 6 | Container | Dockerfile, Compose, GitHub-Pipeline, Anleitung |
+
+**User-Entscheidungen**: Die App prüft beim Start selbst, ob eine Datenbank existiert, und legt sie sonst an, auch im Container · Backup automatisch in einen Ordner auf dem Speicherpool, die letzten 14 bleiben · TrueNAS 24.10 oder neuer. **Noch zu bestätigen**: Das Image baut eine GitHub-Pipeline (ein Gratis-Konto reicht), Alternative ist der Build auf dem PC.
+
+1. **Menülinks reparieren** (eigener kleiner Fix, Branch `fix/navigation-menue` ist angelegt). Die Links im Navigationsmenü reagieren nicht auf Klicks, geprüft am 01.01.2027 in Chrome am Link „Lagerorte“ bei 1200 und 500 px Breite. Alle Links in `NavMenu.razor` tragen `data-bs-dismiss="offcanvas"`. Vermutete Ursache: Bootstrap ruft bei `<a>` mit diesem Attribut `preventDefault()` auf, und Blazor navigiert dann nicht. Das Off-Canvas-Menü muss nach dem Klick trotzdem schließen. `NavMenuTests.cs:91` schreibt das Attribut fest und muss mit angepasst werden. bUnit führt kein Bootstrap-JavaScript aus, der Fix braucht deshalb eine Prüfung im Browser.
+
+2. **Plan B umsetzen**: `.agents/plans/plan-b-sortiment-und-rezepthinweis.md`, Branch `feat/sortiment-und-rezepthinweis` (neu von `master`). Inhalt: Lebensmittel aus dem Sortiment nehmen (bleibt im Rezept), Einkaufshinweis im Rezept, mit Migration. Der Plan ist freigegeben, liegt nur lokal auf diesem Rechner (`.agents/` steht in `.gitignore`) und wurde vor PR A geschrieben. Seine Annahmen vor dem Start am Code prüfen.
 
 Lokale `fooddatabase.db`, falls seit PR #25 noch nicht geschehen: `dotnet ef database update --project src/App` (Migration `MindestbestandAmLebensmittel`). Ohne sie scheitert jeder Zugriff auf Lebensmittel.
 
-3. **Danach: WP7 + Deployment.** Offen sind der Abschluss aus `UI-PHASE-PLAN.md` (WP7, alle Routen erreichbar) und Phase 4 (Dockerfile, Docker Compose, TrueNAS). Den Zuschnitt vor dem Planen mit dem User klären.
+3. **Danach PR 3 bis 6** aus der Tabelle oben.
 
-4. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Eigener Doku-Auftrag, passt zu WP7.
+4. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Gehört zu PR 5.
 
-5. **`architecture-components.drawio`**: `arrow1` bis `arrow3` zeigen auf nicht vorhandene Elemente. Bestand schon vor WP6.
+5. **`architecture-components.drawio`**: `arrow1` bis `arrow3` zeigen auf nicht vorhandene Elemente. Bestand schon vor WP6. Gehört zu PR 5.
 
 6. **Optional, UC4-Entwurfsdiagramme**: `architecture-class-uc4.drawio` und `database-schema-uc4-update.drawio` sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen. `rel3` ist seit dem Aufräum-PR 1:1.
 
@@ -241,7 +254,7 @@ Weiter **571 Tests**, keine Testdatei geändert.
 ## 🚀 ROADMAP (nach Abschluss von UC6)
 
 ### Phase 1: UI-Komponenten (aktuell)
-WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 und WP6 fertig. Plan A fertig. Nächste Pakete: Menülinks, Plan B, dann WP7 (Abschluss).
+WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 und WP6 fertig. Plan A fertig. Nächste Pakete: siehe Fahrplan unter „Nächste Schritte“, zuletzt WP7 (Abschluss).
 
 ### Phase 2: UI Rezepte (WP5)
 Teil 1 ✅ (18.10.2026), Teil 2 Zutaten-CRUD ✅ (27.11.2026) — WP5 fertig.
