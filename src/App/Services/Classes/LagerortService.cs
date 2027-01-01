@@ -176,12 +176,77 @@ namespace FoodDatabase.App.Services.Classes
         }
 
         /// <inheritdoc />
-        public Task RenameAsync(int id, string neuerName) => Task.CompletedTask;
+        public async Task RenameAsync(int id, string neuerName)
+        {
+            ValidateLagerort(neuerName);
+            string normalizedName = NormalisiereLagerort(neuerName);
+
+            Lagerort lagerort = await FindeLagerortAsync(id);
+
+            // Auch archivierte Lagerorte belegen ihren Namen (UNIQUE Index).
+            if (await _context.Lagerorte.AnyAsync(l => l.Id != id && l.Name == normalizedName))
+            {
+                throw new ArgumentException($"Lagerort „{normalizedName}“ existiert bereits.", nameof(neuerName));
+            }
+
+            // Erst nach allen Prüfungen ändern: Der DbContext lebt pro Circuit, eine verworfene
+            // Änderung würde sonst mit dem nächsten SaveChanges doch gespeichert.
+            lagerort.Name = normalizedName;
+            await _context.SaveChangesAsync();
+        }
 
         /// <inheritdoc />
-        public Task<int> GetAnzahlPackungenAsync(int id) => Task.FromResult(0);
+        public async Task<int> GetAnzahlPackungenAsync(int id)
+        {
+            return await _context.ProduktInstanzen.CountAsync(p => p.LagerortId == id);
+        }
 
         /// <inheritdoc />
-        public Task DeleteAsync(int id, int? zielLagerortId) => Task.CompletedTask;
+        public async Task DeleteAsync(int id, int? zielLagerortId)
+        {
+            Lagerort lagerort = await FindeLagerortAsync(id);
+
+            Lagerort? ziel = null;
+            if (zielLagerortId is not null)
+            {
+                if (zielLagerortId == id)
+                {
+                    throw new ArgumentException("Der neue Lagerort muss ein anderer sein.", nameof(zielLagerortId));
+                }
+
+                ziel = await _context.Lagerorte.FindAsync(zielLagerortId.Value);
+                if (ziel is null || ziel.IsArchived)
+                {
+                    throw new ArgumentException("Der neue Lagerort existiert nicht oder ist archiviert.", nameof(zielLagerortId));
+                }
+            }
+
+            List<ProduktInstanz> packungen = await _context.ProduktInstanzen
+                .Where(p => p.LagerortId == id)
+                .ToListAsync();
+
+            if (packungen.Count > 0)
+            {
+                if (ziel is null)
+                {
+                    throw new ArgumentException("Im Lagerort liegen noch Packungen. Bitte einen neuen Lagerort wählen.", nameof(zielLagerortId));
+                }
+
+                foreach (ProduktInstanz packung in packungen)
+                {
+                    packung.LagerortId = ziel.Id;
+                    packung.Lagerort = ziel;
+                }
+            }
+
+            _context.Lagerorte.Remove(lagerort);
+            await _context.SaveChangesAsync();
+        }
+
+        private async Task<Lagerort> FindeLagerortAsync(int id)
+        {
+            return await _context.Lagerorte.FindAsync(id)
+                ?? throw new KeyNotFoundException($"Lagerort mit ID {id} nicht gefunden.");
+        }
     }
 }

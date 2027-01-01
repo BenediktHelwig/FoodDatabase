@@ -33,25 +33,31 @@ namespace FoodDatabase.App.Services.Classes
 
         /// <summary>
         /// Berechnet die Gesamtmenge eines Lebensmittels über alle ProduktInstanzen hinweg.
-        /// Summiert die Menge-Felder aller Packungen dieses Lebensmittels.
+        /// Summiert die Menge-Felder aller nicht abgelaufenen Packungen dieses Lebensmittels.
         /// </summary>
         /// <param name="lebensmittelKatalogId">ID des Lebensmittels aus dem Katalog.</param>
-        /// <returns>Summe aller Mengen für dieses Lebensmittel (0 wenn keine Instanzen existieren).</returns>
+        /// <returns>Summe der brauchbaren Mengen für dieses Lebensmittel (0 wenn keine Instanzen existieren).</returns>
         public async Task<decimal> GetGesamtmengeAsync(int lebensmittelKatalogId)
         {
             IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync();
             if (allInstanzen is null)
                 throw new NullReferenceException(nameof(allInstanzen));
 
-            // Aggregation: Filtere nach LebensmittelId und summiere Menge
-            return allInstanzen
-                .Where(x => x.LebensmittelKatalogId == lebensmittelKatalogId)
+            return SummiereBrauchbareMenge(allInstanzen, lebensmittelKatalogId);
+        }
+
+        private decimal SummiereBrauchbareMenge(IEnumerable<ProduktInstanz> instanzen, int lebensmittelKatalogId)
+        {
+            DateTime heute = _timeProvider.GetLocalNow().Date;
+
+            return instanzen
+                .Where(x => x.LebensmittelKatalogId == lebensmittelKatalogId && !x.IstAbgelaufen(heute))
                 .Sum(x => x.Menge);
         }
 
         /// <summary>
         /// Prüft, ob der Mindestbestand für ein Lebensmittel unterschritten ist
-        /// (Gesamtmenge aller Packungen &lt; Mindestbestand aus dem Katalog).
+        /// (Gesamtmenge aller nicht abgelaufenen Packungen &lt; Mindestbestand aus dem Katalog).
         /// </summary>
         /// <param name="lebensmittelKatalogId">ID des zu prüfenden Lebensmittels.</param>
         /// <returns>
@@ -65,9 +71,7 @@ namespace FoodDatabase.App.Services.Classes
                 return false;
 
             IEnumerable<ProduktInstanz> allInstanzen = await _repository.GetAllAsync() ?? Enumerable.Empty<ProduktInstanz>();
-            decimal gesamtmenge = allInstanzen
-                .Where(x => x.LebensmittelKatalogId == lebensmittelKatalogId)
-                .Sum(x => x.Menge);
+            decimal gesamtmenge = SummiereBrauchbareMenge(allInstanzen, lebensmittelKatalogId);
 
             return gesamtmenge < lebensmittel.MindestbestandMenge;
         }

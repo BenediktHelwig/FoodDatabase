@@ -55,6 +55,6 @@ namespace FoodDatabase.App.Models
         /// noch brauchbar. Uhrzeiten zählen nicht.
         /// </summary>
         /// <param name="heute">Referenzdatum.</param>
-        public bool IstAbgelaufen(DateTime heute) => false;
+        public bool IstAbgelaufen(DateTime heute) => Verfallsdatum.Date < heute.Date;
     }
 }

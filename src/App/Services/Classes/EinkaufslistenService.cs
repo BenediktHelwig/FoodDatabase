@@ -12,6 +12,7 @@ namespace FoodDatabase.App.Services.Classes
     /// UC8: Service für Einkaufslistengeneration.
     /// Generiert eine flache Liste (ein Eintrag pro Lebensmittel) mit überwachten Lebensmitteln,
     /// deren Gesamtbestand den Mindestbestand erreicht/unterschreitet.
+    /// Abgelaufene Packungen zählen nicht zum Bestand.
     /// </summary>
     public class EinkaufslistenService : IEinkaufslistenService
     {
@@ -49,7 +50,9 @@ namespace FoodDatabase.App.Services.Classes
 
             // Nacheinander abfragen: Beide Repositories teilen sich denselben DbContext.
             IEnumerable<ProduktInstanz> instanzen = await _repository.GetAllAsync() ?? Enumerable.Empty<ProduktInstanz>();
+            DateTime heute = _timeProvider.GetLocalNow().Date;
             var gesamtmengen = instanzen
+                .Where(x => !x.IstAbgelaufen(heute))
                 .GroupBy(x => x.LebensmittelKatalogId)
                 .ToDictionary(g => g.Key, g => g.Sum(x => x.Menge));
 
