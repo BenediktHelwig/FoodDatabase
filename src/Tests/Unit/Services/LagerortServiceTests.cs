@@ -393,6 +393,255 @@ namespace FoodDatabase.Tests.Unit.Services
             Assert.Equal(1, count);
         }
 
+        // === RenameAsync Tests ===
+
+        private async Task<Lagerort> LegeLagerortAnAsync(string name, bool archiviert = false)
+        {
+            Lagerort lagerort = new() { Name = name, IsArchived = archiviert };
+            _context.Lagerorte.Add(lagerort);
+            await _context.SaveChangesAsync();
+            return lagerort;
+        }
+
+        private async Task LegePackungenAnAsync(Lagerort lagerort, params int[] tageBisMhd)
+        {
+            LebensmittelKatalog lebensmittel = new() { Name = $"Mehl{lagerort.Id}", Einheit = "g", Kategorie = "Vorrat" };
+            _context.LebensmittelKatalog.Add(lebensmittel);
+            await _context.SaveChangesAsync();
+
+            foreach (int tage in tageBisMhd)
+            {
+                _context.ProduktInstanzen.Add(new ProduktInstanz
+                {
+                    LebensmittelKatalogId = lebensmittel.Id,
+                    LagerortId = lagerort.Id,
+                    Menge = 100,
+                    Verfallsdatum = DateTime.Today.AddDays(tage)
+                });
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithNewName_ShouldRename()
+        {
+            // Arrange
+            Lagerort lagerort = await LegeLagerortAnAsync("Keller");
+
+            // Act
+            await _service.RenameAsync(lagerort.Id, "Vorratsraum");
+
+            // Assert
+            Assert.Equal("Vorratsraum", (await _context.Lagerorte.SingleAsync()).Name);
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithInputNeedingNormalization_ShouldNormalize()
+        {
+            // Arrange
+            Lagerort lagerort = await LegeLagerortAnAsync("Keller");
+
+            // Act
+            await _service.RenameAsync(lagerort.Id, "sPEICHER");
+
+            // Assert
+            Assert.Equal("Speicher", (await _context.Lagerorte.SingleAsync()).Name);
+        }
+
+        [Theory]
+        [InlineData("Keller2")]
+        [InlineData("Kühl Schrank")]
+        [InlineData("   ")]
+        public async Task RenameAsync_WithInvalidName_ShouldThrowArgumentException(string name)
+        {
+            // Arrange
+            Lagerort lagerort = await LegeLagerortAnAsync("Keller");
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.RenameAsync(lagerort.Id, name));
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithEmptyName_ShouldThrowArgumentNullException()
+        {
+            // Arrange
+            Lagerort lagerort = await LegeLagerortAnAsync("Keller");
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentNullException>(() => _service.RenameAsync(lagerort.Id, ""));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task RenameAsync_WithTakenName_ShouldThrowAndKeepName(bool archiviert)
+        {
+            // Arrange
+            await LegeLagerortAnAsync("Speicher", archiviert);
+            Lagerort lagerort = await LegeLagerortAnAsync("Keller");
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.RenameAsync(lagerort.Id, "SPEICHER"));
+            Assert.Equal("Keller", lagerort.Name);
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithUnchangedName_ShouldNotThrow()
+        {
+            // Arrange
+            Lagerort lagerort = await LegeLagerortAnAsync("Keller");
+
+            // Act
+            Exception? exception = await Record.ExceptionAsync(() => _service.RenameAsync(lagerort.Id, "Keller"));
+
+            // Assert
+            Assert.Null(exception);
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithUnknownId_ShouldThrowKeyNotFoundException()
+        {
+            // Act & Assert
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.RenameAsync(999, "Keller"));
+        }
+
+        // === GetAnzahlPackungenAsync Tests ===
+
+        [Fact]
+        public async Task GetAnzahlPackungenAsync_ShouldCountAllPackungenOfLagerortIncludingExpired()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+            Lagerort speicher = await LegeLagerortAnAsync("Speicher");
+            await LegePackungenAnAsync(keller, -5, 10);
+            await LegePackungenAnAsync(speicher, 10);
+
+            // Act
+            int anzahl = await _service.GetAnzahlPackungenAsync(keller.Id);
+
+            // Assert
+            Assert.Equal(2, anzahl);
+        }
+
+        [Fact]
+        public async Task GetAnzahlPackungenAsync_WithEmptyLagerort_ShouldReturnZero()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+
+            // Act
+            int anzahl = await _service.GetAnzahlPackungenAsync(keller.Id);
+
+            // Assert
+            Assert.Equal(0, anzahl);
+        }
+
+        // === DeleteAsync Tests ===
+
+        [Fact]
+        public async Task DeleteAsync_WithEmptyLagerort_ShouldRemoveIt()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+
+            // Act
+            await _service.DeleteAsync(keller.Id, null);
+
+            // Assert
+            Assert.Equal(0, await _context.Lagerorte.CountAsync());
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithOccupiedLagerortWithoutZiel_ShouldThrowAndChangeNothing()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+            await LegePackungenAnAsync(keller, 10);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.DeleteAsync(keller.Id, null));
+            Assert.Equal(1, await _context.Lagerorte.CountAsync());
+            Assert.Equal(keller.Id, (await _context.ProduktInstanzen.SingleAsync()).LagerortId);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithOccupiedLagerortAndZiel_ShouldMoveAllPackungen()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+            Lagerort speicher = await LegeLagerortAnAsync("Speicher");
+            await LegePackungenAnAsync(keller, -5, 10);
+
+            // Act
+            await _service.DeleteAsync(keller.Id, speicher.Id);
+
+            // Assert
+            List<ProduktInstanz> packungen = await _context.ProduktInstanzen.ToListAsync();
+            Assert.Equal(new[] { speicher.Id, speicher.Id }, packungen.Select(p => p.LagerortId));
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithOccupiedLagerortAndZiel_ShouldRemoveSource()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+            Lagerort speicher = await LegeLagerortAnAsync("Speicher");
+            await LegePackungenAnAsync(keller, 10);
+
+            // Act
+            await _service.DeleteAsync(keller.Id, speicher.Id);
+
+            // Assert
+            Assert.Equal(new[] { "Speicher" }, await _context.Lagerorte.Select(l => l.Name).ToListAsync());
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task DeleteAsync_WithZielGleichQuelle_ShouldThrowArgumentException(bool belegt)
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+            if (belegt)
+            {
+                await LegePackungenAnAsync(keller, 10);
+            }
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.DeleteAsync(keller.Id, keller.Id));
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithUnknownZiel_ShouldThrowArgumentException()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+            await LegePackungenAnAsync(keller, 10);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.DeleteAsync(keller.Id, 999));
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithArchivedZiel_ShouldThrowArgumentException()
+        {
+            // Arrange
+            Lagerort keller = await LegeLagerortAnAsync("Keller");
+            Lagerort archiv = await LegeLagerortAnAsync("Archiv", archiviert: true);
+            await LegePackungenAnAsync(keller, 10);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.DeleteAsync(keller.Id, archiv.Id));
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithUnknownId_ShouldThrowKeyNotFoundException()
+        {
+            // Act & Assert
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.DeleteAsync(999, null));
+        }
+
         // === SQL Injection Prevention Tests ===
 
         [Fact]

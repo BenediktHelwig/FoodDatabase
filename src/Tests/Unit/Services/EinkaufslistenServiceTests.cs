@@ -4,6 +4,8 @@ using FoodDatabase.App.Services.Dtos;
 using FoodDatabase.App.Services.Interfaces;
 using FoodDatabase.App.Services.Classes;
 using FoodDatabase.App.Models;
+using FoodDatabase.Tests.Unit.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,6 +19,7 @@ namespace FoodDatabase.Tests.Unit.Services
     /// </summary>
     public class EinkaufslistenServiceTests
     {
+        private static readonly DateTime Heute = new(2030, 3, 10);
         private readonly Mock<IRepository<ProduktInstanz>> _mockRepository;
         private readonly Mock<IRepository<LebensmittelKatalog>> _mockKatalogRepository;
         private readonly EinkaufslistenService _service;
@@ -25,7 +28,7 @@ namespace FoodDatabase.Tests.Unit.Services
         {
             _mockRepository = new Mock<IRepository<ProduktInstanz>>();
             _mockKatalogRepository = new Mock<IRepository<LebensmittelKatalog>>();
-            _service = new EinkaufslistenService(_mockRepository.Object, _mockKatalogRepository.Object);
+            _service = new EinkaufslistenService(_mockRepository.Object, _mockKatalogRepository.Object, new FixedTimeProvider(Heute));
         }
 
         private static LebensmittelKatalog Lebensmittel(int id, string name, decimal mindestbestand, string einheit = "g")
@@ -33,9 +36,9 @@ namespace FoodDatabase.Tests.Unit.Services
             return new LebensmittelKatalog { Id = id, Name = name, Einheit = einheit, MindestbestandMenge = mindestbestand };
         }
 
-        private static ProduktInstanz Packung(int lebensmittelId, decimal menge)
+        private static ProduktInstanz Packung(int lebensmittelId, decimal menge, int tageBisMhd = 30)
         {
-            return new ProduktInstanz { LebensmittelKatalogId = lebensmittelId, Menge = menge };
+            return new ProduktInstanz { LebensmittelKatalogId = lebensmittelId, Menge = menge, Verfallsdatum = Heute.AddDays(tageBisMhd) };
         }
 
         private void SetupKatalog(params LebensmittelKatalog[] katalog)
@@ -311,6 +314,36 @@ namespace FoodDatabase.Tests.Unit.Services
 
             // Assert
             Assert.Equal(new[] { "Anis", "Muskatnuss", "Zwiebel" }, result.Select(e => e.LebensmittelName));
+        }
+
+        [Fact]
+        public async Task GetEinkaufslisteAsync_WithOnlyExpiredPackungen_ListsLebensmittel()
+        {
+            // Arrange
+            SetupKatalog(Lebensmittel(1, "Mehl", 500));
+            SetupPackungen(Packung(1, 1000, -1));
+
+            // Act
+            List<EinkaufslistenEintragDto> result = await _service.GetEinkaufslisteAsync();
+
+            // Assert
+            EinkaufslistenEintragDto eintrag = Assert.Single(result);
+            Assert.Equal(500, eintrag.Fehlmenge);
+        }
+
+        [Fact]
+        public async Task GetEinkaufslisteAsync_WithExpiredAndUsablePackungen_CountsOnlyUsable()
+        {
+            // Arrange
+            SetupKatalog(Lebensmittel(1, "Mehl", 500));
+            SetupPackungen(Packung(1, 1000, -1), Packung(1, 200, 0), Packung(1, 100));
+
+            // Act
+            List<EinkaufslistenEintragDto> result = await _service.GetEinkaufslisteAsync();
+
+            // Assert
+            EinkaufslistenEintragDto eintrag = Assert.Single(result);
+            Assert.Equal(300, eintrag.AktuelleGesamtmenge);
         }
     }
 }

@@ -3,6 +3,7 @@ using Moq;
 using FoodDatabase.App.Services.Interfaces;
 using FoodDatabase.App.Services.Classes;
 using FoodDatabase.App.Models;
+using FoodDatabase.Tests.Unit.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,13 +13,14 @@ namespace FoodDatabase.Tests.Unit.Services
 {
     public class VerbrauchAusbuchangServiceTests
     {
+        private static readonly DateTime Heute = new(2030, 3, 10);
         private readonly Mock<IRepository<ProduktInstanz>> _mockRepository;
         private readonly VerbrauchAusbuchangService _service;
 
         public VerbrauchAusbuchangServiceTests()
         {
             _mockRepository = new Mock<IRepository<ProduktInstanz>>();
-            _service = new VerbrauchAusbuchangService(_mockRepository.Object);
+            _service = new VerbrauchAusbuchangService(_mockRepository.Object, new FixedTimeProvider(Heute));
         }
 
         // === HAPPY PATH: Verbrauch erfolgreich ===
@@ -28,7 +30,7 @@ namespace FoodDatabase.Tests.Unit.Services
         {
             // Arrange
             var lebensmittelId = 1;
-            var today = DateTime.Today;
+            var today = Heute;
 
             var produktInstanzen = new List<ProduktInstanz>
             {
@@ -57,7 +59,7 @@ namespace FoodDatabase.Tests.Unit.Services
         {
             // Arrange
             var lebensmittelId = 5;
-            var today = DateTime.Today;
+            var today = Heute;
 
             var produktInstanzen = new List<ProduktInstanz>
             {
@@ -87,7 +89,7 @@ namespace FoodDatabase.Tests.Unit.Services
             var lebensmittelId = 7;
             var produktInstanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 99, LebensmittelKatalogId = lebensmittelId, Menge = 1000, Verfallsdatum = DateTime.Today.AddDays(10), LagerortId = 1 }
+                new ProduktInstanz { Id = 99, LebensmittelKatalogId = lebensmittelId, Menge = 1000, Verfallsdatum = Heute.AddDays(10), LagerortId = 1 }
             };
 
             _mockRepository.Setup(r => r.GetAllAsync())
@@ -146,7 +148,7 @@ namespace FoodDatabase.Tests.Unit.Services
         {
             // Arrange: Same Lebensmittel, verschiedene Verfallsdaten
             var lebensmittelId = 10;
-            var today = DateTime.Today;
+            var today = Heute;
 
             var produktInstanzen = new List<ProduktInstanz>
             {
@@ -175,7 +177,7 @@ namespace FoodDatabase.Tests.Unit.Services
         {
             // Arrange: Mix von Lebensmittel-IDs
             var targetLebensmittelId = 20;
-            var today = DateTime.Today;
+            var today = Heute;
 
             var produktInstanzen = new List<ProduktInstanz>
             {
@@ -207,7 +209,7 @@ namespace FoodDatabase.Tests.Unit.Services
             var lebensmittelId = 30;
             var produktInstanzen = new List<ProduktInstanz>
             {
-                new ProduktInstanz { Id = 300, LebensmittelKatalogId = lebensmittelId, Menge = 1000, Verfallsdatum = DateTime.Today.AddDays(10), LagerortId = 1 }
+                new ProduktInstanz { Id = 300, LebensmittelKatalogId = lebensmittelId, Menge = 1000, Verfallsdatum = Heute.AddDays(10), LagerortId = 1 }
             };
 
             _mockRepository.Setup(r => r.GetAllAsync())
@@ -224,30 +226,69 @@ namespace FoodDatabase.Tests.Unit.Services
             Assert.Contains("Fehler", result.Message);
         }
 
-        [Fact]
-        public async Task VerbauchtProduktAsync_WithExpiredProdukt_ShouldStillDelete()
+        // === Abgelaufene Packungen gelten wie verbraucht ===
+
+        private void SetupBestand(params ProduktInstanz[] packungen)
         {
-            // Arrange: Produkt ist bereits abgelaufen, wird trotzdem gelöscht (Cleanup)
-            var lebensmittelId = 40;
-            var today = DateTime.Today;
+            _mockRepository.Setup(r => r.GetAllAsync()).ReturnsAsync(packungen.ToList());
+            _mockRepository.Setup(r => r.DeleteAsync(It.IsAny<int>())).ReturnsAsync(true);
+        }
 
-            var produktInstanzen = new List<ProduktInstanz>
-            {
-                new ProduktInstanz { Id = 400, LebensmittelKatalogId = lebensmittelId, Menge = 1000, Verfallsdatum = today.AddDays(-5), LagerortId = 1 } // Verfallen
-            };
+        private static ProduktInstanz Packung(int id, int tageBisMhd)
+        {
+            return new ProduktInstanz { Id = id, LebensmittelKatalogId = 40, Menge = 1000, Verfallsdatum = Heute.AddDays(tageBisMhd), LagerortId = 1 };
+        }
 
-            _mockRepository.Setup(r => r.GetAllAsync())
-                .ReturnsAsync(produktInstanzen);
-
-            _mockRepository.Setup(r => r.DeleteAsync(400))
-                .ReturnsAsync(true);
+        [Fact]
+        public async Task VerbauchtProduktAsync_WithExpiredAndUsableProdukt_ShouldDeleteUsable()
+        {
+            // Arrange
+            SetupBestand(Packung(400, -5), Packung(401, 5));
 
             // Act
-            var result = await _service.VerbauchtProduktAsync(lebensmittelId);
+            await _service.VerbauchtProduktAsync(40);
 
             // Assert
-            Assert.True(result.Success);
-            _mockRepository.Verify(r => r.DeleteAsync(400), Times.Once);
+            _mockRepository.Verify(r => r.DeleteAsync(401), Times.Once);
+        }
+
+        [Fact]
+        public async Task VerbauchtProduktAsync_WithMhdHeuteAndExpired_ShouldDeleteMhdHeute()
+        {
+            // Arrange
+            SetupBestand(Packung(400, -1), Packung(401, 0), Packung(402, 5));
+
+            // Act
+            await _service.VerbauchtProduktAsync(40);
+
+            // Assert
+            _mockRepository.Verify(r => r.DeleteAsync(401), Times.Once);
+        }
+
+        [Fact]
+        public async Task VerbauchtProduktAsync_WithOnlyExpiredProdukte_ShouldReturnFailureMessage()
+        {
+            // Arrange
+            SetupBestand(Packung(400, -5), Packung(401, -1));
+
+            // Act
+            ServiceResult result = await _service.VerbauchtProduktAsync(40);
+
+            // Assert
+            Assert.Equal((false, "Nur abgelaufene Packungen vorhanden. Bitte unter Warnungen löschen."), (result.Success, result.Message));
+        }
+
+        [Fact]
+        public async Task VerbauchtProduktAsync_WithOnlyExpiredProdukte_ShouldNotDelete()
+        {
+            // Arrange
+            SetupBestand(Packung(400, -5));
+
+            // Act
+            await _service.VerbauchtProduktAsync(40);
+
+            // Assert
+            _mockRepository.Verify(r => r.DeleteAsync(It.IsAny<int>()), Times.Never);
         }
     }
 }

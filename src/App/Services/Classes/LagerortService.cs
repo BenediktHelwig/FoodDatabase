@@ -174,5 +174,14 @@ namespace FoodDatabase.App.Services.Classes
 
             return newLagerort;
         }
+
+        /// <inheritdoc />
+        public Task RenameAsync(int id, string neuerName) => Task.CompletedTask;
+
+        /// <inheritdoc />
+        public Task<int> GetAnzahlPackungenAsync(int id) => Task.FromResult(0);
+
+        /// <inheritdoc />
+        public Task DeleteAsync(int id, int? zielLagerortId) => Task.CompletedTask;
     }
 }

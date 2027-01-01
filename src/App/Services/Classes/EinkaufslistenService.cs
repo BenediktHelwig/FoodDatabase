@@ -17,16 +17,19 @@ namespace FoodDatabase.App.Services.Classes
     {
         private readonly IRepository<ProduktInstanz> _repository;
         private readonly IRepository<LebensmittelKatalog> _katalogRepository;
+        private readonly TimeProvider _timeProvider;
 
         /// <summary>
         /// Initialisiert eine neue Instanz des EinkaufslistenService.
         /// </summary>
         /// <param name="repository">Repository für ProduktInstanz-Persistierung.</param>
         /// <param name="katalogRepository">Repository für den Lebensmittel-Katalog.</param>
-        public EinkaufslistenService(IRepository<ProduktInstanz> repository, IRepository<LebensmittelKatalog> katalogRepository)
+        /// <param name="timeProvider">Zeitquelle für „heute“.</param>
+        public EinkaufslistenService(IRepository<ProduktInstanz> repository, IRepository<LebensmittelKatalog> katalogRepository, TimeProvider timeProvider)
         {
             _repository = repository;
             _katalogRepository = katalogRepository;
+            _timeProvider = timeProvider;
         }
 
         /// <summary>

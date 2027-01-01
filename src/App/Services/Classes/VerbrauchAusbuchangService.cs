@@ -14,15 +14,18 @@ namespace FoodDatabase.App.Services.Classes
     public class VerbrauchAusbuchangService : IVerbrauchAusbuchangService
     {
         private readonly IRepository<ProduktInstanz> _repository;
+        private readonly TimeProvider _timeProvider;
 
         /// <summary>
         /// Initialisiert eine neue Instanz des VerbrauchAusbuchangService.
         /// </summary>
         /// <param name="repository">Repository für ProduktInstanz-Persistierung.</param>
-        /// <exception cref="ArgumentNullException">Wenn repository null ist.</exception>
-        public VerbrauchAusbuchangService(IRepository<ProduktInstanz> repository)
+        /// <param name="timeProvider">Zeitquelle für „heute“.</param>
+        /// <exception cref="ArgumentNullException">Wenn repository oder timeProvider null ist.</exception>
+        public VerbrauchAusbuchangService(IRepository<ProduktInstanz> repository, TimeProvider timeProvider)
         {
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         }
 
         /// <summary>

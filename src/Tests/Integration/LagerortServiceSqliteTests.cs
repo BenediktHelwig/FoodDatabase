@@ -60,6 +60,107 @@ namespace FoodDatabase.Tests.Integration
             Assert.Equal("Ölkeller", list[0].Name);
         }
 
+        private async Task<(int KellerId, int SpeicherId)> LegeBelegtenKellerAnAsync()
+        {
+            using FoodDatabaseContext context = new FoodDatabaseContext(_dbContextOptions);
+            Lagerort keller = new() { Name = "Keller" };
+            Lagerort speicher = new() { Name = "Speicher" };
+            LebensmittelKatalog mehl = new() { Name = "Mehl", Einheit = "g", Kategorie = "Vorrat" };
+            context.AddRange(keller, speicher, mehl);
+            context.ProduktInstanzen.AddRange(
+                new ProduktInstanz { LebensmittelKatalog = mehl, Lagerort = keller, Menge = 100, Verfallsdatum = DateTime.Today.AddDays(-5) },
+                new ProduktInstanz { LebensmittelKatalog = mehl, Lagerort = keller, Menge = 200, Verfallsdatum = DateTime.Today.AddDays(10) });
+            await context.SaveChangesAsync();
+            return (keller.Id, speicher.Id);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithBelegtemLagerort_ShouldMoveAndDeleteInOneSave()
+        {
+            // Arrange
+            (int kellerId, int speicherId) = await LegeBelegtenKellerAnAsync();
+            int speicherungen = 0;
+
+            // Act
+            using (FoodDatabaseContext actContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                actContext.SavedChanges += (_, _) => speicherungen++;
+                await new LagerortService(actContext).DeleteAsync(kellerId, speicherId);
+            }
+
+            // Assert
+            Assert.Equal(1, speicherungen);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithAbgelaufenerPackung_ShouldMoveAllPackungenAndRemoveLagerort()
+        {
+            // Arrange
+            (int kellerId, int speicherId) = await LegeBelegtenKellerAnAsync();
+
+            // Act
+            using (FoodDatabaseContext actContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                await new LagerortService(actContext).DeleteAsync(kellerId, speicherId);
+            }
+
+            // Assert
+            using FoodDatabaseContext assertContext = new FoodDatabaseContext(_dbContextOptions);
+            Assert.Equal(new[] { speicherId, speicherId }, await assertContext.ProduktInstanzen.Select(p => p.LagerortId).ToListAsync());
+            Assert.Equal(new[] { "Speicher" }, await assertContext.Lagerorte.Select(l => l.Name).ToListAsync());
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithBereitsGeladenenPackungen_ShouldAssignZielLagerort()
+        {
+            // Arrange: Der DbContext lebt pro Circuit, die Packungen sind oft schon geladen.
+            (int kellerId, int speicherId) = await LegeBelegtenKellerAnAsync();
+
+            using FoodDatabaseContext circuitContext = new FoodDatabaseContext(_dbContextOptions);
+            List<ProduktInstanz> geladen = await circuitContext.ProduktInstanzen.ToListAsync();
+
+            // Act
+            await new LagerortService(circuitContext).DeleteAsync(kellerId, speicherId);
+
+            // Assert
+            Assert.All(geladen, p => Assert.Equal("Speicher", p.Lagerort.Name));
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithUmlaut_ShouldStoreNormalizedName()
+        {
+            // Arrange
+            (int kellerId, _) = await LegeBelegtenKellerAnAsync();
+
+            // Act
+            using (FoodDatabaseContext actContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                await new LagerortService(actContext).RenameAsync(kellerId, "öLKELLER");
+            }
+
+            // Assert
+            using FoodDatabaseContext assertContext = new FoodDatabaseContext(_dbContextOptions);
+            Assert.Equal("Ölkeller", (await assertContext.Lagerorte.SingleAsync(l => l.Id == kellerId)).Name);
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithDuplicateUmlautName_ShouldThrowArgumentException()
+        {
+            // Arrange
+            (int kellerId, _) = await LegeBelegtenKellerAnAsync();
+            using (FoodDatabaseContext arrangeContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                arrangeContext.Lagerorte.Add(new Lagerort { Name = "Ölkeller" });
+                await arrangeContext.SaveChangesAsync();
+            }
+
+            using FoodDatabaseContext actContext = new FoodDatabaseContext(_dbContextOptions);
+            LagerortService service = new LagerortService(actContext);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => service.RenameAsync(kellerId, "ölkeller"));
+        }
+
         public void Dispose()
         {
             _connection.Dispose();
