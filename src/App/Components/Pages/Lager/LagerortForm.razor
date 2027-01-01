@@ -1,4 +1,5 @@
 @page "/lagerorte/neu"
+@page "/lagerorte/{Id:int}/bearbeiten"
 @using System.ComponentModel.DataAnnotations
 @using FoodDatabase.App.Models
 @using FoodDatabase.App.Services.Interfaces
@@ -8,52 +9,109 @@
 <div class="container mt-4">
     <div class="row">
         <div class="col-md-8">
-            <h2>Neuer Lagerort</h2>
+            <h2>@(Id is null ? "Neuer Lagerort" : "Lagerort umbenennen")</h2>
 
-            @if (!string.IsNullOrEmpty(fehler))
+            @if (lädtLagerort)
             {
-                <div class="alert alert-danger" data-testid="alert-fehler">@fehler</div>
+                <div class="alert alert-info">
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Lädt...
+                </div>
             }
+            else
+            {
+                @if (!string.IsNullOrEmpty(fehler))
+                {
+                    <div class="alert alert-danger" data-testid="alert-fehler">@fehler</div>
+                }
 
-            <EditForm Model="formModel" OnValidSubmit="SpeichernAsync">
-                <DataAnnotationsValidator />
-                <ValidationSummary class="alert alert-warning" />
+                @if (!nichtGefunden)
+                {
+                    <EditForm Model="formModel" OnValidSubmit="SpeichernAsync">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-warning" />
 
-                <div class="mb-3">
-                    <label for="name" class="form-label">Name *</label>
-                    <InputText id="name"
-                               @bind-Value="formModel.Name"
-                               class="form-control"
-                               placeholder="z.B. Kühlschrank"
-                               data-testid="input-name" />
-                    <ValidationMessage For="() => formModel.Name" />
-                    <div class="form-text">Nur Buchstaben (inkl. Ä, Ö, Ü, ß) erlaubt.</div>
-                </div>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name *</label>
+                            <InputText id="name"
+                                       @bind-Value="formModel.Name"
+                                       class="form-control"
+                                       placeholder="z.B. Kühlschrank"
+                                       data-testid="input-name" />
+                            <ValidationMessage For="() => formModel.Name" />
+                            <div class="form-text">Nur Buchstaben (inkl. Ä, Ö, Ü, ß) erlaubt.</div>
+                        </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit"
-                            class="btn btn-primary"
-                            data-testid="btn-speichern"
-                            disabled="@lädt">
-                        Speichern
-                    </button>
+                        <div class="d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    data-testid="btn-speichern"
+                                    disabled="@lädt">
+                                Speichern
+                            </button>
+                            <a href="/lagerorte" class="btn btn-secondary" data-testid="btn-abbrechen">
+                                Abbrechen
+                            </a>
+                        </div>
+                    </EditForm>
+                }
+                else
+                {
                     <a href="/lagerorte" class="btn btn-secondary" data-testid="btn-abbrechen">
-                        Abbrechen
+                        Zurück zu den Lagerorten
                     </a>
-                </div>
-            </EditForm>
+                }
+            }
         </div>
     </div>
 </div>
 
 @code {
     /// <summary>
-    /// Formular für neue Lagerorte (UC9: Lagerorte verwalten).
-    /// Validiert Namen und ruft ILagerortService.GetOrCreateAsync() auf.
+    /// Formular zum Anlegen und Umbenennen von Lagerorten (UC9: Lagerorte verwalten).
+    /// Neu ruft ILagerortService.GetOrCreateAsync() auf, Umbenennen ILagerortService.RenameAsync().
     /// </summary>
+    [Parameter]
+    public int? Id { get; set; }
+
     private LagerortFormModel formModel = new();
     private bool lädt = false;
+    private bool lädtLagerort = false;
+    private bool nichtGefunden = false;
     private string fehler = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id is null)
+        {
+            return;
+        }
+
+        lädtLagerort = true;
+        try
+        {
+            Lagerort? lagerort = (await LagerortService.GetAlleLagerorte()).FirstOrDefault(l => l.Id == Id);
+            if (lagerort is null)
+            {
+                nichtGefunden = true;
+                fehler = "Lagerort nicht gefunden.";
+            }
+            else
+            {
+                // Nur den Namen übernehmen: Die getrackte Entity darf nie an Eingabefelder gebunden werden.
+                formModel.Name = lagerort.Name;
+            }
+        }
+        catch (Exception ex)
+        {
+            nichtGefunden = true;
+            fehler = $"Fehler beim Laden des Lagerorts: {ex.Message}";
+        }
+        finally
+        {
+            lädtLagerort = false;
+        }
+    }
 
     private async Task SpeichernAsync()
     {
@@ -61,7 +119,15 @@
         fehler = "";
         try
         {
-            await LagerortService.GetOrCreateAsync(formModel.Name);
+            if (Id is int id)
+            {
+                await LagerortService.RenameAsync(id, formModel.Name);
+            }
+            else
+            {
+                await LagerortService.GetOrCreateAsync(formModel.Name);
+            }
+
             NavigationManager.NavigateTo("/lagerorte");
         }
         catch (ArgumentNullException ex)
