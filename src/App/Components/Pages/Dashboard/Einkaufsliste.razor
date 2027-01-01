@@ -1,0 +1,78 @@
+@page "/einkaufsliste"
+@using FoodDatabase.App.Services.Dtos
+@using FoodDatabase.App.Services.Interfaces
+@inject IEinkaufslistenService EinkaufslistenService
+
+<PageTitle>FoodDatabase – Einkaufsliste</PageTitle>
+
+<div class="container mt-4">
+    <h2>Einkaufsliste</h2>
+
+    @if (lädt)
+    {
+        <div class="alert alert-info" data-testid="alert-laden">
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Lädt...
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(fehler))
+    {
+        <div class="alert alert-danger" data-testid="alert-fehler">
+            @fehler
+        </div>
+    }
+    else if (einträge.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped" data-testid="tabelle-einkaufsliste">
+                <thead>
+                    <tr>
+                        <th>Lebensmittel</th>
+                        <th>Bestand</th>
+                        <th>Mindestbestand</th>
+                        <th>Fehlmenge</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (EinkaufslistenEintragDto eintrag in einträge)
+                    {
+                        <tr data-testid="zeile-einkauf-@eintrag.LebensmittelKatalogId">
+                            <td>@eintrag.LebensmittelName</td>
+                            <td>@eintrag.AktuelleGesamtmenge @eintrag.Einheit</td>
+                            <td>@eintrag.MindestbestandMenge @eintrag.Einheit</td>
+                            <td>@eintrag.Fehlmenge @eintrag.Einheit</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" data-testid="alert-leer">
+            Nichts einzukaufen. Kein überwachtes Lebensmittel hat seinen Mindestbestand erreicht.
+        </div>
+    }
+</div>
+
+@code {
+    private List<EinkaufslistenEintragDto> einträge = new();
+    private bool lädt = true;
+    private string fehler = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            einträge = await EinkaufslistenService.GetEinkaufslisteAsync();
+        }
+        catch (Exception ex)
+        {
+            fehler = $"Fehler beim Laden der Einkaufsliste: {ex.Message}";
+        }
+        finally
+        {
+            lädt = false;
+        }
+    }
+}

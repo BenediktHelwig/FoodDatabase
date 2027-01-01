@@ -66,6 +66,18 @@
                             <ValidationMessage For="() => lebensmittel.Kategorie" />
                         </div>
 
+                        <div class="mb-3">
+                            <label for="mindestbestand" class="form-label">Mindestbestand</label>
+                            <InputNumber id="mindestbestand"
+                                         @bind-Value="lebensmittel.MindestbestandMenge"
+                                         class="form-control"
+                                         step="any"
+                                         ParsingErrorMessage="Mindestbestand muss eine Zahl sein."
+                                         data-testid="input-mindestbestand" />
+                            <div class="form-text">0 = nicht überwachen</div>
+                            <ValidationMessage For="() => lebensmittel.MindestbestandMenge" />
+                        </div>
+
                         <div class="d-flex gap-2">
                             <button type="submit"
                                     class="btn btn-primary"
@@ -115,7 +127,8 @@
                         Id = geladen.Id,
                         Name = geladen.Name,
                         Einheit = geladen.Einheit,
-                        Kategorie = geladen.Kategorie
+                        Kategorie = geladen.Kategorie,
+                        MindestbestandMenge = geladen.MindestbestandMenge
                     };
                 }
             }

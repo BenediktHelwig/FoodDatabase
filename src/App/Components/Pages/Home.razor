@@ -1,11 +1,62 @@
 @page "/"
+@using FoodDatabase.App.Models
+@using FoodDatabase.App.Services.Dtos
 @using FoodDatabase.App.Services.Interfaces
+@inject IVerfallsdatumWarnungService VerfallsdatumWarnungService
+@inject IEinkaufslistenService EinkaufslistenService
 
 <PageTitle>FoodDatabase – Startseite</PageTitle>
 
 <h1>FoodDatabase</h1>
 
 <p>Willkommen bei FoodDatabase – Ihre digitale Küche.</p>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="card" data-testid="kachel-warnungen">
+            <div class="card-body">
+                <h5 class="card-title">Verfallswarnungen</h5>
+                @if (!string.IsNullOrEmpty(fehlerWarnungen))
+                {
+                    <div class="alert alert-danger" data-testid="alert-fehler-warnungen">@fehlerWarnungen</div>
+                }
+                else if (anzahlAbgelaufen is null)
+                {
+                    <p class="card-text">Lädt...</p>
+                }
+                else
+                {
+                    <p class="card-text" data-testid="text-warnungen">
+                        @anzahlAbgelaufen abgelaufen, @anzahlBaldAblaufend @(anzahlBaldAblaufend == 1 ? "läuft" : "laufen") bald ab
+                    </p>
+                }
+                <a href="/warnungen" class="btn btn-primary" data-testid="link-warnungen">Öffnen</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card" data-testid="kachel-einkaufsliste">
+            <div class="card-body">
+                <h5 class="card-title">Einkaufsliste</h5>
+                @if (!string.IsNullOrEmpty(fehlerEinkaufsliste))
+                {
+                    <div class="alert alert-danger" data-testid="alert-fehler-einkaufsliste">@fehlerEinkaufsliste</div>
+                }
+                else if (anzahlEinkäufe is null)
+                {
+                    <p class="card-text">Lädt...</p>
+                }
+                else
+                {
+                    <p class="card-text" data-testid="text-einkaufsliste">
+                        @anzahlEinkäufe @(anzahlEinkäufe == 1 ? "Eintrag" : "Einträge")
+                    </p>
+                }
+                <a href="/einkaufsliste" class="btn btn-primary" data-testid="link-einkaufsliste">Öffnen</a>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="row">
     <div class="col-md-3">
@@ -36,3 +87,45 @@
         </div>
     </div>
 </div>
+
+@code {
+    private int? anzahlAbgelaufen;
+    private int anzahlBaldAblaufend;
+    private int? anzahlEinkäufe;
+    private string fehlerWarnungen = "";
+    private string fehlerEinkaufsliste = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Nacheinander, nie parallel: Beide Services teilen sich den DbContext des Circuits.
+        await LadeWarnungenAsync();
+        await LadeEinkaufslisteAsync();
+    }
+
+    private async Task LadeWarnungenAsync()
+    {
+        try
+        {
+            List<VerfallsdatumWarnungDto> warnungen = await VerfallsdatumWarnungService.GetWarnungenAsync();
+            anzahlBaldAblaufend = warnungen.Count(w => w.Status == VerfallsdatumStatus.BaldAblaufend);
+            anzahlAbgelaufen = warnungen.Count(w => w.Status == VerfallsdatumStatus.Abgelaufen);
+        }
+        catch (Exception ex)
+        {
+            fehlerWarnungen = $"Fehler beim Laden der Warnungen: {ex.Message}";
+        }
+    }
+
+    private async Task LadeEinkaufslisteAsync()
+    {
+        try
+        {
+            List<EinkaufslistenEintragDto> einträge = await EinkaufslistenService.GetEinkaufslisteAsync();
+            anzahlEinkäufe = einträge.Count;
+        }
+        catch (Exception ex)
+        {
+            fehlerEinkaufsliste = $"Fehler beim Laden der Einkaufsliste: {ex.Message}";
+        }
+    }
+}
