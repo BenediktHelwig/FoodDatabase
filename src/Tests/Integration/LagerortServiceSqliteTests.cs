@@ -196,6 +196,51 @@ namespace FoodDatabase.Tests.Integration
             await Assert.ThrowsAsync<KeyNotFoundException>(() => service.RenameAsync(speicherId, "Vorratsraum"));
         }
 
+        [Fact]
+        public async Task DeleteAsync_WithExternGeloeschterGeladenerPackung_ShouldRemoveLeerenLagerort()
+        {
+            // Arrange: Der Circuit hat die Packungen geladen, ein zweiter Tab löscht sie danach.
+            (int kellerId, _) = await LegeBelegtenKellerAnAsync();
+            using FoodDatabaseContext circuitContext = new FoodDatabaseContext(_dbContextOptions);
+            await circuitContext.ProduktInstanzen.ToListAsync();
+            using (FoodDatabaseContext externContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                externContext.ProduktInstanzen.RemoveRange(await externContext.ProduktInstanzen.ToListAsync());
+                await externContext.SaveChangesAsync();
+            }
+
+            // Act
+            await new LagerortService(circuitContext).DeleteAsync(kellerId, null);
+
+            // Assert
+            using FoodDatabaseContext assertContext = new FoodDatabaseContext(_dbContextOptions);
+            Assert.False(await assertContext.Lagerorte.AnyAsync(l => l.Id == kellerId));
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithExternInQuelleUmgezogenerPackung_ShouldMoveItToZiel()
+        {
+            // Arrange: Der Circuit kennt die Packungen noch in "Keller" (Ziel), in der DB liegen sie in "Speicher" (Quelle).
+            (int kellerId, int speicherId) = await LegeBelegtenKellerAnAsync();
+            using FoodDatabaseContext circuitContext = new FoodDatabaseContext(_dbContextOptions);
+            await circuitContext.ProduktInstanzen.ToListAsync();
+            using (FoodDatabaseContext externContext = new FoodDatabaseContext(_dbContextOptions))
+            {
+                foreach (ProduktInstanz packung in await externContext.ProduktInstanzen.ToListAsync())
+                {
+                    packung.Lagerort = await externContext.Lagerorte.SingleAsync(l => l.Id == speicherId);
+                }
+                await externContext.SaveChangesAsync();
+            }
+
+            // Act
+            await new LagerortService(circuitContext).DeleteAsync(speicherId, kellerId);
+
+            // Assert
+            using FoodDatabaseContext assertContext = new FoodDatabaseContext(_dbContextOptions);
+            Assert.Equal(new[] { kellerId, kellerId }, await assertContext.ProduktInstanzen.Select(p => p.LagerortId).ToListAsync());
+        }
+
         public void Dispose()
         {
             _connection.Dispose();
