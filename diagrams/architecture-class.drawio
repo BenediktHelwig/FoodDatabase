@@ -7,7 +7,7 @@
         <mxCell id="1" parent="0"/>
 
         <!-- LebensmittelKatalog -->
-        <mxCell id="class1" value="LebensmittelKatalog&#10;─────────────────&#10;- ID: int (PK)&#10;- Name: string&#10;- Einheit: string (g, ml, Stück)&#10;- Kategorie: string [optional]&#10;- ErstelltAm: DateTime&#10;─────────────────&#10;+ GetProduktInstanzen()&#10;+ GetNährwert()&#10;+ UpdateName(string)&#10;+ Delete()" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#e1d5e7;strokeWidth=2;strokeColor=#000000;" vertex="1" parent="1">
+        <mxCell id="class1" value="LebensmittelKatalog&#10;─────────────────&#10;- ID: int (PK)&#10;- Name: string&#10;- Einheit: string (g, ml, Stück)&#10;- Kategorie: string [optional]&#10;- MindestbestandMenge: decimal&#10;- ErstelltAm: DateTime&#10;─────────────────&#10;+ GetProduktInstanzen()&#10;+ GetNährwert()&#10;+ UpdateName(string)&#10;+ Delete()" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#e1d5e7;strokeWidth=2;strokeColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="50" y="50" width="200" height="180" as="geometry"/>
         </mxCell>
 
@@ -17,7 +17,7 @@
         </mxCell>
 
         <!-- ProduktInstanz (zentral) - Updated für UC2 -->
-        <mxCell id="class3" value="ProduktInstanz (UC10 + UC2)&#10;─────────────────────────────&#10;- ID: int (PK)&#10;- LebensmittelKatalogID: int (FK)&#10;- Menge: decimal&#10;- MindestbestandMenge: decimal (UC2)&#10;- Verfallsdatum: DateTime&#10;- Einkaufsdatum: DateTime&#10;- LagerortID: int (FK)&#10;- ErstelltAm: DateTime&#10;- LebensmittelKatalog: nav property&#10;- Lagerort: nav property&#10;─────────────────────────────" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#ffff99;strokeWidth=3;strokeColor:#ff0000;" vertex="1" parent="1">
+        <mxCell id="class3" value="ProduktInstanz (UC10 + UC2)&#10;─────────────────────────────&#10;- ID: int (PK)&#10;- LebensmittelKatalogID: int (FK)&#10;- Menge: decimal&#10;- Verfallsdatum: DateTime&#10;- Einkaufsdatum: DateTime&#10;- LagerortID: int (FK)&#10;- ErstelltAm: DateTime&#10;- LebensmittelKatalog: nav property&#10;- Lagerort: nav property&#10;─────────────────────────────" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#ffff99;strokeWidth=3;strokeColor:#ff0000;" vertex="1" parent="1">
           <mxGeometry x="650" y="50" width="320" height="252" as="geometry"/>
         </mxCell>
 
@@ -26,13 +26,8 @@
           <mxGeometry x="50" y="350" width="200" height="150" as="geometry"/>
         </mxCell>
 
-        <!-- VerfallsdatumWarnung -->
-        <mxCell id="class5" value="VerfallsdatumWarnung&#10;─────────────────&#10;- ID: int (PK)&#10;- ProduktInstanzID: int (FK)&#10;- Status: enum (OK, WarningBaldAbgelaufen, Abgelaufen)&#10;- AblaufdatumInTagen: int&#10;- AktualistertAm: DateTime&#10;─────────────────&#10;+ UpdateStatus()&#10;+ GetWarningColor(): Color" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=10;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#ffcccc;strokeWidth=2;strokeColor:#cc0000;" vertex="1" parent="1">
-          <mxGeometry x="350" y="350" width="240" height="150" as="geometry"/>
-        </mxCell>
-
         <!-- LagerbestandService (UC2) - NEW -->
-        <mxCell id="class5-lagerbestand" value="«Service» LagerbestandService (UC2)&#10;─────────────────────────────&#10;- _repository: IRepository(ProduktInstanz)&#10;─────────────────────────────&#10;+ GetGesamtmengeAsync(lebensmittelKatalogId)&#10;+ CheckMindestbestandUnterschrittenAsync()&#10;+ GetEinkaufslistenEintraegeAsync()&#10;+ GetBestaendePorLagerortAsync(lagerort)&#10;+ AddToBestandAsync()&#10;+ UpdateMengeAsync(id, newMenge)&#10;+ RemoveFromBestandAsync(id)&#10;+ ValidateBestandAsync(id, requiredMenge)&#10;───────────────────────────────&#10;UC2 Operations: 8 public Methods&#10;Test Coverage: 29 Unit Tests (100%)&#10;Status: COMPLETE" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=8;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#fff0f5;strokeWidth=2;strokeColor:#d81b60;" vertex="1" parent="1">
+        <mxCell id="class5-lagerbestand" value="«Service» LagerbestandService (UC2)&#10;─────────────────────────────&#10;- _repository: IRepository(ProduktInstanz)&#10;- _katalogRepository: IRepository(Katalog)&#10;─────────────────────────────&#10;+ GetGesamtmengeAsync(lebensmittelKatalogId)&#10;+ CheckMindestbestandUnterschrittenAsync()&#10;+ GetBestaendePorLagerortAsync(lagerort)&#10;+ AddToBestandAsync()&#10;+ UpdateMengeAsync(id, newMenge)&#10;+ RemoveFromBestandAsync(id)&#10;+ ValidateBestandAsync(id, requiredMenge)&#10;───────────────────────────────&#10;UC2 Operations: 7 public Methods&#10;Test Coverage: 33 Unit Tests (100%)&#10;Status: COMPLETE" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=8;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#fff0f5;strokeWidth=2;strokeColor:#d81b60;" vertex="1" parent="1">
           <mxGeometry x="1050" y="50" width="340" height="260" as="geometry"/>
         </mxCell>
 
@@ -66,16 +61,6 @@
           <mxGeometry x="800" y="950" width="330" height="200" as="geometry"/>
         </mxCell>
 
-        <!-- Einkaufsliste -->
-        <mxCell id="class8" value="Einkaufsliste&#10;─────────────────&#10;- ID: int (PK)&#10;- ErstelltAm: DateTime&#10;- AktualistertAm: DateTime&#10;─────────────────&#10;+ AddEintrag(ProduktInstanz)&#10;+ RemoveEintrag(ProduktInstanz)&#10;+ GetEinträge(): List&#10;+ MarkAsGekauft(ProduktInstanz)&#10;+ Clear()" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#d4f1d4;strokeWidth=2;strokeColor:#000000;" vertex="1" parent="1">
-          <mxGeometry x="50" y="600" width="240" height="180" as="geometry"/>
-        </mxCell>
-
-        <!-- EinkaufsListenEintrag -->
-        <mxCell id="class9" value="EinkaufsListenEintrag&#10;─────────────────&#10;- ID: int (PK)&#10;- EinkaufslisteID: int (FK)&#10;- ProduktInstanzID: int (FK)&#10;- Gekauft: bool&#10;─────────────────&#10;+ MarkAsGekauft()&#10;+ MarkAsNotGekauft()" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=1;fontSize=10;fontFamily=Courier New;align=left;verticalAlign=top;fillColor=#d4f1d4;strokeWidth=2;strokeColor:#000000;" vertex="1" parent="1">
-          <mxGeometry x="350" y="600" width="220" height="140" as="geometry"/>
-        </mxCell>
-
         <!-- Relationships -->
         <!-- LagerbestandService -> ProduktInstanz (UC2 Core) -->
         <mxCell id="rel-lagerbestand-produkt" value="verwaltet" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;entryX=1;entryY=0.3;exitX=0;exitY=0.3;strokeWidth=3;strokeColor=#d81b60;" edge="1" parent="1" source="class5-lagerbestand" target="class3"/>
@@ -89,20 +74,11 @@
         <!-- Lagerort -> ProduktInstanz (1:N) -->
         <mxCell id="rel3" value="enthält (FK LagerortID)" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;entryX=0.3;entryY=0;exitX=0.3;exitY=1;strokeWidth=2;strokeColor:#000000;" edge="1" parent="1" source="class4" target="class3"/>
 
-        <!-- ProduktInstanz -> VerfallsdatumWarnung (1:1) -->
-        <mxCell id="rel4" value="hat" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;entryX=0;entryY=0.3;exitX=1;exitY=0.5;strokeWidth=2;strokeColor:#cc0000;" edge="1" parent="1" source="class3" target="class5"/>
-
         <!-- Rezept -> RezeptZutat (1:N) -->
         <mxCell id="rel5" value="enthält" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;entryX=0;entryY=0.3;exitX=1;exitY=0.3;strokeWidth=2;strokeColor:#000000;" edge="1" parent="1" source="class6" target="class7"/>
 
         <!-- RezeptZutat -> LebensmittelKatalog (N:1) -->
         <mxCell id="rel6" value="benutzt" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;entryX=0.5;entryY=0;exitX=0.5;exitY=1;strokeWidth=2;strokeColor:#000000;" edge="1" parent="1" source="class7" target="class1"/>
-
-        <!-- Einkaufsliste -> EinkaufsListenEintrag (1:N) -->
-        <mxCell id="rel7" value="hat" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;entryX=0;entryY=0.3;exitX=1;exitY=0.3;strokeWidth=2;strokeColor:#000000;" edge="1" parent="1" source="class8" target="class9"/>
-
-        <!-- EinkaufsListenEintrag -> ProduktInstanz (N:1) -->
-        <mxCell id="rel8" value="referenziert" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeWidth=2;strokeColor=#000000;dashed=1;" edge="1" parent="1" source="class9" target="class3"/>
 
         <!-- NährwertCalculator -> RezeptNährwertService (UC5) -->
         <mxCell id="rel9" value="uses" style="endArrow=open;html=1;rounded=0;endSize=12;startSize=12;entryX=0;entryY=0.5;exitX=1;exitY=0.3;strokeWidth=2;strokeColor:#ff9800;dashed=1;" edge="1" parent="1" source="class8-nährwertcalculator" target="class9-rezeptnährwertservice"/>

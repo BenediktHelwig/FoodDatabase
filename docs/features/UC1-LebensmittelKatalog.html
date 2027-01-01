@@ -63,6 +63,11 @@
                         <td>Optional: Lebensmittel-Kategorie (z.B. "Milchprodukte")</td>
                     </tr>
                     <tr>
+                        <td>MindestbestandMenge</td>
+                        <td>decimal</td>
+                        <td>Schwellenwert für die Einkaufsliste (UC8) in der Einheit des Lebensmittels; Standard 0 = nicht überwacht, negativ ist ungültig</td>
+                    </tr>
+                    <tr>
                         <td>ErstelltAm</td>
                         <td>DateTime</td>
                         <td>Zeitstempel der Erstellung</td>
@@ -79,7 +84,7 @@
             <ol>
                 <li>Benutzer öffnet "Lebensmittel verwalten" Seite</li>
                 <li>Klickt "Neues Lebensmittel"</li>
-                <li>Gibt Daten ein: Name="Milch", Einheit="ml", Kategorie="Milchprodukte"</li>
+                <li>Gibt Daten ein: Name="Milch", Einheit="ml", Kategorie="Milchprodukte" und optional einen Mindestbestand (0 = nicht überwachen)</li>
                 <li>System speichert Lebensmittel in DB</li>
                 <li>Lebensmittel erscheint in Liste</li>
             </ol>
@@ -88,16 +93,16 @@
             <ol>
                 <li>Benutzer sucht Lebensmittel in Liste</li>
                 <li>Klickt "Bearbeiten"</li>
-                <li>Das Formular lädt das Lebensmittel und bindet seine Felder an eine <strong>eigene Kopie</strong> (<code>Id</code>, <code>Name</code>, <code>Einheit</code>, <code>Kategorie</code>); die vom Service gelieferte, von EF getrackte Entity bleibt unberührt</li>
+                <li>Das Formular lädt das Lebensmittel und bindet seine Felder an eine <strong>eigene Kopie</strong> (<code>Id</code>, <code>Name</code>, <code>Einheit</code>, <code>Kategorie</code>, <code>MindestbestandMenge</code>); die vom Service gelieferte, von EF getrackte Entity bleibt unberührt</li>
                 <li>Ändert Daten (z.B. Kategorie)</li>
-                <li>„Speichern“: <code>UpdateLebensmittelAsync(kopie)</code> validiert zuerst Id, Name und Einheit, lädt dann die Entity per <code>GetByIdAsync</code>, überträgt <code>Name</code>, <code>Einheit</code> und <code>Kategorie</code> darauf und speichert sie. <code>ErstelltAm</code> und <code>Nährwert</code> bleiben unverändert</li>
+                <li>„Speichern“: <code>UpdateLebensmittelAsync(kopie)</code> validiert zuerst Id, Name, Einheit und Mindestbestand, lädt dann die Entity per <code>GetByIdAsync</code>, überträgt <code>Name</code>, <code>Einheit</code>, <code>Kategorie</code> und <code>MindestbestandMenge</code> darauf und speichert sie. <code>ErstelltAm</code> und <code>Nährwert</code> bleiben unverändert</li>
                 <li>„Abbrechen“ oder ein fehlgeschlagenes Speichern lassen die Datenbank unverändert, auch wenn später ein anderer Service im selben Context <code>SaveChanges</code> aufruft</li>
             </ol>
 
             <h3>Fehlerzustände beim Bearbeiten</h3>
             <ul>
                 <li><strong>Unbekannte Id im Service</strong>: <code>ArgumentException</code> „Lebensmittel mit ID {id} nicht gefunden.“, <code>UpdateAsync</code> wird nicht aufgerufen</li>
-                <li><strong>Ungültige Eingabe</strong> (Id ≤ 0, leerer Name, ungültige Einheit): <code>ArgumentNullException</code> bzw. <code>ArgumentException</code>, bevor etwas geladen oder verändert wird. Das Formular zeigt „Eingabefehler: …“</li>
+                <li><strong>Ungültige Eingabe</strong> (Id ≤ 0, leerer Name, ungültige Einheit, negativer Mindestbestand): <code>ArgumentNullException</code> bzw. <code>ArgumentException</code>, bevor etwas geladen oder verändert wird. Das Formular zeigt „Eingabefehler: …“</li>
                 <li><strong>Sonstiger Speicherfehler</strong>: „Fehler beim Speichern: …“. „Speichern“ bleibt aktiv (<code>disabled</code> hängt nur am Lade-Zustand), ein zweiter Submit ruft den Service erneut auf</li>
                 <li><strong>Formular, Id nicht vorhanden</strong>: Liefert der Service <code>null</code>, zeigt das Formular „Lebensmittel nicht gefunden.“ ohne <code>&lt;form&gt;</code></li>
                 <li><strong>Formular, Ladefehler</strong>: Bei einer Lade-Exception erscheint „Fehler beim Laden des Lebensmittels: …“, ebenfalls ohne <code>&lt;form&gt;</code></li>
@@ -124,7 +129,15 @@ public interface ILebensmittelService {
         <!-- Test Coverage -->
         <section class="section">
             <h2>✅ Test Coverage</h2>
-            <p><strong>LebensmittelServiceTests.cs: 27 Testfälle (gezählt gegen die Testdatei, 100% PASSING ✅)</strong></p>
+            <p><strong>LebensmittelServiceTests.cs: 33 Testfälle (gezählt gegen die Testdatei, 100% PASSING ✅)</strong></p>
+
+            <h3>MINDESTBESTAND Tests (6)</h3>
+            <ul class="checklist">
+                <li>✅ CreateLebensmittel_WithMindestbestand_ShouldPassValueToRepository (Theory: 0, 250.5)</li>
+                <li>✅ CreateLebensmittel_WithNegativeMindestbestand_ShouldThrowAndNotAdd</li>
+                <li>✅ UpdateLebensmittel_WithDetachedCopy_ShouldTransferMindestbestand (Theory: 0, 500)</li>
+                <li>✅ UpdateLebensmittel_WithNegativeMindestbestand_ShouldNotLoadNorUpdate</li>
+            </ul>
 
             <h3>CREATE Tests (4)</h3>
             <ul class="checklist">
@@ -202,7 +215,7 @@ public interface ILebensmittelService {
         <!-- UI Components (WP4) -->
         <section class="section">
             <h2>🎨 UI-Komponenten (WP4 UC1)</h2>
-            <p><strong>Status</strong>: ✅ COMPLETE – 3 Blazor-Komponenten + 64 bUnit-Tests</p>
+            <p><strong>Status</strong>: ✅ COMPLETE – 3 Blazor-Komponenten + 72 bUnit-Tests</p>
 
             <h3>1. LebensmittelListe.razor (Tabelle mit Suche & Löschen)</h3>
             <ul>
@@ -232,6 +245,7 @@ public interface ILebensmittelService {
                         <li>Name (required, Text-Input)</li>
                         <li>Einheit (required, Select: g, ml, Stück)</li>
                         <li>Kategorie (required, Text-Input)</li>
+                        <li>Mindestbestand (Zahl, Standard 0, Hinweis „0 = nicht überwachen“; keine Zahl → „Mindestbestand muss eine Zahl sein.“)</li>
                     </ul>
                 </li>
                 <li><strong>Features</strong>:
@@ -245,7 +259,7 @@ public interface ILebensmittelService {
                         <li>✅ Navigation zurück zu Liste nach Speichern</li>
                     </ul>
                 </li>
-                <li><strong>Tests</strong>: 23 bUnit-Tests (Mode-Detection, Datenladen, Kopie-Bindung, Speichern, Fehlerbehandlung, Wiederholung nach Fehler). Der frühere Test <code>Sollte_Validation_Exception_Anzeigen</code> entfällt mit dem catch-Zweig, den der Service nie auslöst</li>
+                <li><strong>Tests</strong>: 28 bUnit-Tests (Mode-Detection, Datenladen, Kopie-Bindung, Mindestbestand, Speichern, Fehlerbehandlung, Wiederholung nach Fehler). Der frühere Test <code>Sollte_Validation_Exception_Anzeigen</code> entfällt mit dem catch-Zweig, den der Service nie auslöst</li>
             </ul>
 
             <h3>3. LebensmittelDetail.razor (Detail-View + Nährwert-Edit)</h3>
@@ -258,7 +272,7 @@ public interface ILebensmittelService {
                         <li><strong>Card 1: Lebensmittel-Information</strong>
                             <ul>
                                 <li>Name (H2-Überschrift)</li>
-                                <li>Einheit, Kategorie, ErstelltAm (dd.MM.yyyy HH:mm Format)</li>
+                                <li>Einheit, Kategorie, Mindestbestand (mit Einheit oder „nicht überwacht“), ErstelltAm (dd.MM.yyyy HH:mm Format)</li>
                             </ul>
                         </li>
                         <li><strong>Card 2: Nährwert-Editor (pro 100g/ml)</strong>
@@ -278,7 +292,7 @@ public interface ILebensmittelService {
                         <li>✅ "Kein Nährwert definiert" Message + Create-Link</li>
                     </ul>
                 </li>
-                <li><strong>Tests</strong>: 21 bUnit-Tests (Rendering, Datenladen, Nährwert-Speichern, Fehlerbehandlung)</li>
+                <li><strong>Tests</strong>: 24 bUnit-Tests (Rendering, Datenladen, Mindestbestand, Nährwert-Speichern, Fehlerbehandlung)</li>
             </ul>
 
             <h3>Bug-Fix: @onclick Event-Handler (2026-08-08)</h3>
@@ -321,15 +335,15 @@ public interface ILebensmittelService {
                 </tr>
                 <tr>
                     <td><strong>Service-Tests</strong></td>
-                    <td>✅ 27/27 PASSING (LebensmittelService CRUD) + 5/5 SQLite-Integration (Update)</td>
+                    <td>✅ 33/33 PASSING (LebensmittelService CRUD) + 5/5 SQLite-Integration (Update)</td>
                 </tr>
                 <tr>
                     <td><strong>UI-Tests</strong></td>
-                    <td>✅ 64/64 PASSING (LebensmittelListe 20 + Form 23 + Detail 21 bUnit-Tests)</td>
+                    <td>✅ 72/72 PASSING (LebensmittelListe 20 + Form 28 + Detail 24 bUnit-Tests)</td>
                 </tr>
                 <tr>
                     <td><strong>Total Tests</strong></td>
-                    <td>✅ 96/96 PASSING</td>
+                    <td>✅ 110/110 PASSING</td>
                 </tr>
                 <tr>
                     <td><strong>Service Layer</strong></td>
@@ -373,6 +387,7 @@ public interface ILebensmittelService {
             <pre class="code-block">
 - ValidateLebensmittel(): Null-Checks
 - IsValidEinheit(): Whitelist von ["g", "ml", "Stück"]
+- ValidateMindestbestand(): nicht negativ
 - Name-Validierung: NotNullOrWhiteSpace
             </pre>
 
@@ -473,7 +488,7 @@ IRepository&lt;LebensmittelKatalog&gt;
 
         <!-- Footer -->
         <footer>
-            <p>Zuletzt aktualisiert: 2026-12-31 | Status: ✅ Complete & Tested (96/96 Tests Passing: 27 Service + 5 SQLite + 64 UI, @onclick Bug-Fix dokumentiert) | Doc Version: 3.1
+            <p>Zuletzt aktualisiert: 2027-01-01 | Status: ✅ Complete & Tested (110/110 Tests Passing: 33 Service + 5 SQLite + 72 UI, @onclick Bug-Fix dokumentiert) | Doc Version: 3.1
             <p><a href="../architecture-overview.html">← Zurück zur Übersicht</a></p>
         </footer>
     </div>

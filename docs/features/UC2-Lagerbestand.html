@@ -75,7 +75,6 @@ public class ProduktInstanz
 
     // === UC2: Lagerbestand-Attribute ===
     public decimal Menge { get; set; }                       // Aktuelle Menge (z.B. 500g)
-    public decimal MindestbestandMenge { get; set; }         // ⭐ UC2-NEW: Schwellenwert
     public int LagerortId { get; set; }                      // ⭐ FK auf Lagerort (UC9), Navigation: Lagerort (AutoInclude)
 
     // === Dates ===
@@ -102,12 +101,6 @@ public class ProduktInstanz
                     <td style="padding: 10px; border: 1px solid #ddd;">Aktuelle Lagermenge in Einheiten</td>
                     <td style="padding: 10px; border: 1px solid #ddd;"><strong>Zentral</strong></td>
                 </tr>
-                <tr style="background-color: #e8f5e9;">
-                    <td style="padding: 10px; border: 1px solid #ddd;"><code>MindestbestandMenge</code></td>
-                    <td style="padding: 10px; border: 1px solid #ddd;">decimal</td>
-                    <td style="padding: 10px; border: 1px solid #ddd;">Schwellenwert für Nachbestellungen</td>
-                    <td style="padding: 10px; border: 1px solid #ddd;"><strong>WICHTIG ⭐</strong></td>
-                </tr>
                 <tr>
                     <td style="padding: 10px; border: 1px solid #ddd;"><code>LagerortId</code></td>
                     <td style="padding: 10px; border: 1px solid #ddd;">int (FK)</td>
@@ -121,6 +114,8 @@ public class ProduktInstanz
                     <td style="padding: 10px; border: 1px solid #ddd;">Validierung (UC2)</td>
                 </tr>
             </table>
+
+            <p>Der Mindestbestand steht nicht an der Packung, sondern am Lebensmittel (<code>LebensmittelKatalog.MindestbestandMenge</code>, 0 = nicht überwacht).</p>
 
             <h3>UC2-Operations auf ProduktInstanz</h3>
             <div style="background-color: #e3f2fd; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
@@ -161,7 +156,7 @@ instanz.Menge = 300g  // GEÄNDERT
         </section>
 
         <section>
-            <h2>🔌 Service Interface (8 Methoden)</h2>
+            <h2>🔌 Service Interface (7 Methoden)</h2>
 
             <h3>LagerbestandService-Methoden (ILagerbestandService)</h3>
 
@@ -176,21 +171,13 @@ instanz.Menge = 300g  // GEÄNDERT
             <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
                 <h4>2. CheckMindestbestandUnterschrittenAsync(lebensmittelKatalogId: int)</h4>
                 <p><strong>Rückgabe:</strong> bool</p>
-                <p><strong>Beschreibung:</strong> Prüft, ob die Gesamtmenge unter dem Mindestbestand liegt.</p>
-                <p><strong>Test-Coverage:</strong> 4 Tests (under, above, equal, no instanzen)</p>
+                <p><strong>Beschreibung:</strong> Prüft, ob die Gesamtmenge unter dem Mindestbestand des Lebensmittels liegt. Mindestbestand 0 oder unbekannte Id ergeben <code>false</code>; ohne Packung und mit Mindestbestand &gt; 0 <code>true</code>.</p>
+                <p><strong>Test-Coverage:</strong> 7 Tests (under, above, equal, ohne Packung mit und ohne Mindestbestand, Mindestbestand 0, unbekannte Id)</p>
                 <pre>bool isLow = await service.CheckMindestbestandUnterschrittenAsync(1); // true wenn &lt; Mindestbestand</pre>
             </div>
 
             <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
-                <h4>3. GetEinkaufslistenEintraegeAsync()</h4>
-                <p><strong>Rückgabe:</strong> List&lt;ProduktInstanz&gt;</p>
-                <p><strong>Beschreibung:</strong> Gibt alle ProduktInstanzen zurück, deren Mindestbestand unterschritten ist.</p>
-                <p><strong>Test-Coverage:</strong> 3 Tests (with unterschritten, without, empty repo)</p>
-                <pre>var shopping = await service.GetEinkaufslistenEintraegeAsync(); // Nachbestellungen</pre>
-            </div>
-
-            <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
-                <h4>4. GetBestaendePorLagerortAsync(lagerortId: int)</h4>
+                <h4>3. GetBestaendePorLagerortAsync(lagerortId: int)</h4>
                 <p><strong>Rückgabe:</strong> List&lt;ProduktInstanz&gt;</p>
                 <p><strong>Beschreibung:</strong> Filtert ProduktInstanzen nach Lagerort-Id (UC9). Eine Id &lt;= 0 wirft <code>ArgumentException</code>.</p>
                 <p><strong>Test-Coverage:</strong> 4 Tests (valid location, empty, ungültige Id 0 und -1)</p>
@@ -198,16 +185,16 @@ instanz.Menge = 300g  // GEÄNDERT
             </div>
 
             <div style="background-color: #fff8e1; padding: 15px; border-left: 4px solid #FFC107; margin: 10px 0;">
-                <h4>5. AddToBestandAsync(lebensmittelKatalogId, menge, mindestbestandMenge, verfallsdatum, lagerortId)</h4>
+                <h4>4. AddToBestandAsync(lebensmittelKatalogId, menge, verfallsdatum, lagerortId)</h4>
                 <p><strong>Rückgabe:</strong> ProduktInstanz</p>
                 <p><strong>Beschreibung:</strong> Fügt neue Produktinstanz zum Bestand hinzu mit umfassender Validierung.</p>
                 <p><strong>Validierungen:</strong> menge > 0, verfallsdatum >= today, lagerortId > 0</p>
                 <p><strong>Test-Coverage:</strong> 7 Tests (valid, negative menge, zero menge, past verfallsdatum, setzt LagerortId, ungültige Id 0 und -1)</p>
-                <pre>var new_item = await service.AddToBestandAsync(1, 500m, 100m, DateTime.Today.AddDays(10), kühlschrankId);</pre>
+                <pre>var new_item = await service.AddToBestandAsync(1, 500m, DateTime.Today.AddDays(10), kühlschrankId);</pre>
             </div>
 
             <div style="background-color: #e8f5e9; padding: 15px; border-left: 4px solid #4CAF50; margin: 10px 0;">
-                <h4>6. UpdateMengeAsync(id: int, newMenge: decimal) ⭐ HAUPTMETHODE UC2</h4>
+                <h4>5. UpdateMengeAsync(id: int, newMenge: decimal) ⭐ HAUPTMETHODE UC2</h4>
                 <p><strong>Rückgabe:</strong> ProduktInstanz</p>
                 <p><strong>Beschreibung:</strong> Aktualisiert die Menge einer existierenden ProduktInstanz. Dies ist die zentrale Methode für UC2.</p>
                 <p><strong>Validierungen:</strong> newMenge > 0, id muss existieren</p>
@@ -216,7 +203,7 @@ instanz.Menge = 300g  // GEÄNDERT
             </div>
 
             <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
-                <h4>7. RemoveFromBestandAsync(id: int)</h4>
+                <h4>6. RemoveFromBestandAsync(id: int)</h4>
                 <p><strong>Rückgabe:</strong> void (Task)</p>
                 <p><strong>Beschreibung:</strong> Löscht eine ProduktInstanz aus dem Bestand.</p>
                 <p><strong>Test-Coverage:</strong> 3 Tests (valid id, non-existent id, verify delete called)</p>
@@ -224,7 +211,7 @@ instanz.Menge = 300g  // GEÄNDERT
             </div>
 
             <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
-                <h4>8. ValidateBestandAsync(id: int, requiredMenge: decimal)</h4>
+                <h4>7. ValidateBestandAsync(id: int, requiredMenge: decimal)</h4>
                 <p><strong>Rückgabe:</strong> bool</p>
                 <p><strong>Beschreibung:</strong> Prüft, ob eine ProduktInstanz die geforderte Menge verfügbar hat (z.B. für Rezepte).</p>
                 <p><strong>Test-Coverage:</strong> 4 Tests (valid, insufficient, equal, non-existent id)</p>
@@ -254,8 +241,9 @@ instanz.Menge = 300g  // GEÄNDERT
                 <h4>CheckMindestbestandUnterschrittenAsync-Logik:</h4>
                 <pre>// Pseudocode
 gesamtmenge = Sum(alle ProduktInstanzen für LebensmittelKatalogId)
-mindestbestand = FirstOrDefault(ProduktInstanzen).MindestbestandMenge
+mindestbestand = LebensmittelKatalog(Id).MindestbestandMenge
 
+if (Lebensmittel unbekannt || mindestbestand == 0) return false;  // nicht überwacht
 if (gesamtmenge < mindestbestand) return true;  // Unterschritten!
 else return false;                               // Okay</pre>
             </div>
@@ -529,26 +517,20 @@ Benutzer-Flow:
             </div>
 
             <div style="background-color: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 2: CheckMindestbestandUnterschrittenAsync (4 Tests)</h4>
+                <h4>Method 2: CheckMindestbestandUnterschrittenAsync (7 Tests)</h4>
                 <ol>
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WhenUnderMindestand_ShouldReturnTrue</li>
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WhenAboveMindestand_ShouldReturnFalse</li>
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WhenEqualMindestand_ShouldReturnFalse</li>
-                    <li>✅ CheckMindestbestandUnterschrittenAsync_WithNoInstanzen_ShouldReturnTrue</li>
+                    <li>✅ CheckMindestbestandUnterschrittenAsync_WithNoInstanzenAndMindestbestand_ShouldReturnTrue</li>
+                    <li>✅ CheckMindestbestandUnterschrittenAsync_WithNoInstanzenAndMindestbestandZero_ShouldReturnFalse</li>
+                    <li>✅ CheckMindestbestandUnterschrittenAsync_WithInstanzenAndMindestbestandZero_ShouldReturnFalse</li>
+                    <li>✅ CheckMindestbestandUnterschrittenAsync_WithUnknownId_ShouldReturnFalse</li>
                 </ol>
             </div>
 
             <div style="background-color: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 3: GetEinkaufslistenEintraegeAsync (3 Tests)</h4>
-                <ol>
-                    <li>✅ GetEinkaufslistenEintraegeAsync_WithUnterschrittenBestaende_ShouldReturnList</li>
-                    <li>✅ GetEinkaufslistenEintraegeAsync_WithNoUnterschrittenBestaende_ShouldReturnEmpty</li>
-                    <li>✅ GetEinkaufslistenEintraegeAsync_WithEmptyRepository_ShouldReturnEmpty</li>
-                </ol>
-            </div>
-
-            <div style="background-color: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 4: GetBestaendePorLagerortAsync (4 Tests)</h4>
+                <h4>Method 3: GetBestaendePorLagerortAsync (4 Tests)</h4>
                 <ol>
                     <li>✅ GetBestaendePorLagerortAsync_WithValidLagerort_ShouldReturnList</li>
                     <li>✅ GetBestaendePorLagerortAsync_WithEmptyLagerort_ShouldReturnEmpty</li>
@@ -557,7 +539,7 @@ Benutzer-Flow:
             </div>
 
             <div style="background-color: #e8f5e9; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 5: AddToBestandAsync (7 Tests)</h4>
+                <h4>Method 4: AddToBestandAsync (7 Tests)</h4>
                 <ol>
                     <li>✅ AddToBestandAsync_WithValidData_ShouldReturnProduktInstanz</li>
                     <li>✅ AddToBestandAsync_WithNegativeMenge_ShouldThrowArgumentException</li>
@@ -569,7 +551,7 @@ Benutzer-Flow:
             </div>
 
             <div style="background-color: #e8f5e9; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50; border-width: 3px;">
-                <h4>Method 6: UpdateMengeAsync ⭐ (4 Tests - MAIN UC2)</h4>
+                <h4>Method 5: UpdateMengeAsync ⭐ (4 Tests - MAIN UC2)</h4>
                 <ol>
                     <li>✅ UpdateMengeAsync_WithValidData_ShouldUpdateSuccessfully</li>
                     <li>✅ UpdateMengeAsync_WithNegativeMenge_ShouldThrowArgumentException</li>
@@ -580,7 +562,7 @@ Benutzer-Flow:
             </div>
 
             <div style="background-color: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 7: RemoveFromBestandAsync (3 Tests)</h4>
+                <h4>Method 6: RemoveFromBestandAsync (3 Tests)</h4>
                 <ol>
                     <li>✅ RemoveFromBestandAsync_WithValidId_ShouldDeleteSuccessfully</li>
                     <li>✅ RemoveFromBestandAsync_WithNonExistentId_ShouldThrowKeyNotFoundException</li>
@@ -589,7 +571,7 @@ Benutzer-Flow:
             </div>
 
             <div style="background-color: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 8: ValidateBestandAsync (4 Tests)</h4>
+                <h4>Method 7: ValidateBestandAsync (4 Tests)</h4>
                 <ol>
                     <li>✅ ValidateBestandAsync_WithValidMenge_ShouldReturnTrue</li>
                     <li>✅ ValidateBestandAsync_WithInsufficientMenge_ShouldReturnFalse</li>
@@ -612,12 +594,7 @@ Benutzer-Flow:
                 </tr>
                 <tr style="background-color: #f9f9f9;">
                     <td style="padding: 10px; border: 1px solid #ddd;">CheckMindestbestandUnterschrittenAsync</td>
-                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">4</td>
-                    <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
-                </tr>
-                <tr>
-                    <td style="padding: 10px; border: 1px solid #ddd;">GetEinkaufslistenEintraegeAsync</td>
-                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">3</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">7</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
                 </tr>
                 <tr style="background-color: #f9f9f9;">
@@ -784,9 +761,9 @@ Benutzer-Flow:
             <ul>
                 <li><strong>Pfad:</strong> <code>src/Tests/Unit/Services/LagerbestandServiceTests.cs</code></li>
                 <li><strong>Framework:</strong> xUnit 2.x + Moq 4.x</li>
-                <li><strong>Test Count:</strong> 33 Tests (29 Fact + 2 Theory mit 4 Fällen)</li>
+                <li><strong>Test Count:</strong> 33 Tests (29 Fact + 2 Theory mit 4 Fällen; IRepository für Packungen und Katalog gemockt)</li>
                 <li><strong>Coverage:</strong> 100% für ILagerbestandService Methoden</li>
-                <li><strong>Mocking:</strong> IRepository&lt;ProduktInstanz&gt; gemockt</li>
+                <li><strong>Mocking:</strong> IRepository&lt;ProduktInstanz&gt; und IRepository&lt;LebensmittelKatalog&gt; gemockt</li>
                 <li><strong>Status:</strong> ✅ ALL TESTS PASSING</li>
             </ul>
         </section>
@@ -874,7 +851,7 @@ Benutzer-Flow:
                 <p><strong>Akteure:</strong> UI → LagerbestandService → IRepository → SQLite-DB</p>
                 <ol>
                     <li>UI ruft <code>CheckMindestbestandUnterschrittenAsync(lebensmittelId=7)</code> auf</li>
-                    <li>Service holt alle ProduktInstanzen für dieses Lebensmittel: <code>GetAllByLebensmittelIdAsync(7)</code></li>
+                    <li>Service lädt das Lebensmittel (<code>GetByIdAsync(7)</code>) und dann die Packungen (<code>GetAllAsync()</code>)</li>
                     <li>Repository gibt 3 Instanzen zurück:
                         <ul style="margin: 5px 0;">
                             <li>Instanz 1: Menge=15g, Lagerort=Kühlschrank (LagerortId 1)</li>
@@ -883,10 +860,10 @@ Benutzer-Flow:
                         </ul>
                     </li>
                     <li><strong>Service-Berechnung:</strong> Gesamtmenge = 15 + 20 + 10 = 45g</li>
-                    <li>Service prüft: <code>45 &lt; 100 (MindestbestandMenge)?</code> → <strong>TRUE</strong> ⚠️</li>
+                    <li>Service prüft: <code>45 &lt; 100 (MindestbestandMenge des Lebensmittels)?</code> → <strong>TRUE</strong> ⚠️</li>
                     <li>Service gibt <code>true</code> zurück (Mindestbestand UNTERSCHRITTEN)</li>
                     <li>UI zeigt Warnung: "⚠️ Mindestbestand unterschritten! Aktuell 45g, Ziel: 100g. Bitte nachbestellen."</li>
-                    <li><strong>Optional:</strong> Automatischer Eintrag in Einkaufsliste (UC8)</li>
+                    <li>Die Einkaufsliste (UC8) berechnet das Lebensmittel unabhängig davon selbst</li>
                 </ol>
                 <p><strong>Resultat:</strong> Benutzer wird proaktiv informiert, dass Nachbestellungen nötig sind</p>
             </div>
@@ -895,8 +872,8 @@ Benutzer-Flow:
             <p><strong>Quelle:</strong> <code>diagrams/architecture-class.drawio</code></p>
             <p>Das aktualisierte Klassen-Diagramm zeigt:</p>
             <ul>
-                <li>ProduktInstanz mit UC2-Attributen (MindestbestandMenge, Lagerort, etc.)</li>
-                <li>LagerbestandService mit allen 8 Methoden</li>
+                <li>ProduktInstanz mit UC2-Attributen (Menge, Lagerort, etc.)</li>
+                <li>LagerbestandService mit allen 7 Methoden</li>
                 <li>Beziehung: LagerbestandService "verwaltet" ProduktInstanz</li>
                 <li>Abhängigkeiten: LebensmittelKatalog, Lagerort, IRepository</li>
             </ul>
@@ -904,7 +881,6 @@ Benutzer-Flow:
             <div style="background-color: #fff3e0; padding: 10px; border: 1px solid #ff9800; border-radius: 4px; margin: 10px 0;">
                 <strong>ProduktInstanz Properties (UC2):</strong>
                 <pre>- Menge: decimal           // Aktuelle Menge
-- MindestbestandMenge: decimal  // UC2: Schwellenwert
 - LagerortId: int (FK)      // UC9-Lagerort, Navigation: Lagerort
 - Verfallsdatum: DateTime   // MHD
 - Einkaufsdatum: DateTime   // Kaufdatum
@@ -915,9 +891,8 @@ Benutzer-Flow:
                 <strong>LagerbestandService Methods (UC2):</strong>
                 <pre>GetGesamtmengeAsync(lebensmittelKatalogId)
 CheckMindestbestandUnterschrittenAsync(lebensmittelKatalogId)
-GetEinkaufslistenEintraegeAsync()
 GetBestaendePorLagerortAsync(lagerort)
-AddToBestandAsync(lebensmittelKatalogId, menge, mindestbestandMenge, verfallsdatum, lagerort)
+AddToBestandAsync(lebensmittelKatalogId, menge, verfallsdatum, lagerort)
 UpdateMengeAsync(id, newMenge) ← Main UC2 Operation
 RemoveFromBestandAsync(id)
 ValidateBestandAsync(id, requiredMenge)</pre>
@@ -954,10 +929,9 @@ ValidateBestandAsync(id, requiredMenge)</pre>
             <h3>Code-Struktur</h3>
             <pre style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3;">
 src/App/Services/Classes/LagerbestandService.cs
-├── Constructor(IRepository&lt;ProduktInstanz&gt; repository)
+├── Constructor(IRepository&lt;ProduktInstanz&gt;, IRepository&lt;LebensmittelKatalog&gt;)
 ├── GetGesamtmengeAsync(lebensmittelKatalogId)
 ├── CheckMindestbestandUnterschrittenAsync(lebensmittelKatalogId)
-├── GetEinkaufslistenEintraegeAsync()
 ├── GetBestaendePorLagerortAsync(lagerort)
 ├── AddToBestandAsync(...)
 ├── UpdateMengeAsync(id, newMenge) ← Main UC2
@@ -965,10 +939,10 @@ src/App/Services/Classes/LagerbestandService.cs
 └── ValidateBestandAsync(id, requiredMenge)
 
 src/App/Services/Interfaces/ILagerbestandService.cs
-└── 8 async Methods (Task-basiert)
+└── 7 async Methods (Task-basiert)
 
 src/App/Models/ProduktInstanz.cs
-├── UC2 Properties: Menge, MindestbestandMenge, Lagerort
+├── UC2 Properties: Menge, Lagerort
 └── Navigation: LebensmittelKatalog
 
 src/Tests/Unit/Services/LagerbestandServiceTests.cs
@@ -1005,7 +979,7 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                     <li>✅ Mockable Interface (ILagerbestandService)</li>
                     <li>✅ Aussagekräftige Exception-Types (ArgumentException, KeyNotFoundException)</li>
                     <li>✅ LINQ für Filterungen und Aggregationen</li>
-                    <li>✅ 100% Test-Coverage für alle 8 Methoden</li>
+                    <li>✅ 100% Test-Coverage für alle 7 Methoden</li>
                 </ul>
             </div>
         </section>
@@ -1033,7 +1007,7 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                         <td style="padding: 10px; border: 1px solid #ddd;"><strong>Service Code</strong></td>
                         <td style="padding: 10px; border: 1px solid #ddd;">UC2</td>
                         <td style="padding: 10px; border: 1px solid #ddd;">✅ COMPLETE</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">8 Methoden implementiert + Validierung</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">7 Methoden implementiert + Validierung</td>
                     </tr>
                     <tr style="background-color: #f9f9f9;">
                         <td style="padding: 10px; border: 1px solid #ddd;"><strong>UI Tests</strong></td>
@@ -1051,7 +1025,7 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                         <td style="padding: 10px; border: 1px solid #ddd;"><strong>Model</strong></td>
                         <td style="padding: 10px; border: 1px solid #ddd;">UC2</td>
                         <td style="padding: 10px; border: 1px solid #ddd;">✅ EXTENDED</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">ProduktInstanz + MindestbestandMenge</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">ProduktInstanz; Mindestbestand seit WP6 am LebensmittelKatalog</td>
                     </tr>
                     <tr>
                         <td style="padding: 10px; border: 1px solid #ddd;"><strong>Dokumentation</strong></td>

@@ -47,12 +47,12 @@
         </mxCell>
 
         <!-- UC7: Verfallsdatum-Warnungen anzeigen -->
-        <mxCell id="uc7" value="Verfallsdatum-&#10;Warnungen anzeigen (UC7)&#10;Service fertig, UI TODO" style="ellipse;whiteSpace=wrap;html=1;fontSize=11;align=center;verticalAlign=middle;fillColor=#ffffff;strokeWidth=2;fontColor=#000000;" vertex="1" parent="1">
+        <mxCell id="uc7" value="✅ Verfallsdatum-&#10;Warnungen anzeigen (UC7)" style="ellipse;whiteSpace=wrap;html=1;fontSize=11;align=center;verticalAlign=middle;fillColor=#d4edda;strokeWidth=2;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="70" y="380" width="130" height="70" as="geometry"/>
         </mxCell>
 
         <!-- UC8: Einkaufslisten generieren -->
-        <mxCell id="uc8" value="Einkaufslisten&#10;generieren (UC8)&#10;Service fertig, UI TODO" style="ellipse;whiteSpace=wrap;html=1;fontSize=11;align=center;verticalAlign=middle;fillColor=#ffffff;strokeWidth=2;fontColor=#000000;" vertex="1" parent="1">
+        <mxCell id="uc8" value="✅ Einkaufslisten&#10;generieren (UC8)" style="ellipse;whiteSpace=wrap;html=1;fontSize=11;align=center;verticalAlign=middle;fillColor=#d4edda;strokeWidth=2;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="280" y="380" width="130" height="70" as="geometry"/>
         </mxCell>
 
@@ -109,7 +109,7 @@
         <mxCell id="include10" value="&lt;&lt;include&gt;&gt;&#10;(UC9)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;fontSize=9;strokeColor:#ff9800;fontColor:#ff9800;" edge="1" parent="1" source="uc2" target="uc9"/>
 
         <!-- Legend -->
-        <mxCell id="legend" value="Status: ✅ Grün = Service + UI Complete (UC1 bis UC6, UC9, UC10) | 🟡 Gelb = Service fertig, UI teilweise (aktuell keiner) | ⬜ Weiß = Service fertig, UI TODO (UC7, UC8) | Testzahlen: siehe docs/architecture-overview.html" style="text;html=1;align=left;verticalAlign=top;fontSize=9;italic=1;fontColor:#000000;" vertex="1" parent="1">
+        <mxCell id="legend" value="Status: ✅ Grün = Service + UI Complete (UC1 bis UC10) | 🟡 Gelb = Service fertig, UI teilweise (aktuell keiner) | ⬜ Weiß = Service fertig, UI TODO (aktuell keiner) | Testzahlen: siehe docs/architecture-overview.html" style="text;html=1;align=left;verticalAlign=top;fontSize=9;italic=1;fontColor:#000000;" vertex="1" parent="1">
           <mxGeometry x="70" y="700" width="730" height="60" as="geometry"/>
         </mxCell>
       </root>

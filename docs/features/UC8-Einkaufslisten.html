@@ -17,19 +17,19 @@
             <h1>UC8: Einkaufslisten generieren</h1>
             <div class="meta">
                 Use-Case <strong>8</strong> |
-                Status: <span class="status-badge done">✅ FERTIG (17/17 Tests GRÜN)</span>
+                Status: <span class="status-badge done">✅ FERTIG (Service 18 + SQLite 1 + UI 7 Tests GRÜN)</span>
             </div>
         </header>
 
         <section>
             <h2>📋 Übersicht</h2>
-            <p><strong>Beschreibung</strong>: On-demand Generierung von Einkaufslisten basierend auf Mindestbestandsgrenzen. Wenn Gesamtmenge eines Lebensmittels den Mindestbestand erreicht oder unterschreitet (<code><=</code>), wird es zur Einkaufsliste hinzugefügt.</p>
+            <p><strong>Beschreibung</strong>: On-demand Generierung von Einkaufslisten basierend auf Mindestbestandsgrenzen. Wenn die Gesamtmenge eines Lebensmittels seinen Mindestbestand erreicht oder unterschreitet (<code>&lt;=</code>), steht es auf der Einkaufsliste (<code>/einkaufsliste</code>) — auch dann, wenn keine Packung mehr da ist. Mindestbestand 0 heißt „nicht überwacht“.</p>
 
             <h3>Hauptziele</h3>
             <ul>
                 <li>Flache Liste mit einem Eintrag pro Lebensmittel (aggregiert)</li>
                 <li>On-demand Berechnung (keine Persistierung)</li>
-                <li>Trigger: Gesamtmenge <= MindestbestandMenge (aggregiert über alle Instanzen)</li>
+                <li>Trigger: Mindestbestand &gt; 0 und Gesamtmenge &lt;= MindestbestandMenge (aggregiert über alle Instanzen)</li>
                 <li>Sortierung nach Lebensmittel-Name</li>
             </ul>
 
@@ -44,18 +44,18 @@
             <table>
                 <tr>
                     <th>Entity</th>
+                    <th>Felder</th>
                     <th>Rolle</th>
-                    <th>Beziehung</th>
-                </tr>
-                <tr>
-                    <td>ProduktInstanz</td>
-                    <td>Quell-Entity für Aggregation</td>
-                    <td>Primary (gelesen, nicht persistiert)</td>
                 </tr>
                 <tr>
                     <td>LebensmittelKatalog</td>
-                    <td>Referenziertes Lebensmittel (Name, Einheit)</td>
-                    <td>Navigation Property</td>
+                    <td>Id, Name, Einheit, MindestbestandMenge (neu seit WP6, Standard 0)</td>
+                    <td>Ausgangspunkt der Liste</td>
+                </tr>
+                <tr>
+                    <td>ProduktInstanz</td>
+                    <td>LebensmittelKatalogId, Menge</td>
+                    <td>Wird je Lebensmittel summiert (gelesen, nicht persistiert)</td>
                 </tr>
             </table>
 
@@ -63,19 +63,20 @@
             <pre>
 EinkaufslistenEintragDto
 ├── LebensmittelKatalogId: int
-├── LebensmittelName: string (mit Fallback: "Lebensmittel #ID")
-├── AktuelleGesamtmenge: decimal (Sum über alle Instanzen)
-├── MindestbestandMenge: decimal (aus First-Instanz)
+├── LebensmittelName: string
+├── AktuelleGesamtmenge: decimal (Summe aller Packungen, ohne Packung 0)
+├── MindestbestandMenge: decimal (aus dem Lebensmittel-Katalog)
 ├── Fehlmenge: decimal (Mindestbestand - Gesamtmenge)
-└── Einheit: string (aus LebensmittelKatalog oder "")
+└── Einheit: string (aus LebensmittelKatalog)
             </pre>
 
             <h3>Wichtige Hinweise</h3>
             <ul>
-                <li><strong>Keine neue DB-Entity</strong>: Einkaufslistendata wird nicht persistiert</li>
-                <li><strong>Aggregation pro Lebensmittel</strong>: Alle ProduktInstanzen desselben LebensmittelKatalogId werden summiert</li>
-                <li><strong>Trigger: `<=` nicht `<`</strong>: Wenn Menge == Mindestbestand, ist das auch Unterschreitung</li>
-                <li><strong>Fallback-Handling</strong>: Wenn LebensmittelKatalog-Navigation null ist, wird "Lebensmittel #ID" verwendet</li>
+                <li><strong>Keine neue DB-Entity</strong>: Die Einkaufsliste wird nicht persistiert</li>
+                <li><strong>Mindestbestand am Lebensmittel</strong>: Migration <code>MindestbestandAmLebensmittel</code> entfernt die Spalte bei <code>ProduktInstanzen</code> und legt sie bei <code>LebensmittelKatalog</code> an. Alte Werte werden nicht übernommen, weil die App nie welche erfasst hat</li>
+                <li><strong>Trigger: <code>&lt;=</code> nicht <code>&lt;</code></strong>: Menge == Mindestbestand kommt auf die Liste (Fehlmenge 0). Das Badge auf <code>/verbrauchen</code> (UC6) vergleicht dagegen mit <code>&lt;</code>, passend zu seinem Text „unterschritten“</li>
+                <li><strong>Mindestbestand 0</strong>: Lebensmittel wird nicht überwacht, auch ohne Bestand</li>
+                <li><strong>Negative Werte</strong> lehnt <code>LebensmittelService</code> mit <code>ArgumentException</code> ab</li>
             </ul>
         </section>
 
@@ -84,27 +85,26 @@ EinkaufslistenEintragDto
 
             <h3>Hauptworkflow: Einkaufsliste generieren (On-Demand)</h3>
             <pre>
-1. Benutzer klickt "Einkaufsliste anzeigen"
-2. System ruft GetEinkaufslisteAsync() auf
-3. System aggregiert ProduktInstanzen pro LebensmittelKatalogId
-4. System prüft: Gesamtmenge <= Mindestbestand?
-5. System generiert DTO-Liste (ein Eintrag pro Lebensmittel)
-6. System sortiert alphabetisch nach LebensmittelName
-7. Benutzer sieht Einkaufsliste mit Fehlmengen
-8. → Keine Persistierung, kein "Abhaken"
+1. Benutzer pflegt den Mindestbestand im Lebensmittel-Formular (0 = nicht überwachen)
+2. Benutzer öffnet /einkaufsliste (Menü oder Kachel auf der Startseite)
+3. System lädt den Katalog, dann die Packungen (nacheinander, gleicher DbContext)
+4. System prüft je Lebensmittel: Mindestbestand > 0 und Gesamtmenge <= Mindestbestand?
+5. System sortiert nach LebensmittelName
+6. Benutzer sieht Bestand, Mindestbestand und Fehlmenge mit Einheit
+7. Reine Anzeige: keine Persistierung, kein "Abhaken". Gekauftes verschwindet,
+   sobald die neue Packung erfasst ist und der Bestand über dem Mindestbestand liegt
             </pre>
 
             <h3>Beispiel: Aggregation</h3>
             <pre>
-ProduktInstanzen:
-  - ID 1: Milch, Menge 500ml, Mindestbestand 1000ml
-  - ID 2: Milch, Menge 200ml, Mindestbestand 1000ml
+Lebensmittel: Milch, Mindestbestand 1000 ml
+Packungen:    500 ml, 200 ml
 
-Aggregation:
-  → Gesamtmenge = 500 + 200 = 700ml
-  → Mindestbestand = 1000ml
-  → 700 <= 1000? JA → In Einkaufsliste
-  → Fehlmenge = 1000 - 700 = 300ml
+  → Gesamtmenge = 700 ml
+  → 700 <= 1000? JA → auf der Einkaufsliste, Fehlmenge 300 ml
+
+Alle Packungen verbraucht:
+  → Gesamtmenge = 0 ml → Fehlmenge 1000 ml
             </pre>
         </section>
 
@@ -138,31 +138,38 @@ public class EinkaufslistenEintragDto
         </section>
 
         <section>
+            <h2>🎨 UI (WP6)</h2>
+            <h3>Seite <code>/einkaufsliste</code></h3>
+            <p>Datei: <code>src/App/Components/Pages/Dashboard/Einkaufsliste.razor</code>. Tabelle mit Lebensmittel, Bestand, Mindestbestand und Fehlmenge; Lade-, Leer- („Nichts einzukaufen. …“) und Fehlerzustand („Fehler beim Laden der Einkaufsliste: …“).</p>
+            <h3>Kachel auf der Startseite</h3>
+            <p>Anzahl der Einträge mit Link auf die Liste. Scheitert der Service, zeigt nur diese Kachel einen Fehlerhinweis.</p>
+            <h3>Mindestbestand pflegen</h3>
+            <p><code>LebensmittelForm</code> hat das Feld „Mindestbestand“ mit dem Hinweis „0 = nicht überwachen“; <code>LebensmittelDetail</code> zeigt den Wert oder „nicht überwacht“ an.</p>
+        </section>
+
+        <section>
             <h2>✅ Tests</h2>
 
-            <h3>Test Coverage (17 Tests)</h3>
+            <h3>Test Coverage</h3>
             <div class="checklist">
                 <ul>
-                    <li><input type="checkbox" checked> Empty & Null Repository Handling (2)</li>
-                    <li><input type="checkbox" checked> Boundary Cases: `<=` Trigger (3)</li>
-                    <li><input type="checkbox" checked> Aggregation: Multiple Instances pro Lebensmittel (3)</li>
-                    <li><input type="checkbox" checked> Mixed Scenarios: OK + Unterschritten (2)</li>
-                    <li><input type="checkbox" checked> Fehlmenge Berechnung & Sortierung (3)</li>
-                    <li><input type="checkbox" checked> Navigation Property & Fallbacks (3)</li>
-                    <li><input type="checkbox" checked> Edge Case: Mindestbestand=0 (1)</li>
+                    <li><input type="checkbox" checked> Leere Repositories und <code>null</code> (3)</li>
+                    <li><input type="checkbox" checked> Grenzen des <code>&lt;=</code>-Triggers (4)</li>
+                    <li><input type="checkbox" checked> Ohne Packung (2)</li>
+                    <li><input type="checkbox" checked> Mindestbestand 0, mit und ohne Packung (2)</li>
+                    <li><input type="checkbox" checked> Summe über mehrere Packungen (2)</li>
+                    <li><input type="checkbox" checked> Mapping, Fehlmenge, Auswahl, Sortierung, Packung ohne Katalogeintrag (5)</li>
                 </ul>
             </div>
-
-            <h3>Test-Datei & Statistik</h3>
-            <p>Location: <code>src/Tests/Unit/Services/EinkaufslistenServiceTests.cs</code></p>
-            <p>Tests: <strong>17/17 GRÜN</strong> ✅</p>
-            <p>Code-Coverage: Boundaries, Aggregation, Fallbacks, Sorting</p>
+            <p>Service: <code>src/Tests/Unit/Services/EinkaufslistenServiceTests.cs</code>, <strong>18 Tests</strong></p>
+            <p>SQLite: <code>src/Tests/Integration/EinkaufslistenSqliteTests.cs</code>, <strong>1 Test</strong> (nach dem Löschen der letzten Packung steht das Lebensmittel auf der Liste)</p>
+            <p>UI: <code>src/Tests/Ui/EinkaufslisteTests.cs</code>, <strong>7 Tests</strong> (Spalten, Werte mit Einheit, eine Zeile je Eintrag, keine Eingaben, Leer-, Fehler-, Ladezustand); die Kacheln prüft <code>HomeTests.cs</code> (11, gemeinsam mit UC7)</p>
 
             <h3>Kritische Boundary-Tests</h3>
             <ul>
-                <li><code>GetEinkaufslisteAsync_WithMengeGleichMindestbestand_ReturnsEintrag</code> — Verifiziert `<=` nicht `<`</li>
-                <li><code>GetEinkaufslisteAsync_WithMultipleInstanzenDesselbenLebensmittels_AggregiertGesamtmenge</code> — Verifiziert Summe über alle Instanzen</li>
-                <li><code>GetEinkaufslisteAsync_WithNullLebensmittelKatalog_UsesFallbackName</code> — Verifiziert Fallback bei null Navigation</li>
+                <li><code>GetEinkaufslisteAsync_WithMengeGleichMindestbestand_ReturnsEintragWithFehlmengeZero</code> — Verifiziert <code>&lt;=</code> nicht <code>&lt;</code></li>
+                <li><code>GetEinkaufslisteAsync_WithoutPackung_SetsFehlmengeToMindestbestand</code> — Verbrauchtes bleibt sichtbar</li>
+                <li><code>GetEinkaufslisteAsync_WithMindestbestandZeroWithoutPackung_ReturnsEmptyList</code> — 0 heißt nicht überwacht</li>
             </ul>
         </section>
 
@@ -171,18 +178,14 @@ public class EinkaufslistenEintragDto
 
             <h3>Abhängigkeiten (andere UCs)</h3>
             <ul>
-                <li>Abhängt von: <strong>UC1: Lebensmittel-Katalog</strong> (LebensmittelKatalog.Name, Einheit)</li>
-                <li>Abhängt von: <strong>UC10: ProduktInstanzen</strong> (Menge, MindestbestandMenge, Verfallsdatum)</li>
+                <li>Abhängt von: <strong>UC1: Lebensmittel-Katalog</strong> (Name, Einheit, MindestbestandMenge)</li>
+                <li>Abhängt von: <strong>UC10: ProduktInstanzen</strong> (Menge)</li>
             </ul>
-
-            <h3>Keine Abhängigkeiten von UC2</h3>
-            <p><strong>Bewusst unangetastet</strong>: UC2 (LagerbestandService) und dessen `GetEinkaufslistenEintraegeAsync()` bleiben unverändert. UC8 ist ein separater Service mit eigener Logik.</p>
 
             <h3>Externe Libraries</h3>
             <ul>
                 <li>System.Linq (✅ Vorhanden, für GroupBy + Filter)</li>
-                <li>xUnit (✅ Vorhanden, für Tests)</li>
-                <li>Moq (✅ Vorhanden, für Mock Repository)</li>
+                <li>xUnit, Moq, bUnit (✅ Vorhanden, für Tests)</li>
             </ul>
         </section>
 
@@ -191,23 +194,12 @@ public class EinkaufslistenEintragDto
 
             <div class="checklist">
                 <ul>
-                    <li><input type="checkbox" checked> Tests geschrieben (TDD Red Phase) — Commit 3bddb69</li>
-                    <li><input type="checkbox" checked> Review-Agent validiert Tests — ✅ APPROVED</li>
-                    <li><input type="checkbox" checked> Code implementiert (TDD Green Phase) — Commit d2392fa</li>
-                    <li><input type="checkbox" checked> Review-Agent validiert Code — ✅ APPROVED (17/17 Tests GRÜN)</li>
-                    <li><input type="checkbox" checked> UC2 Regression-Check — ✅ LagerbestandService 29/29 GRÜN</li>
-                    <li><input type="checkbox" checked> Dokumentation aktualisiert — Dieses Dokument + Architecture-Overview</li>
-                    <li><input type="checkbox"> Diagramme aktualisiert — In Progress (use-cases.drawio, sequence-uc8)</li>
-                    <li><input type="checkbox"> User Review & Approval — Pending</li>
-                    <li><input type="checkbox"> Merged zu Master — Pending</li>
+                    <li><input type="checkbox" checked> Service (TDD) — Commits <code>3bddb69</code> (rot), <code>d2392fa</code> (grün)</li>
+                    <li><input type="checkbox" checked> Mindestbestand ans Lebensmittel (TDD) — Commits <code>3591e3d</code> (rot), <code>0d87ce2</code> (grün)</li>
+                    <li><input type="checkbox" checked> UI (WP6) — Commits <code>6c9aed1</code> (Code), <code>3066d68</code> (Tests)</li>
+                    <li><input type="checkbox" checked> Dokumentation und Diagramme</li>
                 </ul>
             </div>
-
-            <p><strong>Test-Commits</strong>:
-                <code>3bddb69</code> (Tests rot),
-                <code>d2392fa</code> (Code grün + Review-Reports)
-            </p>
-            <p><strong>Aktueller Branch</strong>: `master` (auf UC8 Implementierung)</p>
         </section>
 
         <section>
@@ -215,8 +207,8 @@ public class EinkaufslistenEintragDto
 
             <h3>Sequenz-Diagramm</h3>
             <div class="diagram-placeholder">
-                📊 Sequenz: UI → EinkaufslistenService → Repository → LINQ Aggregation → DTO-Liste<br>
-                <small>(siehe: diagrams/sequence-uc8-einkaufslisten.drawio)</small>
+                📊 Sequenz: UI → EinkaufslistenService → Katalog- und Packungs-Repository → Aggregation → DTO-Liste<br>
+                <small>(siehe: <a href="../../diagrams/sequence-uc8-einkaufslisten.drawio">diagrams/sequence-uc8-einkaufslisten.drawio</a>)</small>
             </div>
 
             <h3>Use-Case-Diagramm</h3>
@@ -230,12 +222,9 @@ public class EinkaufslistenEintragDto
             <ul>
                 <li><strong>On-Demand, nicht persistiert</strong>: Einkaufsliste wird bei jedem Aufruf neu berechnet (keine DB-Performance-Überlegung, aber auch keine Konsistenz-Probleme)</li>
                 <li><strong>Flache Liste, ein Eintrag pro Lebensmittel</strong>: Mehrere ProduktInstanzen desselben Lebensmittels werden aggregiert → Übersicht</li>
-                <li><strong>Trigger `<=` nicht `<`</strong>: Wenn Menge exakt Mindestbestand erreicht, ist es bereits ein Unterschreitung (nicht erst darunter)</li>
-                <li><strong>Keine Abhaken-Logik</strong>: UC8 ist rein read-only. Gekaufte Waren werden später durch UC6 (VerbrauchAusbuchung) verwaltet</li>
+                <li><strong>Trigger <code>&lt;=</code> nicht <code>&lt;</code></strong>: Schon beim Erreichen des Mindestbestands steht das Lebensmittel auf der Liste</li>
+                <li><strong>Keine Abhaken-Logik</strong>: UC8 ist rein lesend. Neue Packungen werden im Lagerbestand erfasst</li>
             </ul>
-
-            <h3>Bekannte Einschränkung</h3>
-            <p><strong>Lebensmittel ohne Instanzen</strong>: Wenn ein Lebensmittel keine ProduktInstanzen hat (komplett verbraucht), kann es nicht auf der Einkaufsliste erscheinen, da Mindestbestand auf Instanzen lebt. Das ist eine akzeptierte Lücke der aktuellen Architektur.</p>
         </section>
 
         <section>
@@ -251,7 +240,7 @@ public class EinkaufslistenEintragDto
         </section>
 
         <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 0.9em;">
-            <p>FoodDatabase | UC8 | Einkaufslisten generieren | Session 2026-07-08</p>
+            <p>FoodDatabase | UC8 | Einkaufslisten generieren | Stand 2027-01-01</p>
             <p><a href="../architecture-overview.html">← Zurück zur Übersicht</a></p>
         </footer>
     </div>

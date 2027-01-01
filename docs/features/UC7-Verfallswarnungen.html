@@ -17,13 +17,13 @@
             <h1>UC7: Verfallsdatum-Warnungen</h1>
             <div class="meta">
                 Use-Case <strong>7</strong> |
-                Status: <span class="status-badge done">✅ FERTIG (19/19 Tests GRÜN)</span>
+                Status: <span class="status-badge done">✅ FERTIG (Service 23 + UI 10 Tests GRÜN)</span>
             </div>
         </header>
 
         <section>
             <h2>📋 Übersicht</h2>
-            <p><strong>Anforderung</strong>: Automatische Überwachung von Verfallsdaten mit Warnstufen-Anzeige. On-demand berechnet beim Öffnen der Warnliste — keine Persistierung, keine Benachrichtigungen (Phase 2+).</p>
+            <p><strong>Anforderung</strong>: Automatische Überwachung von Verfallsdaten mit Warnstufen-Anzeige. On-demand berechnet beim Öffnen der Warnliste (<code>/warnungen</code>) und der Startseite — keine Persistierung, keine Benachrichtigungen (Phase 2+).</p>
 
             <h3>Warnstufen</h3>
             <ul>
@@ -52,13 +52,18 @@
                 </tr>
                 <tr>
                     <td>ProduktInstanz</td>
-                    <td>Id, Verfallsdatum, Menge, LebensmittelKatalogId</td>
+                    <td>Id, Verfallsdatum, Menge, LebensmittelKatalogId, LagerortId</td>
                     <td>Quelle (existiert bereits)</td>
                 </tr>
                 <tr>
                     <td>LebensmittelKatalog</td>
                     <td>Id, Name, Einheit</td>
-                    <td>Referenz für Produktname</td>
+                    <td>Referenz für Produktname und Einheit</td>
+                </tr>
+                <tr>
+                    <td>Lagerort</td>
+                    <td>Id, Name</td>
+                    <td>Fundort der Packung (UC9)</td>
                 </tr>
             </table>
 
@@ -75,6 +80,9 @@ public class VerfallsdatumWarnungDto
 {
     public int ProduktInstanzId { get; set; }
     public string LebensmittelName { get; set; }
+    public decimal Menge { get; set; }
+    public string Einheit { get; set; }
+    public string LagerortName { get; set; }   // Fallback: "Lagerort #Id"
     public DateTime Verfallsdatum { get; set; }
     public int TageBisAblauf { get; set; }  // negativ = abgelaufen
     public VerfallsdatumStatus Status { get; set; }
@@ -134,13 +142,12 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
 
             <h3>Workflow: Warnliste anzeigen</h3>
             <pre>
-1. Benutzer öffnet "Warnungen"-Seite
-2. System ruft GetWarnungenAsync() auf (~millisekunden)
-3. Berechnung: Verfallsdatum - Heute für alle Produkte
-4. Filterung: nur BaldAblaufend + Abgelaufen
-5. Sortierung: Abgelaufene zuerst
-6. Anzeige: Liste mit Warnstufen-Farben
-7. Benutzer sieht sofort: "2 Produkte bald verfallen, 1 abgelaufen"
+1. Benutzer öffnet /warnungen (Menü "Warnungen" oder Kachel auf der Startseite)
+2. Seite zeigt "Lädt..." und ruft GetWarnungenAsync() auf
+3. Berechnung: Verfallsdatum - Heute für alle Packungen
+4. Filterung: nur BaldAblaufend + Abgelaufen, sortiert nach Verfallsdatum
+5. Tabelle: Lebensmittel, Menge + Einheit, Lagerort, Verfallsdatum (dd.MM.yyyy), Tage-Text, Badge
+6. Über der Tabelle führt ein Link auf /verbrauchen; die Zeilen haben keine Aktion
             </pre>
 
             <h3>Integration mit UC6</h3>
@@ -148,9 +155,22 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
         </section>
 
         <section>
+            <h2>🎨 UI (WP6)</h2>
+            <h3>Seite <code>/warnungen</code></h3>
+            <p>Datei: <code>src/App/Components/Pages/Dashboard/Warnungen.razor</code></p>
+            <ul>
+                <li>Badge rot „Abgelaufen“ bzw. gelb „Läuft bald ab“</li>
+                <li>Tage-Text aus <code>MhdTextFormatter.GetMhdText(TageBisAblauf)</code></li>
+                <li>Ladezustand, Leerzustand („Keine Warnungen. …“) und Fehlerzustand („Fehler beim Laden der Warnungen: …“)</li>
+            </ul>
+            <h3>Kachel auf der Startseite</h3>
+            <p><code>Home.razor</code> zeigt „x abgelaufen, y laufen bald ab“ (bei y = 1: „läuft“) mit Link auf <code>/warnungen</code>. Die Services werden nacheinander abgefragt, weil sie sich den <code>DbContext</code> des Circuits teilen. Scheitert der Warnungs-Service, zeigt nur diese Kachel einen Fehlerhinweis.</p>
+        </section>
+
+        <section>
             <h2>✅ Tests</h2>
 
-            <h3>Test-Übersicht (19 Tests)</h3>
+            <h3>Test-Übersicht</h3>
             <table>
                 <tr>
                     <th>Kategorie</th>
@@ -164,7 +184,17 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
                 </tr>
                 <tr>
                     <td>GetWarnungenAsync</td>
-                    <td>12</td>
+                    <td>16</td>
+                    <td>✅ GRÜN</td>
+                </tr>
+                <tr>
+                    <td>bUnit: WarnungenTests</td>
+                    <td>10</td>
+                    <td>✅ GRÜN</td>
+                </tr>
+                <tr>
+                    <td>bUnit: HomeTests (beide Kacheln, gemeinsam mit UC8)</td>
+                    <td>11</td>
                     <td>✅ GRÜN</td>
                 </tr>
             </table>
@@ -194,10 +224,20 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
                 <li>LebensmittelKatalog vorhanden → Name gemappt</li>
                 <li>LebensmittelKatalog null → Fallback "Lebensmittel #ID"</li>
                 <li>Vollständiger Mapping (Id, MHD, Status)</li>
+                <li>Menge, Einheit und Lagerortname gemappt (3 Tests)</li>
+                <li>Lagerort null → Fallback "Lagerort #ID"</li>
+            </ul>
+
+            <h3>WarnungenTests (bUnit)</h3>
+            <ul>
+                <li>Spaltenköpfe; Zeile mit Menge, Lagerort, Datum und Tage-Text; eine Zeile je Warnung</li>
+                <li>Badge passend zum Status (2 Fälle)</li>
+                <li>Link auf <code>/verbrauchen</code>, keine Zeilenaktion</li>
+                <li>Leer-, Fehler- und Ladezustand</li>
             </ul>
 
             <h3>Test-Datei</h3>
-            <p>Location: <code>src/Tests/Unit/Services/VerfallsdatumWarnungServiceTests.cs</code></p>
+            <p>Location: <code>src/Tests/Unit/Services/VerfallsdatumWarnungServiceTests.cs</code>, <code>src/Tests/Ui/WarnungenTests.cs</code>, <code>src/Tests/Ui/HomeTests.cs</code></p>
             <p>Stil: xUnit + Moq, `FixedTimeProvider` für maschinenunabhängige Datums-Tests</p>
         </section>
 
@@ -213,6 +253,14 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
 
             <h3>Unabhängigkeit</h3>
             <p>UC7 hat keine neuen Entities/Migrationen, daher keine Abhängigkeit zu DB-Schema-Änderungen.</p>
+        </section>
+
+        <section>
+            <h2>📐 Diagramme</h2>
+            <ul>
+                <li><a href="../../diagrams/sequence-uc7-verfallswarnungen.drawio">Sequenzdiagramm UC7</a></li>
+                <li><a href="../../requirements/use-cases.drawio">Use-Case-Diagramm</a></li>
+            </ul>
         </section>
 
         <section>
@@ -234,7 +282,7 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
         </section>
 
         <footer>
-            <p><small>Dokument: UC7-Verfallswarnungen.html | Aktualisiert: 2026-07-08 | Status: ✅ IMPLEMENTIERT</small></p>
+            <p><small>Dokument: UC7-Verfallswarnungen.html | Aktualisiert: 2027-01-01 | Status: ✅ IMPLEMENTIERT</small></p>
         </footer>
     </div>
 </body>

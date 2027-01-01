@@ -142,7 +142,7 @@ public interface IVerbrauchAusbuchangService
 
             <h3>VerbrauchListe.razor Komponente</h3>
             <p><strong>Route:</strong> <code>/verbrauchen</code> (Blazor Page)</p>
-            <p><strong>Beschreibung:</strong> Interaktive Tabelle mit allen Lebensmitteln im Bestand. Für jedes Lebensmittel zeigt die UI die Gesamtmenge an sowie einen Button zum Ausbuchen (FIFO nach Verfallsdatum). Bei unterschrittenem Mindestbestand wird ein gelbes Badge angezeigt.</p>
+            <p><strong>Beschreibung:</strong> Interaktive Tabelle mit allen Lebensmitteln im Bestand. Für jedes Lebensmittel zeigt die UI die Gesamtmenge an sowie einen Button zum Ausbuchen (FIFO nach Verfallsdatum). Bei unterschrittenem Mindestbestand wird ein gelbes Badge angezeigt. Der Mindestbestand steht am Lebensmittel (<code>LebensmittelKatalog.MindestbestandMenge</code>); das Badge erscheint bei Gesamtmenge &lt; Mindestbestand, bei Mindestbestand 0 („nicht überwacht“) nie.</p>
 
             <h4>Service-Abhängigkeiten (Dependency Injection)</h4>
             <ul>

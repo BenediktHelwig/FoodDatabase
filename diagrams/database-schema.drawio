@@ -16,7 +16,7 @@
                 <mxCell id="lebensmittel_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=4;spacingRight=4;rotatable=0;deletable=0;editable=0;connectable=0;strokeColor=#000000;" parent="entity_lebensmittel" vertex="1">
                     <mxGeometry y="52" width="200" height="8" as="geometry"/>
                 </mxCell>
-                <mxCell id="lebensmittel_attrs" value="PK Id: int&#10;Name: string&#10;Kategorie: string&#10;MindestbestandMenge: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_lebensmittel" vertex="1">
+                <mxCell id="lebensmittel_attrs" value="PK Id: int&#10;Name: string&#10;Kategorie: string&#10;MindestbestandMenge: decimal (0 = aus)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_lebensmittel" vertex="1">
                     <mxGeometry y="60" width="200" height="90" as="geometry"/>
                 </mxCell>
 
@@ -58,7 +58,7 @@
                 <mxCell id="produktinstanz_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=4;spacingRight=4;rotatable=0;deletable=0;editable=0;connectable=0;strokeColor=#ff0000;" parent="entity_produktinstanz" vertex="1">
                     <mxGeometry y="52" width="240" height="8" as="geometry"/>
                 </mxCell>
-                <mxCell id="produktinstanz_attrs" value="PK Id: int&#10;FK LebensmittelKatalogId: int&#10;Menge: decimal&#10;MindestbestandMenge: decimal&#10;Verfallsdatum: DateTime (ZENTRAL!)&#10;Einkaufsdatum: DateTime&#10;FK LagerortId: int (UC9, Restrict)&#10;ErstelltAm: DateTime" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_produktinstanz" vertex="1">
+                <mxCell id="produktinstanz_attrs" value="PK Id: int&#10;FK LebensmittelKatalogId: int&#10;Menge: decimal&#10;Verfallsdatum: DateTime (ZENTRAL!)&#10;Einkaufsdatum: DateTime&#10;FK LagerortId: int (UC9, Restrict)&#10;ErstelltAm: DateTime" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_produktinstanz" vertex="1">
                     <mxGeometry y="60" width="240" height="120" as="geometry"/>
                 </mxCell>
 
@@ -88,34 +88,6 @@
                 </mxCell>
                 <mxCell id="rezeptzutat_attrs" value="PK Id: int&#10;FK RezeptId: int (ON DELETE CASCADE)&#10;FK LebensmittelId: int (ON DELETE RESTRICT)&#10;Menge: double (0.01-10000)&#10;Einheit: string (g|ml|Stück|TL|EL|Tasse|Prise)&#10;Notizen: string (optional)&#10;Position: int (für Ordering)&#10;CreatedAt: DateTime" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_rezeptzutat" vertex="1">
                     <mxGeometry y="60" width="240" height="120" as="geometry"/>
-                </mxCell>
-
-                <!-- Einkaufsliste Entity -->
-                <mxCell id="entity_einkaufsliste" value="" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;collapsed=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
-                    <mxGeometry x="650" y="330" width="220" height="140" as="geometry"/>
-                </mxCell>
-                <mxCell id="einkaufsliste_title" value="Einkaufsliste" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=bold;" parent="entity_einkaufsliste" vertex="1">
-                    <mxGeometry y="26" width="220" height="26" as="geometry"/>
-                </mxCell>
-                <mxCell id="einkaufsliste_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=4;spacingRight=4;rotatable=0;deletable=0;editable=0;connectable=0;strokeColor=#000000;" parent="entity_einkaufsliste" vertex="1">
-                    <mxGeometry y="52" width="220" height="8" as="geometry"/>
-                </mxCell>
-                <mxCell id="einkaufsliste_attrs" value="PK Id: int&#10;Name: string&#10;Status: string&#10;ErstelltAm: DateTime&#10;Einträge: ICollection" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_einkaufsliste" vertex="1">
-                    <mxGeometry y="60" width="220" height="80" as="geometry"/>
-                </mxCell>
-
-                <!-- VerfallsdatumWarnung Entity -->
-                <mxCell id="entity_verfallwarnung" value="" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;collapsed=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
-                    <mxGeometry x="650" y="550" width="240" height="150" as="geometry"/>
-                </mxCell>
-                <mxCell id="verfallwarnung_title" value="VerfallsdatumWarnung" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=bold;" parent="entity_verfallwarnung" vertex="1">
-                    <mxGeometry y="26" width="240" height="26" as="geometry"/>
-                </mxCell>
-                <mxCell id="verfallwarnung_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=4;spacingRight=4;rotatable=0;deletable=0;editable=0;connectable=0;strokeColor=#000000;" parent="entity_verfallwarnung" vertex="1">
-                    <mxGeometry y="52" width="240" height="8" as="geometry"/>
-                </mxCell>
-                <mxCell id="verfallwarnung_attrs" value="PK Id: int&#10;FK ProduktInstanzId: int&#10;Status: WarningStatus&#10;TageVerbleibend: int&#10;LastCheckedAt: DateTime" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" parent="entity_verfallwarnung" vertex="1">
-                    <mxGeometry y="60" width="240" height="90" as="geometry"/>
                 </mxCell>
 
                 <!-- Relationships -->
@@ -190,21 +162,6 @@
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="label_rel5" value="N:1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=bold;" parent="rel_lebensmittel_rezeptzutat" vertex="1">
-                    <mxGeometry relative="1" as="geometry">
-                        <mxPoint as="offset" x="0" y="-10"/>
-                    </mxGeometry>
-                </mxCell>
-
-                <!-- ProduktInstanz -> VerfallsdatumWarnung (1:1) -->
-                <mxCell id="rel_produkt_verfallwarnung" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;" parent="1" source="produktinstanz_attrs" target="verfallwarnung_attrs" edge="1">
-                    <mxGeometry relative="1" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="600" y="625"/>
-                            <mxPoint x="650" y="625"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="label_rel6" value="1:1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=bold;" parent="rel_produkt_verfallwarnung" vertex="1">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint as="offset" x="0" y="-10"/>
                     </mxGeometry>
