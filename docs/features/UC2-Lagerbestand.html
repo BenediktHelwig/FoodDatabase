@@ -163,16 +163,16 @@ instanz.Menge = 300g  // GEÄNDERT
             <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
                 <h4>1. GetGesamtmengeAsync(lebensmittelKatalogId: int)</h4>
                 <p><strong>Rückgabe:</strong> decimal</p>
-                <p><strong>Beschreibung:</strong> Summiert die Menge aller ProduktInstanzen für ein Lebensmittel auf.</p>
-                <p><strong>Test-Coverage:</strong> 4 Tests (valid ID, no instanzen, different IDs, null result)</p>
+                <p><strong>Beschreibung:</strong> Summiert die Menge aller nicht abgelaufenen ProduktInstanzen für ein Lebensmittel auf (<code>ProduktInstanz.IstAbgelaufen</code>, MHD heute zählt noch).</p>
+                <p><strong>Test-Coverage:</strong> 6 Tests (valid ID, no instanzen, different IDs, null result, abgelaufene zählen nicht, nur abgelaufene = 0)</p>
                 <pre>var total = await service.GetGesamtmengeAsync(1); // z.B. 1000g</pre>
             </div>
 
             <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #2196F3; margin: 10px 0;">
                 <h4>2. CheckMindestbestandUnterschrittenAsync(lebensmittelKatalogId: int)</h4>
                 <p><strong>Rückgabe:</strong> bool</p>
-                <p><strong>Beschreibung:</strong> Prüft, ob die Gesamtmenge unter dem Mindestbestand des Lebensmittels liegt. Mindestbestand 0 oder unbekannte Id ergeben <code>false</code>; ohne Packung und mit Mindestbestand &gt; 0 <code>true</code>.</p>
-                <p><strong>Test-Coverage:</strong> 7 Tests (under, above, equal, ohne Packung mit und ohne Mindestbestand, Mindestbestand 0, unbekannte Id)</p>
+                <p><strong>Beschreibung:</strong> Prüft, ob die Gesamtmenge der nicht abgelaufenen Packungen unter dem Mindestbestand des Lebensmittels liegt. Mindestbestand 0 oder unbekannte Id ergeben <code>false</code>; ohne Packung und mit Mindestbestand &gt; 0 <code>true</code>.</p>
+                <p><strong>Test-Coverage:</strong> 8 Tests (under, above, equal, ohne Packung mit und ohne Mindestbestand, Mindestbestand 0, unbekannte Id, nur abgelaufene Packungen)</p>
                 <pre>bool isLow = await service.CheckMindestbestandUnterschrittenAsync(1); // true wenn &lt; Mindestbestand</pre>
             </div>
 
@@ -240,7 +240,7 @@ instanz.Menge = 300g  // GEÄNDERT
             <div style="background-color: #f3e5f5; padding: 15px; border-left: 4px solid #9c27b0; margin: 10px 0;">
                 <h4>CheckMindestbestandUnterschrittenAsync-Logik:</h4>
                 <pre>// Pseudocode
-gesamtmenge = Sum(alle ProduktInstanzen für LebensmittelKatalogId)
+gesamtmenge = Sum(nicht abgelaufene ProduktInstanzen für LebensmittelKatalogId)
 mindestbestand = LebensmittelKatalog(Id).MindestbestandMenge
 
 if (Lebensmittel unbekannt || mindestbestand == 0) return false;  // nicht überwacht
@@ -284,7 +284,7 @@ else return false;                               // Okay</pre>
                 <ul>
                     <li><strong>Tabellen-Darstellung</strong>: Alle Produktinstanzen mit Lebensmittel-Name, Menge, Verfallsdatum, Lagerort, Einkaufdatum</li>
                     <li><strong>FIFO-Sortierung</strong>: Verfallsdatum aufsteigend (älteste zuerst) — aufgerufen durch Service: <code>GetNachVerfallsdatumSortiertAsync()</code></li>
-                    <li><strong>Abgelaufen-Highlighting</strong>: Zeilen mit Verfallsdatum < heute werden rot markiert (CSS-Klasse: <code>table-danger</code>)</li>
+                    <li><strong>Abgelaufen-Highlighting</strong>: Abgelaufene Zeilen (<code>IstAbgelaufen</code>: Verfallsdatum vor heute) werden rot markiert (CSS-Klasse: <code>table-danger</code>)</li>
                     <li><strong>Lagerort-Display</strong>: Zeigt <code>Lagerort.Name</code> des UC9-Lagerorts; der Lagerort-Filter listet alle aktiven Lagerorte aus <code>GetAlleLagerorte</code></li>
                     <li><strong>Aktions-Buttons</strong>:
                         <ul>
@@ -501,23 +501,25 @@ Benutzer-Flow:
         </section>
 
         <section>
-            <h2>✅ Tests (33 Service + 42 UI = 75 Tests - All Green)</h2>
+            <h2>✅ Tests (36 Service + 42 UI = 78 Tests - All Green)</h2>
 
             <h3>Test-Datei: LagerbestandServiceTests.cs</h3>
             <p><strong>Framework:</strong> xUnit + Moq | <strong>Status:</strong> ✅ ALL PASSING</p>
 
             <div style="background-color: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 1: GetGesamtmengeAsync (4 Tests)</h4>
+                <h4>Method 1: GetGesamtmengeAsync (6 Tests)</h4>
                 <ol>
                     <li>✅ GetGesamtmengeAsync_WithValidLebensmittelId_ShouldSumAllMengen</li>
                     <li>✅ GetGesamtmengeAsync_WithNoInstanzen_ShouldReturnZero</li>
                     <li>✅ GetGesamtmengeAsync_WithDifferentLebensmittelIds_ShouldFilterCorrectly</li>
                     <li>✅ GetGesamtmengeAsync_WithNullResult_ShouldReturnZero</li>
+                    <li>✅ GetGesamtmengeAsync_WithExpiredInstanzen_ShouldCountOnlyUsable</li>
+                    <li>✅ GetGesamtmengeAsync_WithOnlyExpiredInstanzen_ShouldReturnZero</li>
                 </ol>
             </div>
 
             <div style="background-color: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #4CAF50;">
-                <h4>Method 2: CheckMindestbestandUnterschrittenAsync (7 Tests)</h4>
+                <h4>Method 2: CheckMindestbestandUnterschrittenAsync (8 Tests)</h4>
                 <ol>
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WhenUnderMindestand_ShouldReturnTrue</li>
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WhenAboveMindestand_ShouldReturnFalse</li>
@@ -526,6 +528,7 @@ Benutzer-Flow:
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WithNoInstanzenAndMindestbestandZero_ShouldReturnFalse</li>
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WithInstanzenAndMindestbestandZero_ShouldReturnFalse</li>
                     <li>✅ CheckMindestbestandUnterschrittenAsync_WithUnknownId_ShouldReturnFalse</li>
+                    <li>✅ CheckMindestbestandUnterschrittenAsync_WithOnlyExpiredInstanzen_ShouldReturnTrue</li>
                 </ol>
             </div>
 
@@ -589,12 +592,12 @@ Benutzer-Flow:
                 </tr>
                 <tr>
                     <td style="padding: 10px; border: 1px solid #ddd;">GetGesamtmengeAsync</td>
-                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">4</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">6</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
                 </tr>
                 <tr style="background-color: #f9f9f9;">
                     <td style="padding: 10px; border: 1px solid #ddd;">CheckMindestbestandUnterschrittenAsync</td>
-                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">7</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">8</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ PASS</td>
                 </tr>
                 <tr style="background-color: #f9f9f9;">
@@ -624,7 +627,7 @@ Benutzer-Flow:
                 </tr>
                 <tr style="background-color: #d4edda; font-weight: bold;">
                     <td style="padding: 10px; border: 1px solid #ddd;">SERVICE SUBTOTAL</td>
-                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">33</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">36</td>
                     <td style="padding: 10px; border: 1px solid #ddd; color: #28a745;">✅ ALL PASS</td>
                 </tr>
             </table>
@@ -813,7 +816,7 @@ Benutzer-Flow:
                 </tr>
                 <tr style="background-color: #c8e6c9; font-weight: bold;">
                     <td style="padding: 10px; border: 1px solid #ddd;" colspan="2"><strong>UC2 GRAND TOTAL (Service + UI)</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; color: #28a745; font-weight: bold;">75/75 ✅ ALL PASS</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; color: #28a745; font-weight: bold;">78/78 ✅ ALL PASS</td>
                 </tr>
             </table>
 
@@ -821,7 +824,7 @@ Benutzer-Flow:
             <ul>
                 <li><strong>Pfad:</strong> <code>src/Tests/Unit/Services/LagerbestandServiceTests.cs</code></li>
                 <li><strong>Framework:</strong> xUnit 2.x + Moq 4.x</li>
-                <li><strong>Test Count:</strong> 33 Tests (29 Fact + 2 Theory mit 4 Fällen; IRepository für Packungen und Katalog gemockt)</li>
+                <li><strong>Test Count:</strong> 36 Tests (32 Fact + 2 Theory mit 4 Fällen; IRepository für Packungen und Katalog gemockt)</li>
                 <li><strong>Coverage:</strong> 100% für ILagerbestandService Methoden</li>
                 <li><strong>Mocking:</strong> IRepository&lt;ProduktInstanz&gt; und IRepository&lt;LebensmittelKatalog&gt; gemockt</li>
                 <li><strong>Status:</strong> ✅ ALL TESTS PASSING</li>
@@ -1006,7 +1009,7 @@ src/App/Models/ProduktInstanz.cs
 └── Navigation: LebensmittelKatalog
 
 src/Tests/Unit/Services/LagerbestandServiceTests.cs
-└── 33 Unit Tests (xUnit + Moq)
+└── 36 Unit Tests (xUnit + Moq)
             </pre>
         </section>
 
@@ -1060,7 +1063,7 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                     <tr style="background-color: #d4edda;">
                         <td style="padding: 10px; border: 1px solid #ddd;"><strong>Service Tests</strong></td>
                         <td style="padding: 10px; border: 1px solid #ddd;">UC2</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">✅ PASS (33/33)</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">✅ PASS (36/36)</td>
                         <td style="padding: 10px; border: 1px solid #ddd;">LagerbestandService: 100% Coverage</td>
                     </tr>
                     <tr>
@@ -1102,14 +1105,14 @@ src/Tests/Unit/Services/LagerbestandServiceTests.cs
                     <tr style="background-color: #e8f5e9;">
                         <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;"><strong>GRAND TOTAL</strong></td>
                         <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">UC2 + WP4</td>
-                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">✅ 75/75 PASS</td>
-                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Service (33) + UI (42)</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">✅ 78/78 PASS</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Service (36) + UI (42)</td>
                     </tr>
                 </table>
 
                 <h4 style="margin-top: 20px;">Implementierungs-Timeline:</h4>
                 <ol>
-                    <li>✅ <strong>UC2 Phase</strong>: LagerbestandService + 33 Service-Tests (100% grün)</li>
+                    <li>✅ <strong>UC2 Phase</strong>: LagerbestandService + 36 Service-Tests (100% grün)</li>
                     <li>✅ <strong>WP4 Phase</strong>: UI-Komponenten (LagerbestandBearbeiten, ProduktInstanzForm) + 42 bUnit-Tests (100% grün)</li>
                     <li>✅ <strong>Dokumentation</strong>: 4-Teil-Check (Code + Feature-HTML + Architecture-Overview + Diagramme)</li>
                 </ol>

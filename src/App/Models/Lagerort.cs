@@ -26,8 +26,8 @@ namespace FoodDatabase.App.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
-        /// Soft-Delete Flag: Lagerorte werden nicht gelöscht, nur archiviert.
-        /// Dies erhält das Audit-Trail und erlaubt historische Abfragen.
+        /// Blendet den Lagerort aus Auswahllisten aus und sperrt ihn für neue Zuordnungen.
+        /// Die App setzt das Flag derzeit nirgends: Gelöschte Lagerorte werden endgültig entfernt.
         /// </summary>
         public bool IsArchived { get; set; } = false;
     }

@@ -17,13 +17,13 @@
             <h1>UC8: Einkaufslisten generieren</h1>
             <div class="meta">
                 Use-Case <strong>8</strong> |
-                Status: <span class="status-badge done">✅ FERTIG (Service 18 + SQLite 1 + UI 7 Tests GRÜN)</span>
+                Status: <span class="status-badge done">✅ FERTIG (Service 20 + SQLite 1 + UI 7 Tests GRÜN)</span>
             </div>
         </header>
 
         <section>
             <h2>📋 Übersicht</h2>
-            <p><strong>Beschreibung</strong>: On-demand Generierung von Einkaufslisten basierend auf Mindestbestandsgrenzen. Wenn die Gesamtmenge eines Lebensmittels seinen Mindestbestand erreicht oder unterschreitet (<code>&lt;=</code>), steht es auf der Einkaufsliste (<code>/einkaufsliste</code>) — auch dann, wenn keine Packung mehr da ist. Mindestbestand 0 heißt „nicht überwacht“.</p>
+            <p><strong>Beschreibung</strong>: On-demand Generierung von Einkaufslisten basierend auf Mindestbestandsgrenzen. Wenn die Gesamtmenge eines Lebensmittels seinen Mindestbestand erreicht oder unterschreitet (<code>&lt;=</code>), steht es auf der Einkaufsliste (<code>/einkaufsliste</code>) — auch dann, wenn keine Packung mehr da ist. Abgelaufene Packungen zählen wie verbraucht nicht mit. Mindestbestand 0 heißt „nicht überwacht“.</p>
 
             <h3>Hauptziele</h3>
             <ul>
@@ -54,8 +54,8 @@
                 </tr>
                 <tr>
                     <td>ProduktInstanz</td>
-                    <td>LebensmittelKatalogId, Menge</td>
-                    <td>Wird je Lebensmittel summiert (gelesen, nicht persistiert)</td>
+                    <td>LebensmittelKatalogId, Menge, Verfallsdatum</td>
+                    <td>Nicht abgelaufene Packungen werden je Lebensmittel summiert (gelesen, nicht persistiert)</td>
                 </tr>
             </table>
 
@@ -64,7 +64,7 @@
 EinkaufslistenEintragDto
 ├── LebensmittelKatalogId: int
 ├── LebensmittelName: string
-├── AktuelleGesamtmenge: decimal (Summe aller Packungen, ohne Packung 0)
+├── AktuelleGesamtmenge: decimal (Summe der nicht abgelaufenen Packungen, ohne solche 0)
 ├── MindestbestandMenge: decimal (aus dem Lebensmittel-Katalog)
 ├── Fehlmenge: decimal (Mindestbestand - Gesamtmenge)
 └── Einheit: string (aus LebensmittelKatalog)
@@ -88,7 +88,7 @@ EinkaufslistenEintragDto
 1. Benutzer pflegt den Mindestbestand im Lebensmittel-Formular (0 = nicht überwachen)
 2. Benutzer öffnet /einkaufsliste (Menü oder Kachel auf der Startseite)
 3. System lädt den Katalog, dann die Packungen (nacheinander, gleicher DbContext)
-4. System prüft je Lebensmittel: Mindestbestand > 0 und Gesamtmenge <= Mindestbestand?
+4. System überspringt abgelaufene Packungen und prüft je Lebensmittel: Mindestbestand > 0 und Gesamtmenge <= Mindestbestand?
 5. System sortiert nach LebensmittelName
 6. Benutzer sieht Bestand, Mindestbestand und Fehlmenge mit Einheit
 7. Reine Anzeige: keine Persistierung, kein "Abhaken". Gekauftes verschwindet,
@@ -159,9 +159,10 @@ public class EinkaufslistenEintragDto
                     <li><input type="checkbox" checked> Mindestbestand 0, mit und ohne Packung (2)</li>
                     <li><input type="checkbox" checked> Summe über mehrere Packungen (2)</li>
                     <li><input type="checkbox" checked> Mapping, Fehlmenge, Auswahl, Sortierung, Packung ohne Katalogeintrag (5)</li>
+                    <li><input type="checkbox" checked> Abgelaufene Packungen zählen nicht: nur abgelaufene, gemischt mit MHD heute (2)</li>
                 </ul>
             </div>
-            <p>Service: <code>src/Tests/Unit/Services/EinkaufslistenServiceTests.cs</code>, <strong>18 Tests</strong></p>
+            <p>Service: <code>src/Tests/Unit/Services/EinkaufslistenServiceTests.cs</code>, <strong>20 Tests</strong></p>
             <p>SQLite: <code>src/Tests/Integration/EinkaufslistenSqliteTests.cs</code>, <strong>1 Test</strong> (nach dem Löschen der letzten Packung steht das Lebensmittel auf der Liste)</p>
             <p>UI: <code>src/Tests/Ui/EinkaufslisteTests.cs</code>, <strong>7 Tests</strong> (Spalten, Werte mit Einheit, eine Zeile je Eintrag, keine Eingaben, Leer-, Fehler-, Ladezustand); die Kacheln prüft <code>HomeTests.cs</code> (11, gemeinsam mit UC7)</p>
 

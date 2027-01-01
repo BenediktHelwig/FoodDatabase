@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="draw.io" modified="2026-06-25" agent="Claude Code" version="1.0">
     <diagram id="sequence_uc9" name="UC9 – Dynamische Lagerorte Management">
-        <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1400" background="#ffffff" math="0" shadow="0">
+        <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="2300" background="#ffffff" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -312,6 +312,180 @@
                 <!-- Szenario 3: Result -->
                 <mxCell id="scenario3_result" value="✅ Resultat: Lagerort in DB angelegt, Benutzer zur Liste (/lagerorte) navigiert" style="text;html=1;strokeColor=none;fillColor=#c8e6c9;align=left;verticalAlign=top;fontStyle=italic;fontSize=10;" parent="1" vertex="1">
                     <mxGeometry x="50" y="1280" width="700" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="s4-title" value="SZENARIO 4: Lagerort umbenennen (/lagerorte/{id}/bearbeiten)" style="text;html=1;strokeColor=none;fillColor=#c8e6c9;align=left;verticalAlign=top;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="1340" width="700" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="s4-lane0" value="User" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="1380" width="90" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s4-line0" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="65" y="1420" as="sourcePoint"/>
+                        <mxPoint x="65" y="1640" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-lane1" value="LagerortForm.razor" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="135" y="1380" width="130" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s4-line1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="1420" as="sourcePoint"/>
+                        <mxPoint x="200" y="1640" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-lane2" value="LagerortService" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="1380" width="130" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s4-line2" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="1420" as="sourcePoint"/>
+                        <mxPoint x="370" y="1640" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-lane3" value="SQLite DB" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="645" y="1380" width="130" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s4-line3" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="710" y="1420" as="sourcePoint"/>
+                        <mxPoint x="710" y="1640" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-msg1" value="1: „Speichern“" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="65" y="1450" as="sourcePoint"/>
+                        <mxPoint x="200" y="1450" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-msg2" value="2: RenameAsync(id, neuerName)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="1480" as="sourcePoint"/>
+                        <mxPoint x="370" y="1480" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-msg3" value="3: Validieren, normalisieren, Id suchen" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="1510" as="sourcePoint"/>
+                        <mxPoint x="710" y="1510" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-msg4" value="4: Name schon vergeben? (auch archiviert)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="1545" as="sourcePoint"/>
+                        <mxPoint x="710" y="1545" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-msg5" value="5: UPDATE Lagerorte (erst nach allen Prüfungen)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="1580" as="sourcePoint"/>
+                        <mxPoint x="710" y="1580" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-msg6" value="6: NavigateTo(&quot;/lagerorte&quot;)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="1615" as="sourcePoint"/>
+                        <mxPoint x="65" y="1615" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s4-note" value="Fehler: ungültiger oder vergebener Name → ArgumentException, unbekannte Id → KeyNotFoundException; Meldung im Formular, „Speichern“ bleibt klickbar." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="1650" width="700" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="s5-title" value="SZENARIO 5: Lagerort löschen (/lagerorte)" style="text;html=1;strokeColor=none;fillColor=#c8e6c9;align=left;verticalAlign=top;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="1700" width="700" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="s5-lane0" value="User" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="20" y="1740" width="90" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s5-line0" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="65" y="1780" as="sourcePoint"/>
+                        <mxPoint x="65" y="2130" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-lane1" value="LagerortListe.razor" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="135" y="1740" width="130" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s5-line1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="1780" as="sourcePoint"/>
+                        <mxPoint x="200" y="2130" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-lane2" value="LagerortService" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="305" y="1740" width="130" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s5-line2" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="1780" as="sourcePoint"/>
+                        <mxPoint x="370" y="2130" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-lane3" value="SQLite DB" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="645" y="1740" width="130" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="s5-line3" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="710" y="1780" as="sourcePoint"/>
+                        <mxPoint x="710" y="2130" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg1" value="1: „Löschen“" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="65" y="1810" as="sourcePoint"/>
+                        <mxPoint x="200" y="1810" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg2" value="2: GetAnzahlPackungenAsync(id)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="1840" as="sourcePoint"/>
+                        <mxPoint x="370" y="1840" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg3" value="3: COUNT Packungen (auch abgelaufene)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="1870" as="sourcePoint"/>
+                        <mxPoint x="710" y="1870" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg4" value="4: Dialog: leer / Ziel wählen / kein Ziel vorhanden" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="1910" as="sourcePoint"/>
+                        <mxPoint x="65" y="1910" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg5" value="5: bestätigt (ggf. mit neuem Lagerort)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="65" y="1950" as="sourcePoint"/>
+                        <mxPoint x="200" y="1950" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg6" value="6: DeleteAsync(id, zielLagerortId)" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="1990" as="sourcePoint"/>
+                        <mxPoint x="370" y="1990" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg7" value="7: Ziel und Bestand prüfen" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="2030" as="sourcePoint"/>
+                        <mxPoint x="710" y="2030" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg8" value="8: SaveChangesAsync: UPDATE LagerortId + DELETE Lagerort" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="370" y="2070" as="sourcePoint"/>
+                        <mxPoint x="710" y="2070" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-msg9" value="9: Liste neu laden" style="html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontSize=9;verticalAlign=bottom;labelBackgroundColor=#ffffff;endArrow=open;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200" y="2110" as="sourcePoint"/>
+                        <mxPoint x="65" y="2110" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s5-note" value="Belegt ohne Ziel sowie Ziel gleich Quelle, unbekannt oder archiviert → ArgumentException, nichts ändert sich. Ohne anderen Lagerort gibt es nur den Link auf /lagerorte/neu." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="2150" width="700" height="40" as="geometry"/>
                 </mxCell>
             </root>
         </mxGraphModel>

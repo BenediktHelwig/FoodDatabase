@@ -62,7 +62,7 @@
                 <tr>
                     <td>Lagerort</td>
                     <td>Speicherort (UC9-Entity, Lagerorte entstehen beim Anlegen von Packungen)</td>
-                    <td>Foreign Key (N..1): ProduktInstanz.LagerortId → Lagerort.Id, Restrict (ein Lagerort mit Packungen ist nicht löschbar)</td>
+                    <td>Foreign Key (N..1): ProduktInstanz.LagerortId → Lagerort.Id, Restrict (die Datenbank löscht keinen Lagerort mit Packungen; <code>ILagerortService.DeleteAsync</code> lagert sie vorher um, UC9)</td>
                 </tr>
             </table>
 
@@ -452,7 +452,7 @@ Färbung: Zeile mit Klasse table-danger, wenn (Verfallsdatum &lt; DateTime.Today
                 </tr>
                 <tr>
                     <td>Datenbank</td>
-                    <td>FK mit <code>OnDelete(Restrict)</code>: Eine Packung mit unbekannter <code>LagerortId</code> scheitert beim Speichern, ein Lagerort mit Packungen lässt sich nicht löschen. Die Navigation <code>ProduktInstanz.Lagerort</code> wird per <code>AutoInclude()</code> geladen und liefert <code>Lagerort.Name</code> für Tabelle, Filter und Lebensmittel-Detail.</td>
+                    <td>FK mit <code>OnDelete(Restrict)</code>: Eine Packung mit unbekannter <code>LagerortId</code> scheitert beim Speichern, ein belegter Lagerort lässt sich auf Datenbankebene nicht löschen (<code>ILagerortService.DeleteAsync</code> lagert die Packungen vorher um, UC9). Die Navigation <code>ProduktInstanz.Lagerort</code> wird per <code>AutoInclude()</code> geladen und liefert <code>Lagerort.Name</code> für Tabelle, Filter und Lebensmittel-Detail.</td>
                 </tr>
                 <tr>
                     <td>Filter auf <code>/lagerbestand</code></td>
