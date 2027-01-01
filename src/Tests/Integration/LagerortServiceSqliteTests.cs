@@ -161,6 +161,41 @@ namespace FoodDatabase.Tests.Integration
             await Assert.ThrowsAsync<ArgumentException>(() => service.RenameAsync(kellerId, "ölkeller"));
         }
 
+        private async Task LoescheExternAsync(int lagerortId)
+        {
+            using FoodDatabaseContext context = new FoodDatabaseContext(_dbContextOptions);
+            context.Lagerorte.Remove(await context.Lagerorte.SingleAsync(l => l.Id == lagerortId));
+            await context.SaveChangesAsync();
+        }
+
+        [Fact]
+        public async Task DeleteAsync_WithExternGeloeschtemZiel_ShouldThrowArgumentException()
+        {
+            // Arrange: Der Circuit hat das Ziel schon geladen, ein zweiter Tab löscht es danach.
+            (int kellerId, int speicherId) = await LegeBelegtenKellerAnAsync();
+            using FoodDatabaseContext circuitContext = new FoodDatabaseContext(_dbContextOptions);
+            LagerortService service = new LagerortService(circuitContext);
+            await service.GetAlleLagerorte();
+            await LoescheExternAsync(speicherId);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(() => service.DeleteAsync(kellerId, speicherId));
+        }
+
+        [Fact]
+        public async Task RenameAsync_WithExternGeloeschtemLagerort_ShouldThrowKeyNotFoundException()
+        {
+            // Arrange
+            (_, int speicherId) = await LegeBelegtenKellerAnAsync();
+            using FoodDatabaseContext circuitContext = new FoodDatabaseContext(_dbContextOptions);
+            LagerortService service = new LagerortService(circuitContext);
+            await service.GetAlleLagerorte();
+            await LoescheExternAsync(speicherId);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => service.RenameAsync(speicherId, "Vorratsraum"));
+        }
+
         public void Dispose()
         {
             _connection.Dispose();
