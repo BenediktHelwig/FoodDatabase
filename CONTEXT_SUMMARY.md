@@ -1,23 +1,21 @@
 # FoodDatabase – Entwicklungs-Status & Kontext
 
-**Datum**: 2026-12-31  
+**Datum**: 2027-01-01  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `chore/aufraeumen-teil2` (PR offen zur Abnahme) · PR #23 (Altlasten aufräumen) ist gemergt
+**Aktueller Branch**: `feat/wp6-dashboard` (PR offen zur Abnahme) · PR #24 (Aufräumen Teil 2) ist gemergt
 
 ---
 
 ## ⏭️ NÄCHSTE SCHRITTE (in dieser Reihenfolge)
 
-Offen zur Abnahme: **PR Aufräumen Teil 2** (`chore/aufraeumen-teil2`). **Nach dem Merge: lokale `fooddatabase.db` mit `dotnet ef database update --project src/App` aktualisieren** (Migrationen `NaehrwertEinsZuEins` und `NaehrwertOptional`, letztere ändert nur den Snapshot). Die Liste der Überträge ist damit leer.
+Offen zur Abnahme: **PR WP6 Dashboard** (`feat/wp6-dashboard`). **Nach dem Merge: lokale `fooddatabase.db` mit `dotnet ef database update --project src/App` aktualisieren** (Migration `MindestbestandAmLebensmittel`, falls noch offen auch `NaehrwertEinsZuEins` und `NaehrwertOptional`). Ohne sie scheitert jeder Zugriff auf Lebensmittel, weil die Spalte fehlt.
 
-**Korrektur zur Roadmap-Bezeichnung**: Bis 19.09.2026 stand hier „WP4 UC4". Laut `UI-PHASE-PLAN.md:156` besteht WP4 nur aus UC2/6/9/10 – **WP4 ist damit fertig**. UC4 gehört zu **WP5** (`UI-PHASE-PLAN.md:164`).
+1. **Nächstes Feature: WP7 + Deployment.** Alle Use-Cases haben Service und UI. Offen sind der Abschluss aus `UI-PHASE-PLAN.md` (WP7, alle Routen erreichbar) und Phase 4 (Dockerfile, Docker Compose, TrueNAS). Den Zuschnitt vor dem Planen mit dem User klären.
 
-1. **Nächstes Feature: WP6 – Dashboard, UI für UC7 (Verfallswarnungen) und UC8 (Einkaufsliste)** (UI-Regel, Code zuerst). Beide Services existieren (`EinkaufslistenService`, 17 Tests). Vor dem Planen am Code prüfen, was sie anbieten, nicht an dieser Datei.
+2. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Eigener Doku-Auftrag, passt zu WP7.
 
-2. *(erledigt, Nummer frei)*
-
-3. **Kein Use-Case: Lagerbestand-Export.** Die frühere Bezeichnung „WP4 UC3“ war falsch, denn UC3 ist „Nährwerte verwalten“ (fertig). Laut `requirements/analysis.md` gehört Export/Import nicht zu v1.0.
+3. **`architecture-components.drawio`**: `arrow1` bis `arrow3` zeigen auf nicht vorhandene Elemente. Bestand schon vor WP6.
 
 4. **Optional, UC4-Entwurfsdiagramme**: `architecture-class-uc4.drawio` und `database-schema-uc4-update.drawio` sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen. `rel3` ist seit dem Aufräum-PR 1:1.
 
@@ -43,18 +41,18 @@ Offen zur Abnahme: **PR Aufräumen Teil 2** (`chore/aufraeumen-teil2`). **Nach d
              (CSV/PDF erst Phase 2+). Früher fälschlich „WP4 UC3“ genannt.
 ✅ WP5 Teil 1: Rezepte-UI (RezeptListe/Form/Detail + RezeptNährwertAnzeige eingebettet, Portionen-Fix) – 18.10.2026
 ✅ WP5 Teil 2: Zutaten-CRUD (UC4) – Bearbeitungsmodus auf /rezepte/{id}, leeres Rezept → Löschen-Modal – 27.11.2026
-⏳ WP6: UI Dashboard (UC7/UC8) – beide Services fertig, UI offen
+✅ WP6: Dashboard (UC7/UC8) – /warnungen, /einkaufsliste, Kacheln auf der Startseite, Mindestbestand am Lebensmittel – 01.01.2027
 ```
 
-### Test-Status (verifiziert 2026-12-31, `dotnet test` vom Repo-Root, gezählt in Testfällen)
+### Test-Status (verifiziert 2027-01-01, `dotnet test` vom Repo-Root, gezählt in Testfällen)
 ```
-Unit:          318 Testfälle ✅  (Services + Formatter)
-Integration:    20 Testfälle ✅  (2 EfRepository + 1 LagerortService/SQLite + 3 ProduktInstanz-Lagerort/SQLite + 9 Nährwert-Lebensmittel/SQLite + 5 LebensmittelUpdate/SQLite)
-UI (bUnit):    244 Testfälle ✅  (davon Rezept-UI 110)
+Unit:          329 Testfälle ✅  (Services + Formatter)
+Integration:    21 Testfälle ✅  (2 EfRepository + 1 Einkaufslisten/SQLite + 1 LagerortService/SQLite + 3 ProduktInstanz-Lagerort/SQLite + 9 Nährwert-Lebensmittel/SQLite + 5 LebensmittelUpdate/SQLite)
+UI (bUnit):    279 Testfälle ✅  (davon Rezept-UI 110)
 ────────────────────────────────────
-TOTAL:         582 Testfälle ✅  (0 rot)
+TOTAL:         629 Testfälle ✅  (0 rot)
 ```
-UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 23 · LebensmittelDetail 22 · LagerbestandBearbeiten 21 · ProduktInstanzForm 21 · VerbrauchListe 10 · LagerortListe 5 · LagerortForm 3 · NavMenu 6 · MainLayout 3 · Rezept-UI 110 (Detail 52 · Liste 23 · Form 20 · NährwertAnzeige 15). Die frühere Aufschlüsselung nach UC ging nicht auf (Summe 247 statt 241), deshalb jetzt pro Datei.
+UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 · LebensmittelDetail 24 · LagerbestandBearbeiten 21 · ProduktInstanzForm 21 · VerbrauchListe 10 · LagerortListe 5 · LagerortForm 3 · NavMenu 6 · MainLayout 3 · Home 11 · Warnungen 10 · Einkaufsliste 7 · Rezept-UI 110 (Detail 52 · Liste 23 · Form 20 · NährwertAnzeige 15). Die frühere Aufschlüsselung nach UC ging nicht auf (Summe 247 statt 241), deshalb jetzt pro Datei.
 
 ### Infrastruktur
 ```
@@ -106,7 +104,27 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 23 
 
 ---
 
-## ✅ ZULETZT FERTIGGESTELLT: Aufräumen Teil 2 (31.12.2026)
+## ✅ ZULETZT FERTIGGESTELLT: WP6 Dashboard (01.01.2027)
+
+**Geliefert**:
+- **Services und Model (TDD)**:
+  - Der Mindestbestand steht jetzt am Lebensmittel (`LebensmittelKatalog.MindestbestandMenge`, 0 = nicht überwacht) statt an der Packung. Vorher ließ er sich nirgends eingeben, und mit der letzten Packung verschwand er. Migration `MindestbestandAmLebensmittel`.
+  - Die Einkaufsliste geht vom Katalog aus und enthält auch komplett verbrauchte Lebensmittel. Auslöser ist `<=`, das Badge auf `/verbrauchen` bleibt bei `<`.
+  - `VerfallsdatumWarnungDto` liefert Menge, Einheit und Lagerort. `GetEinkaufslistenEintraegeAsync` ist entfallen.
+- **UI**: `/warnungen`, `/einkaufsliste`, zwei Kacheln auf der Startseite, Feld „Mindestbestand“ im Lebensmittel-Formular und in der Detailansicht.
+- **Doku**: Sequenzdiagramme UC7 und UC8 neu. Die nie gebauten Entities `Einkaufsliste`, `EinkaufsListenEintrag` und `VerfallsdatumWarnung` sind aus Diagrammen und `analysis.md` entfernt. **582 → 629 Tests.**
+
+**User-Entscheidungen**: kein Abhaken auf der Einkaufsliste (`analysis.md` angepasst) · Mindestbestand am Lebensmittel · alles in einer PR.
+
+**Lauf**: Versuch 1 lieferte zwei Doku-Mängel (UC1-Sequenz ohne Mindestbestand, alte UC2-Testzahlen), Versuch 2 war `PASS`. Gemischte Schicht-Regel: roter Commit `3591e3d`, UI-Test-Commit `3066d68`.
+
+**Prozess-Lehren**:
+- Vor einer reinen UI-Aufgabe prüfen, ob die Daten dafür überhaupt entstehen. Hier war der Service grün getestet, sein Eingangswert aber in der App immer 0.
+- Ein Gerüst ohne Logik im roten Commit lässt die Tests an Assertions scheitern statt am Compiler. Das muss der Plan ausdrücklich freigeben.
+
+---
+
+## ✅ VORLETZT FERTIGGESTELLT: Aufräumen Teil 2 (31.12.2026)
 
 **Geliefert**:
 - **Models (TDD)**:
@@ -125,7 +143,7 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 23 
 
 ---
 
-## ✅ VORLETZT FERTIGGESTELLT: Altlasten aufgeräumt (31.12.2026)
+## ✅ FRÜHER FERTIGGESTELLT: Altlasten aufgeräumt (31.12.2026)
 
 **Geliefert**:
 - **Code** (ohne Verhaltensänderung):
@@ -196,7 +214,7 @@ Weiter **571 Tests**, keine Testdatei geändert.
 ## 🚀 ROADMAP (nach Abschluss von UC6)
 
 ### Phase 1: UI-Komponenten (aktuell)
-WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 fertig. Nächstes Paket: WP6.
+WP4 fertig (UC2/6/9/10). Export kein Use-Case (außerhalb v1.0). WP5 und WP6 fertig. Nächstes Paket: WP7 (Abschluss).
 
 ### Phase 2: UI Rezepte (WP5)
 Teil 1 ✅ (18.10.2026), Teil 2 Zutaten-CRUD ✅ (27.11.2026) — WP5 fertig.
@@ -205,10 +223,9 @@ Abhängigkeit: WP4 fertig ✅.
 - **UC5**: Rezept-Nährwerte automatisch berechnen (UI)
 - Service-Layer bereits implementiert ✅
 
-### Phase 3: UI Dashboard (WP6)
-Abhängigkeit: WP4 + WP5 komplett.
+### Phase 3: UI Dashboard (WP6) ✅ (01.01.2027)
 - **UC7**: Verfallsdatum-Warnungen Dashboard
-- **UC8**: Einkaufslisten Generator UI (Service-Layer fertig)
+- **UC8**: Einkaufslisten Generator UI
 
 ### Phase 4: Infrastruktur & Deployment
 Abhängigkeit: Alle UI-Komponenten komplett.
