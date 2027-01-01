@@ -7,18 +7,15 @@ namespace FoodDatabase.App.Services.Interfaces
 {
     /// <summary>
     /// Interface für Lagerbestand-Verwaltung (UC2).
-    /// Aggregiert ProduktInstanzen für Bestandsverwaltung, Mindestbestand-Checks und Einkaufslisten-Generierung.
+    /// Aggregiert ProduktInstanzen für Bestandsverwaltung und Mindestbestand-Checks.
     /// </summary>
     public interface ILagerbestandService
     {
         /// <summary>Berechnet die Gesamtmenge aller Instanzen eines Lebensmittels (Summe über alle Packungen).</summary>
         Task<decimal> GetGesamtmengeAsync(int lebensmittelKatalogId);
 
-        /// <summary>Prüft, ob der Mindestbestand für ein Lebensmittel unterschritten ist (Gesamtmenge < Mindestbestand).</summary>
+        /// <summary>Prüft, ob der Mindestbestand für ein Lebensmittel unterschritten ist (Gesamtmenge < Mindestbestand des Lebensmittels; bei Mindestbestand 0 nie).</summary>
         Task<bool> CheckMindestbestandUnterschrittenAsync(int lebensmittelKatalogId);
-
-        /// <summary>Generiert eine Einkaufsliste: Alle Instanzen von Lebensmitteln mit Mindestbestand-Fehler.</summary>
-        Task<List<ProduktInstanz>> GetEinkaufslistenEintraegeAsync();
 
         /// <summary>Ruft alle Instanzen für einen bestimmten Lagerort ab (UC9).</summary>
         Task<List<ProduktInstanz>> GetBestaendePorLagerortAsync(int lagerortId);

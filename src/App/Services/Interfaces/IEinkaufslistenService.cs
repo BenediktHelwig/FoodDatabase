@@ -12,13 +12,13 @@ namespace FoodDatabase.App.Services.Interfaces
     public interface IEinkaufslistenService
     {
         /// <summary>
-        /// Generiert eine Einkaufsliste für Lebensmittel, deren Gesamtbestand
+        /// Generiert eine Einkaufsliste für Lebensmittel mit Mindestbestand > 0, deren Gesamtbestand
         /// den Mindestbestand erreicht oder unterschreitet (<=).
-        /// Aggregiert über alle ProduktInstanzen pro LebensmittelKatalogId.
+        /// Aggregiert über alle ProduktInstanzen pro Lebensmittel; ohne Packung ist der Bestand 0.
         /// </summary>
         /// <returns>
         /// Liste von EinkaufslistenEintragDto, eine pro unterschrittenem Lebensmittel,
-        /// sortiert nach LebensmittelName. Leere Liste, wenn alle Bestände OK oder keine Instanzen.
+        /// sortiert nach LebensmittelName. Leere Liste, wenn nichts nachzukaufen ist.
         /// </returns>
         Task<List<EinkaufslistenEintragDto>> GetEinkaufslisteAsync();
     }

@@ -21,12 +21,6 @@ namespace FoodDatabase.App.Models
         public decimal Menge { get; set; }
 
         /// <summary>
-        /// Mindestbestand für dieses Lebensmittel (Schwellenwert für Einkaufslisten-Trigger).
-        /// Wird über alle Instanzen desselben Lebensmittels aggregiert.
-        /// </summary>
-        public decimal MindestbestandMenge { get; set; }
-
-        /// <summary>
         /// Mindesthaltbarkeitsdatum dieser Packung.
         /// Wird für FIFO-Sortierung (älteste zuerst) und Verfalls-Warnungen verwendet.
         /// </summary>

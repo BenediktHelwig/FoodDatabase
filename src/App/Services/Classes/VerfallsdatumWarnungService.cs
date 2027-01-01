@@ -32,6 +32,9 @@ public class VerfallsdatumWarnungService : IVerfallsdatumWarnungService
             {
                 ProduktInstanzId = i.Id,
                 LebensmittelName = i.LebensmittelKatalog?.Name ?? $"Lebensmittel #{i.LebensmittelKatalogId}",
+                Menge = i.Menge,
+                Einheit = i.LebensmittelKatalog?.Einheit ?? string.Empty,
+                LagerortName = i.Lagerort?.Name ?? $"Lagerort #{i.LagerortId}",
                 Verfallsdatum = i.Verfallsdatum,
                 TageBisAblauf = (i.Verfallsdatum.Date - heute).Days,
                 Status = BerechneStatus(i.Verfallsdatum, heute)

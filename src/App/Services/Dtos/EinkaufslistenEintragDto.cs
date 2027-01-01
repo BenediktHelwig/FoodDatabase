@@ -10,13 +10,13 @@ namespace FoodDatabase.App.Services.Dtos
         /// <summary>Eindeutige ID des Lebensmittels im Katalog.</summary>
         public int LebensmittelKatalogId { get; set; }
 
-        /// <summary>Name des Lebensmittels (aus LebensmittelKatalog.Name oder Fallback).</summary>
+        /// <summary>Name des Lebensmittels (aus LebensmittelKatalog.Name).</summary>
         public string LebensmittelName { get; set; }
 
         /// <summary>Aktuelle Gesamtmenge aller Instanzen dieses Lebensmittels.</summary>
         public decimal AktuelleGesamtmenge { get; set; }
 
-        /// <summary>Mindestbestand für dieses Lebensmittel (aus First-Instanz).</summary>
+        /// <summary>Mindestbestand aus dem Lebensmittel-Katalog.</summary>
         public decimal MindestbestandMenge { get; set; }
 
         /// <summary>Fehlmenge = MindestbestandMenge - AktuelleGesamtmenge.</summary>
