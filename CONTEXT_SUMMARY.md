@@ -1,9 +1,9 @@
 # FoodDatabase – Entwicklungs-Status & Kontext
 
-**Datum**: 2027-01-01  
+**Datum**: 2027-01-02  
 **Projekt**: C# / ASP.NET Core 8 / Blazor Server + SQLite (TrueNAS Docker)  
 **Status**: Agent-Orchester (feature-crew: Hauptsession · implementer · reviewer) mit Git-basiertem Workflow  
-**Aktueller Branch**: `fix/navigation-menue` (angelegt von `master`, enthält bisher nur diesen Vermerk) · PR #26 (Plan A) ist gemergt
+**Aktueller Branch**: `fix/navigation-menue` (Menülinks, PR offen, wartet auf den Merge durch den User) · danach `feat/sortiment-und-rezepthinweis` neu von `master`
 
 ---
 
@@ -13,8 +13,8 @@
 
 | # | PR | Kern |
 | --- | --- | --- |
-| 1 | Menülinks reparieren | siehe Punkt 1 unten |
-| 2 | Plan B | siehe Punkt 2 unten |
+| 1 | Menülinks reparieren ✅ | fertig am 02.01.2027, siehe „Zuletzt fertiggestellt“ |
+| 2 | Plan B | **als Nächstes**, siehe Punkt 1 unten |
 | 3 | Umstieg auf .NET 10 | .NET 8 bekommt seit 10.11.2026 keine Sicherheitsupdates mehr. Der User installiert vorher das .NET 10 SDK (vorhanden ist nur 9) |
 | 4 | Datenbankstart und Backup | Die App legt die Datenbank beim Start an bzw. migriert sie. Tägliches Backup und eines vor jeder Migration, dazu feste Kultur `de-DE` |
 | 5 | Abschluss (WP7) | Kern-Workflows im Browser, `README.md` neu |
@@ -22,23 +22,23 @@
 
 **User-Entscheidungen**: Die App prüft beim Start selbst, ob eine Datenbank existiert, und legt sie sonst an, auch im Container · Backup automatisch in einen Ordner auf dem Speicherpool, die letzten 14 bleiben · TrueNAS 24.10 oder neuer. **Noch zu bestätigen**: Das Image baut eine GitHub-Pipeline (ein Gratis-Konto reicht), Alternative ist der Build auf dem PC.
 
-1. **Menülinks reparieren** (eigener kleiner Fix, Branch `fix/navigation-menue` ist angelegt). Die Links im Navigationsmenü reagieren nicht auf Klicks, geprüft am 01.01.2027 in Chrome am Link „Lagerorte“ bei 1200 und 500 px Breite. Alle Links in `NavMenu.razor` tragen `data-bs-dismiss="offcanvas"`. Vermutete Ursache: Bootstrap ruft bei `<a>` mit diesem Attribut `preventDefault()` auf, und Blazor navigiert dann nicht. Das Off-Canvas-Menü muss nach dem Klick trotzdem schließen. `NavMenuTests.cs:91` schreibt das Attribut fest und muss mit angepasst werden. bUnit führt kein Bootstrap-JavaScript aus, der Fix braucht deshalb eine Prüfung im Browser.
-
-2. **Plan B umsetzen**: `.agents/plans/plan-b-sortiment-und-rezepthinweis.md`, Branch `feat/sortiment-und-rezepthinweis` (neu von `master`). Inhalt: Lebensmittel aus dem Sortiment nehmen (bleibt im Rezept), Einkaufshinweis im Rezept, mit Migration. Der Plan ist freigegeben, liegt nur lokal auf diesem Rechner (`.agents/` steht in `.gitignore`) und wurde vor PR A geschrieben. Seine Annahmen vor dem Start am Code prüfen.
+1. **Plan B umsetzen**: `.agents/plans/plan-b-sortiment-und-rezepthinweis.md`, Branch `feat/sortiment-und-rezepthinweis` (neu von `master`). Inhalt: Lebensmittel aus dem Sortiment nehmen (bleibt im Rezept), Einkaufshinweis im Rezept, mit Migration. Der Plan ist freigegeben, liegt nur lokal auf diesem Rechner (`.agents/` steht in `.gitignore`) und wurde vor PR A geschrieben. Seine Annahmen vor dem Start am Code prüfen.
 
 Lokale `fooddatabase.db`, falls seit PR #25 noch nicht geschehen: `dotnet ef database update --project src/App` (Migration `MindestbestandAmLebensmittel`). Ohne sie scheitert jeder Zugriff auf Lebensmittel.
 
-3. **Danach PR 3 bis 6** aus der Tabelle oben.
+2. **Danach PR 3 bis 6** aus der Tabelle oben.
 
-4. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Gehört zu PR 5.
+3. **`README.md` ist stark veraltet** (51 Tests, UC2 bis UC9 „TODO“). Gehört zu PR 5.
 
-5. **`architecture-components.drawio`**: `arrow1` bis `arrow3` zeigen auf nicht vorhandene Elemente. Bestand schon vor WP6. Gehört zu PR 5.
+4. **`architecture-components.drawio`**: `arrow1` bis `arrow3` zeigen auf nicht vorhandene Elemente. Bestand schon vor WP6. Gehört zu PR 5.
 
-6. **Optional, UC4-Entwurfsdiagramme**: `architecture-class-uc4.drawio` und `database-schema-uc4-update.drawio` sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen. `rel3` ist seit dem Aufräum-PR 1:1.
+5. **Optional, UC4-Entwurfsdiagramme**: `architecture-class-uc4.drawio` und `database-schema-uc4-update.drawio` sind inhaltlich Stand Juni 2026 und nicht an den heutigen Code angeglichen. `rel3` ist seit dem Aufräum-PR 1:1.
 
-7. **Restlich vage**: „einzelne Begründungen in der UC10-Filter-Sektion sind schwächer als die Aussage“. Ohne konkrete Stelle ist das nicht abarbeitbar, erst beim nächsten Anfassen der UC10-Seite.
+6. **Restlich vage**: „einzelne Begründungen in der UC10-Filter-Sektion sind schwächer als die Aussage“. Ohne konkrete Stelle ist das nicht abarbeitbar, erst beim nächsten Anfassen der UC10-Seite.
 
-8. **Kleinigkeiten aus PR A, optional**: Der Löschdialog auf `/warnungen` nennt die betroffene Packung nicht. `LagerbestandService.RemoveFromBestandAsync` ignoriert den Rückgabewert von `DeleteAsync` (keine Seite ruft die Methode auf).
+7. **Kleinigkeiten aus PR A, optional**: Der Löschdialog auf `/warnungen` nennt die betroffene Packung nicht. `LagerbestandService.RemoveFromBestandAsync` ignoriert den Rückgabewert von `DeleteAsync` (keine Seite ruft die Methode auf).
+
+8. **Seitentitel fehlen**: 11 Seiten unter `Pages/Lager`, `Pages/Lebensmittel` und `Pages/Rezepte` haben kein `<PageTitle>`. Der Browser-Tab behält dort den Titel der vorher besuchten Seite, etwa „Startseite“ auf `/rezepte`. Aufgefallen am 02.01.2027, passt zu PR 5.
 
 ---
 
@@ -64,15 +64,15 @@ Lokale `fooddatabase.db`, falls seit PR #25 noch nicht geschehen: `dotnet ef dat
 ✅ Plan A: Abgelaufen zählt wie verbraucht, Löschen auf /warnungen – 01.01.2027
 ```
 
-### Test-Status (verifiziert 2027-01-01, `dotnet test` vom Repo-Root, gezählt in Testfällen)
+### Test-Status (verifiziert 2027-01-02, `dotnet test` vom Repo-Root, gezählt in Testfällen)
 ```
 Unit:          366 Testfälle ✅  (Services + Formatter)
 Integration:    31 Testfälle ✅  (2 EfRepository + 1 Einkaufslisten/SQLite + 10 LagerortService/SQLite + 4 ProduktInstanz-Lagerort/SQLite + 9 Nährwert-Lebensmittel/SQLite + 5 LebensmittelUpdate/SQLite)
-UI (bUnit):    298 Testfälle ✅  (davon Rezept-UI 110)
+UI (bUnit):    299 Testfälle ✅  (davon Rezept-UI 110)
 ────────────────────────────────────
-TOTAL:         695 Testfälle ✅  (0 rot)
+TOTAL:         696 Testfälle ✅  (0 rot)
 ```
-UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 · LebensmittelDetail 24 · LagerbestandBearbeiten 21 · ProduktInstanzForm 21 · VerbrauchListe 10 · LagerortListe 15 · LagerortForm 7 · NavMenu 6 · MainLayout 3 · Home 11 · Warnungen 15 · Einkaufsliste 7 · Rezept-UI 110 (Detail 52 · Liste 23 · Form 20 · NährwertAnzeige 15). Die frühere Aufschlüsselung nach UC ging nicht auf (Summe 247 statt 241), deshalb jetzt pro Datei.
+UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 · LebensmittelDetail 24 · LagerbestandBearbeiten 21 · ProduktInstanzForm 21 · VerbrauchListe 10 · LagerortListe 15 · LagerortForm 7 · NavMenu 7 · MainLayout 3 · Home 11 · Warnungen 15 · Einkaufsliste 7 · Rezept-UI 110 (Detail 52 · Liste 23 · Form 20 · NährwertAnzeige 15). Die frühere Aufschlüsselung nach UC ging nicht auf (Summe 247 statt 241), deshalb jetzt pro Datei.
 
 ### Infrastruktur
 ```
@@ -112,7 +112,8 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 
 - **Ladeverhalten steht im DbContext, nicht im Repository.** `FoodDatabaseContext.cs:110` hat `AutoInclude()` für `RezeptZutat.Lebensmittel` — eine Plan-Annahme in WP5 Teil 1 war daran falsch.
 - **Blazor-Formulare nie direkt an geladene Entities binden.** Der `FoodDatabaseContext` lebt pro Circuit; was das Formular in die Entity schreibt, ist für EF bereits eine Änderung — der Service sieht beim Update den neuen Wert als „alten“ (Duplikat-Prüfung wirkungslos), und nach Abbrechen landet die Eingabe mit dem nächsten `SaveChanges` irgendeines Services in der DB. Formular auf eine Kopie binden (Muster: `RezeptForm.razor`).
 - **`FindAsync` ist keine Existenzprüfung.** Der Context lebt pro Circuit, `FindAsync` liefert geladene Entities ohne Datenbankabfrage, auch wenn ein anderer Tab die Zeile gelöscht hat. Das Speichern scheitert dann, und die Änderung bleibt im Context hängen, sodass auch alle weiteren Speichervorgänge des Circuits scheitern. Zum Prüfen `FirstOrDefaultAsync` oder `ReloadAsync` nehmen und mit zwei Contexten gegen SQLite testen (Muster: `LagerortServiceSqliteTests.cs`).
-- **bUnit führt kein Bootstrap-JavaScript aus.** Was von Bootstrap abhängt (Menü, Off-Canvas), muss im Browser geprüft werden.
+- **bUnit führt kein Bootstrap-JavaScript aus.** Was von Bootstrap abhängt (Menü, Off-Canvas), muss im Browser geprüft werden. Lässt sich das Chrome-Fenster nicht verkleinern, die App per iframe gleicher Herkunft in 500 px Breite einbetten.
+- **`data-bs-dismiss` nie auf einen Link setzen, der navigieren soll.** Bootstrap ruft bei `<a>` `preventDefault()` auf, und Blazor navigiert dann nicht. Das Menü schließt deshalb `wwwroot/navmenu.js`.
 
 ---
 
@@ -126,7 +127,17 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 
 
 ---
 
-## ✅ ZULETZT FERTIGGESTELLT: Plan A, abgelaufene Packungen und Lagerorte (01.01.2027)
+## ✅ ZULETZT FERTIGGESTELLT: Menülinks repariert (02.01.2027)
+
+**Geliefert**: Die 8 Links in `NavMenu.razor` tragen kein `data-bs-dismiss` mehr und navigieren wieder. `wwwroot/navmenu.js` schließt das mobile Menü beim Klick. Doku: UI-Shell, UC6, UC9, Overview, `blazor-shell-architecture.md`. **695 → 696 Tests.**
+
+**Lauf**: Versuch 1 war `PASS`. Schicht-Regel UI, Test-Commit `c725a69`. In Chrome bei 1200 und 500 px mit allen 8 Links geprüft, dazu X und ESC.
+
+**Prozess-Lehre**: Der alte Test schrieb das fehlerhafte Attribut fest und war grün. Ein Markup-Test belegt kein Klickverhalten.
+
+---
+
+## ✅ VORLETZT FERTIGGESTELLT: Plan A, abgelaufene Packungen und Lagerorte (01.01.2027)
 
 **Geliefert**:
 - **Services und Model (TDD)**:
@@ -144,7 +155,7 @@ UI-Aufschlüsselung nach Testdatei: LebensmittelListe 20 · LebensmittelForm 28 
 
 ---
 
-## ✅ VORLETZT FERTIGGESTELLT: WP6 Dashboard (01.01.2027)
+## ✅ FRÜHER FERTIGGESTELLT: WP6 Dashboard (01.01.2027)
 
 **Geliefert**:
 - **Services und Model (TDD)**:
