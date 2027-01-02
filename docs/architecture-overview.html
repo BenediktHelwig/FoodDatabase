@@ -346,7 +346,8 @@ cat CONTEXT_SUMMARY.md
                 <li>✅ <strong>Aufräumen Teil 2</strong> (Tage bis MHD nur noch im <code>MhdTextFormatter</code> über die Überladung <code>GetMhdText(DateTime)</code>; Filterleiste auf <code>/lagerbestand</code> bleibt beim Laden sichtbar; <code>LebensmittelKatalog.Nährwert</code> ist <code>Nährwert?</code> mit Migration <code>NaehrwertOptional</code> ohne Schemaänderung; lesbare Tabellenköpfe in den Feature-Seiten; +7 Unit, +1 Integration, +3 bUnit-Testfälle)</li>
                 <li>✅ <strong>WP6: Dashboard (UC7/UC8)</strong> (Mindestbestand von der Packung ans Lebensmittel, Migration <code>MindestbestandAmLebensmittel</code>; Seiten <code>/warnungen</code> und <code>/einkaufsliste</code>, zwei Kacheln auf der Startseite; +11 Unit, +1 Integration, +35 bUnit-Testfälle)</li>
                 <li>✅ <strong>Abgelaufene Packungen und Lagerorte verwalten</strong> (abgelaufen = verbraucht in UC2, UC6 und UC8; Löschen abgelaufener Packungen auf <code>/warnungen</code>; Lagerorte umbenennen und löschen mit Umlagern; keine Migration; +37 Unit, +10 Integration, +19 bUnit-Testfälle)</li>
-                <li>✅ <strong>GESAMT: 695/695 Testfälle GRÜN ✅ (Unit: 366 | Integration: 31 | UI-Layer: 298 bUnit; gezählt gegen die Testausgabe) — Stand 2027-01-01</strong></li>
+                <li>✅ <strong>Menülinks repariert</strong> (alle 8 Links navigieren wieder; das mobile Menü schließt über <code>navmenu.js</code>; +1 bUnit-Testfall)</li>
+                <li>✅ <strong>GESAMT: 696/696 Testfälle GRÜN ✅ (Unit: 366 | Integration: 31 | UI-Layer: 299 bUnit; gezählt gegen die Testausgabe) — Stand 2027-01-02</strong></li>
                 <li>✅ Kontext-Dokumentation + Sequence-Diagramme + 4-Teil-Dokumentation für alle UCs</li>
                 <li>✅ Validierungs-Reports (UC1/UC2/UC3/UC4/UC6/UC9/UC10 Service + WP4 UI = Alle Tests grün)</li>
                 <li>✅ <strong>UI-Fix Phase 2 FERTIG: @onclick Event-Handler Bug-Fix (fehlender Namespace) — 351/351 Tests GRÜN (Stand vor WP4 UC6) ✅</strong></li>
@@ -358,7 +359,7 @@ cat CONTEXT_SUMMARY.md
                 <li>✅ UC5: Rezept-Nährwerte berechnen – FERTIG! (18/21 Service-Tests GRÜN, Anzeige in Rezept-Detail eingebettet)</li>
                 <li>✅ UC7: Verfallsdatum-Warnungen – FERTIG! (Service 23 + UI 15 Tests GRÜN)</li>
                 <li>✅ UC8: Einkaufslisten generieren – FERTIG! (Service 20 + SQLite 1 + UI 7 Tests GRÜN)</li>
-                <li>✅ <strong>UI-Shell-Layout (Bootstrap 5.3.3)</strong> – FERTIG! (15/24 UI-Tests GRÜN)</li>
+                <li>✅ <strong>UI-Shell-Layout (Bootstrap 5.3.3)</strong> – FERTIG! (10 UI-Tests GRÜN: 7 NavMenu, 3 MainLayout)</li>
                 <li>✅ <strong>WP4 UC2: Lagerbestand UI</strong> – FERTIG! (42/42 bUnit-Tests GRÜN + Dokumentation komplett)</li>
                 <li>✅ <strong>WP4 UC1: Lebensmittel UI</strong> – FERTIG! (72/72 bUnit-Tests GRÜN + Dokumentation komplett)</li>
                 <li>✅ <strong>WP4 UC6: Verbrauch ausbuchen UI</strong> – FERTIG! (10 bUnit-Tests + VerbrauchListe.razor)</li>
@@ -382,8 +383,9 @@ cat CONTEXT_SUMMARY.md
                 <li><strong>Bootstrap CSS (232 KB)</strong> ersetzt 4-KB-Stub — Formulare, Tabellen, Modals jetzt korrekt gestylt</li>
                 <li><strong>Bootstrap Bundle-JS (80 KB)</strong> neu — Off-Canvas-Panel-Animation, Tooltips, Modals funktionieren</li>
                 <li><strong>Responsive Navigation</strong> — Sidebar fest ab 768px, Off-Canvas-Panel (Hamburger-Menü) auf Mobilgeräten</li>
+                <li><strong>Menülinks</strong> — <code>navmenu.js</code> schließt das Off-Canvas-Menü beim Klick; kein <code>data-bs-dismiss</code> an den Links, weil es die Navigation abbricht</li>
                 <li><strong>Layout-Bug behoben</strong> — `.page` CSS-Selektor fix (vorher: `page` → keine Regel)</li>
-                <li><strong>Tests (bUnit)</strong> — 6 NavMenuTests + 3 MainLayoutTests (Markup & Attribute)</li>
+                <li><strong>Tests (bUnit)</strong> — 7 NavMenuTests + 3 MainLayoutTests (Markup & Attribute)</li>
                 <li><strong>Dokumentation</strong> — Feature-HTML + Code-Validierung + Architecture-Updates</li>
             </ul>
         </section>

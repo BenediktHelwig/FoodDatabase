@@ -37,7 +37,7 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
   │       │       ├─ navbar-brand (Desktop + Mobile)
   │       │       ├─ navbar-toggler (nur Mobile, &lt; 768px)
   │       │       └─ offcanvas offcanvas-start (Navigation Panel)
-  │       │           └─ 7 NavLinks (Start, Lebensmittel, Lagerbestand, Lagerorte, Rezepte, Warnungen, Einkaufsliste)
+  │       │           └─ 8 NavLinks (Start, Lebensmittel, Lagerbestand, Verbrauchen, Lagerorte, Rezepte, Warnungen, Einkaufsliste)
   │       └─ main (Inhaltsbereich)
   │           └─ article.content (@Body)
             </code></pre>
@@ -57,11 +57,11 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
                     <td>&lt; 768px (Mobil)</td>
                     <td>Menü-Button oben links sichtbar</td>
                     <td>Vertikal (.page { flex-direction: column })</td>
-                    <td>Button öffnet Off-Canvas-Panel von links; Panel hat <code>position: fixed</code>; Klick auf Link schließt Panel; ESC schließt Panel</td>
+                    <td>Button öffnet Off-Canvas-Panel von links; Panel hat <code>position: fixed</code>; Klick auf Link navigiert und schließt Panel (<code>navmenu.js</code>); X-Button und ESC schließen Panel</td>
                 </tr>
                 <tr>
                     <td>≥ 768px (Desktop)</td>
-                    <td>Feste Sidebar links, alle 7 Links sichtbar</td>
+                    <td>Feste Sidebar links, alle 8 Links sichtbar</td>
                     <td>Horizontal (.page { flex-direction: row })</td>
                     <td>Kein Menü-Button; Sidebar bleibt oben beim Scrollen (position: sticky)</td>
                 </tr>
@@ -89,7 +89,21 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
             <ul>
                 <li><code>bootstrap.min.css</code> (232 KB, ersetzt 4-KB-Stub)</li>
                 <li><code>bootstrap.bundle.min.js</code> (80 KB, neuer JavaScript)</li>
-                <li>CSS-Klassen: <code>navbar</code>, <code>navbar-expand-md</code>, <code>offcanvas</code>, <code>offcanvas-start</code>, <code>data-bs-toggle</code>, <code>data-bs-dismiss</code></li>
+                <li>CSS-Klassen: <code>navbar</code>, <code>navbar-expand-md</code>, <code>offcanvas</code>, <code>offcanvas-start</code>, <code>data-bs-toggle</code>, <code>data-bs-dismiss</code> (nur am X-Button)</li>
+            </ul>
+
+            <h3>Schließen des Menüs beim Klick auf einen Link (navmenu.js)</h3>
+            <p>
+                Blazor navigiert ohne Seiten-Reload, das Panel muss beim Klick also eigens geschlossen werden.
+                Die Menülinks dürfen dafür <strong>kein</strong> <code>data-bs-dismiss</code> tragen: Bootstrap ruft
+                dabei bei <code>&lt;a&gt;</code> <code>preventDefault()</code> auf, und Blazor navigiert bei einem
+                abgebrochenen Klick nicht.
+            </p>
+            <ul>
+                <li><code>src/App/wwwroot/navmenu.js</code> hängt einen Klick-Listener an <code>document</code>; er übersteht ein Neurendern durch Blazor.</li>
+                <li>Trifft der Klick <code>#navbarOffcanvas a.nav-link</code>, ruft das Skript <code>bootstrap.Offcanvas.getInstance(panel)?.hide()</code> auf, ohne <code>preventDefault()</code>.</li>
+                <li><code>getInstance</code> statt <code>getOrCreateInstance</code>: Wurde das Menü nie geöffnet (Desktop), passiert nichts.</li>
+                <li>bUnit führt kein Bootstrap-JavaScript aus. Die Tests prüfen nur das Markup, das Klickverhalten wird im Browser geprüft.</li>
             </ul>
         </div>
 
@@ -104,8 +118,8 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
                     <th>Status</th>
                 </tr>
                 <tr>
-                    <td>RendersAllSevenNavLinks</td>
-                    <td>Genau 7 Links mit korrekten href-Werten</td>
+                    <td>RendersAllEightNavLinks</td>
+                    <td>Genau 8 Links mit korrekten href-Werten</td>
                     <td>✅ Grün</td>
                 </tr>
                 <tr>
@@ -124,8 +138,13 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
                     <td>✅ Grün</td>
                 </tr>
                 <tr>
-                    <td>EveryNavLinkDismissesOffcanvas</td>
-                    <td>Alle 7 Links haben data-bs-dismiss="offcanvas"</td>
+                    <td>NavLinks_Rendered_DoNotCarryBootstrapDismiss</td>
+                    <td>Genau 8 Treffer für <code>#navbarOffcanvas a.nav-link</code>, keiner hat data-bs-dismiss</td>
+                    <td>✅ Grün</td>
+                </tr>
+                <tr>
+                    <td>CloseButton_Rendered_DismissesOffcanvas</td>
+                    <td>X-Button (<code>.btn-close</code>) trägt data-bs-dismiss="offcanvas"</td>
                     <td>✅ Grün</td>
                 </tr>
                 <tr>
@@ -159,7 +178,7 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
                 </tr>
             </table>
 
-            <p><strong>Test-Gesamtstatus:</strong> 15/24 Ui-Tests grün (9 für bestehende Lebensmittel-Features, 3 neu für MainLayout, 3 neu für NavMenu)</p>
+            <p><strong>Test-Gesamtstatus:</strong> 10/10 Tests der UI-Shell grün (7 NavMenuTests, 3 MainLayoutTests)</p>
         </div>
 
         <div class="section">
@@ -188,7 +207,7 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
                 </tr>
                 <tr>
                     <td>src/App/Components/App.razor</td>
-                    <td>Bootstrap-JS-Script vor blazor.web.js</td>
+                    <td>Bootstrap-JS-Script und <code>navmenu.js</code> vor blazor.web.js</td>
                     <td>JS-Abhängigkeiten korrekt laden</td>
                 </tr>
                 <tr>
@@ -202,8 +221,13 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
                     <td>Responsive Navigations-Pattern für TrueNAS-Admin-UI</td>
                 </tr>
                 <tr>
+                    <td>src/App/wwwroot/navmenu.js</td>
+                    <td>Neu: schließt das Off-Canvas-Menü beim Klick auf einen Link</td>
+                    <td><code>data-bs-dismiss</code> an Links verhindert die Navigation</td>
+                </tr>
+                <tr>
                     <td>src/Tests/Ui/NavMenuTests.cs</td>
-                    <td>Neu (6 Tests)</td>
+                    <td>Neu (7 Tests)</td>
                     <td>Markup-Struktur, Bootstrap-Attribute validieren</td>
                 </tr>
                 <tr>
@@ -217,23 +241,20 @@ App.razor (root HTML + Bootstrap 5.3.3 CSS/JS)
         <div class="section">
             <h2>✅ Definition-of-Done</h2>
             <ul>
-                <li>✅ Tests grün (15/24 Ui-Tests)</li>
+                <li>✅ Tests grün (10 Tests der UI-Shell)</li>
                 <li>✅ Layout-Bug behoben (`.page` CSS-Selektor)</li>
                 <li>✅ Bootstrap 5.3.3 eingebunden (lokal, kein CDN)</li>
                 <li>✅ Off-Canvas-Navigation responsive (768px Breakpoint)</li>
                 <li>✅ Formulare/Tabellen/Modals gestylt (Bootstrap CSS aktiv)</li>
                 <li>✅ Inline-Kommentare für NON-OBVIOUS Logik</li>
-                <li>✅ Keine Regression (bestehende 9 Tests noch grün)</li>
+                <li>✅ Keine Regression (ganze Suite grün: 696/696)</li>
             </ul>
         </div>
 
         <div class="section">
             <h2>📝 Nächste Schritte</h2>
             <ul>
-                <li>Architecture-Overview.html aktualisieren (Bootstrap-Integration dokumentieren)</li>
                 <li>Diagramme aktualisieren (architecture-components.drawio)</li>
-                <li>Visuelle Verifikation im Browser (Desktop + Mobile)</li>
-                <li>Merge Request erstellen</li>
             </ul>
         </div>
     </div>

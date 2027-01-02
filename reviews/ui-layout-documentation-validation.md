@@ -34,15 +34,16 @@
 
 ---
 
-### 3. `src/App/Components/Layout/NavMenu.razor` (Zeilen 29–31)
+### 3. `src/App/Components/Layout/NavMenu.razor` (Kommentar über der Linkliste) und `src/App/wwwroot/navmenu.js`
 
 ```razor
-            @* data-bs-dismiss auf jedem Link: Blazor navigiert ohne Seiten-Reload,
-               sonst bliebe das Panel ueber der neuen Seite offen stehen. *@
+            @* Hier kein data-bs-dismiss auf die Links setzen: Bootstrap ruft dabei bei <a> preventDefault() auf,
+               und Blazor navigiert bei einem abgebrochenen Klick nicht. Das Schliessen beim Klick
+               uebernimmt wwwroot/navmenu.js. *@
             <ul class="navbar-nav flex-column w-100 px-3">
 ```
 
-**Begründung**: Die `data-bs-dismiss="offcanvas"`-Attribute sind kritisch für die UX in Blazor-Server-Apps (wo Navigationen ohne Vollseiten-Reload erfolgen). Ohne Kommentar könnte ein Entwickler diese später versehentlich entfernen.
+**Begründung**: Dass die Links das übliche Bootstrap-Attribut nicht tragen dürfen, ist nicht offensichtlich. Ohne Kommentar könnte es wieder ergänzt werden und die Navigation brechen (Stand 2027-01-02; die frühere Fassung mit `data-bs-dismiss` an den Links war der Fehler). `navmenu.js` erklärt in eigenen Kommentaren den Listener an `document` und `getInstance`.
 
 ---
 
@@ -78,7 +79,7 @@
 
 - `.page`-Bug behoben (der Haupttreiber für Scroll-Problem).
 - `#navbarOffcanvas`-Hintergrund erklärt (erklärt responsives Verhalten unter 768px).
-- `data-bs-dismiss`-Attribute dokumentiert (Blazor-Server-spezifisches Verhalten).
+- Schließen des Menüs über `navmenu.js` und Verzicht auf `data-bs-dismiss` an den Links dokumentiert.
 - Bootstrap 5.3.3 Bundle-JS eingebunden (vorher: kein JS geladen).
 - MainLayout `top-row` entfernt (vereinfachte Struktur, konsistent mit NavMenu Off-Canvas-Pattern).
 
