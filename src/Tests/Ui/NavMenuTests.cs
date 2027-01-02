@@ -78,18 +78,29 @@ namespace FoodDatabase.Tests.Ui
         }
 
         [Fact]
-        public void EveryNavLinkDismissesOffcanvas()
+        public void NavLinks_Rendered_DoNotCarryBootstrapDismiss()
         {
             // Arrange
             // Act
             var cut = RenderComponent<NavMenu>();
 
             // Assert
-            var links = cut.FindAll("a.nav-link");
-            foreach (var link in links)
-            {
-                Assert.Equal("offcanvas", link.GetAttribute("data-bs-dismiss"));
-            }
+            // Derselbe Selektor wie in wwwroot/navmenu.js
+            var links = cut.FindAll("#navbarOffcanvas a.nav-link");
+            Assert.Equal(8, links.Count);
+            Assert.All(links, link => Assert.False(link.HasAttribute("data-bs-dismiss")));
+        }
+
+        [Fact]
+        public void CloseButton_Rendered_DismissesOffcanvas()
+        {
+            // Arrange
+            // Act
+            var cut = RenderComponent<NavMenu>();
+
+            // Assert
+            var closeButton = cut.Find("#navbarOffcanvas .btn-close");
+            Assert.Equal("offcanvas", closeButton.GetAttribute("data-bs-dismiss"));
         }
 
         [Fact]
