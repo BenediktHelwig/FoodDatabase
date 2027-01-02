@@ -25,6 +25,7 @@
 │           │   │       │           ├─ li: Start (/)      │
 │           │   │       │           ├─ li: Lebensmittel   │
 │           │   │       │           ├─ li: Lagerbestand   │
+│           │   │       │           ├─ li: Verbrauchen    │
 │           │   │       │           ├─ li: Lagerorte      │
 │           │   │       │           ├─ li: Rezepte        │
 │           │   │       │           ├─ li: Warnungen      │
@@ -39,9 +40,10 @@
 │           │               └─ ... (andere UCs)            │
 │           │                                              │
 │           └─ Assets                                      │
-│               └─ wwwroot/bootstrap/                      │
-│                   ├─ bootstrap.min.css (232 KB)         │
-│                   └─ bootstrap.bundle.min.js (80 KB)    │
+│               ├─ wwwroot/bootstrap/                      │
+│               │   ├─ bootstrap.min.css (232 KB)         │
+│               │   └─ bootstrap.bundle.min.js (80 KB)    │
+│               └─ wwwroot/navmenu.js (schließt Menü)    │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -62,6 +64,7 @@
 │  - Start            │ [Page Content]     │
 │  - Lebensmittel     │                    │
 │  - Lagerbestand     │                    │
+│  - Verbrauchen      │                    │
 │  - Lagerorte        │                    │
 │  - Rezepte          │                    │
 │  - Warnungen        │                    │
@@ -116,7 +119,7 @@
 - `data-bs-target="#navbarOffcanvas"` - Target-Panel
 - `offcanvas` - Off-Canvas-Panel-Basis
 - `offcanvas-start` - Slide von links
-- `data-bs-dismiss="offcanvas"` - Link schließt Panel
+- `data-bs-dismiss="offcanvas"` - nur am X-Button; an Links würde es die Blazor-Navigation abbrechen (`preventDefault()`), dort schließt `navmenu.js` das Panel
 
 ### Utility-Klassen
 
@@ -145,6 +148,7 @@
 - **app.css**: Custom-Styling (`.page`, `.sidebar`, Responsive-Media-Queries)
 - **bootstrap/bootstrap.min.css**: Bootstrap 5.3.3 Core (local, no CDN)
 - **bootstrap/bootstrap.bundle.min.js**: JavaScript für Off-Canvas + Modals
+- **navmenu.js**: schließt das Off-Canvas-Panel beim Klick auf einen Menülink
 
 ---
 
@@ -152,11 +156,12 @@
 
 | Test | Komponente | Status |
 |------|-----------|--------|
-| `RendersAllSevenNavLinks` | NavMenu | ✅ |
+| `RendersAllEightNavLinks` | NavMenu | ✅ |
 | `NavElementHasExpandMdClass` | NavMenu | ✅ |
 | `TogglerTargetsOffcanvasPanel` | NavMenu | ✅ |
 | `PanelSlidesFromLeft` | NavMenu | ✅ |
-| `EveryNavLinkDismissesOffcanvas` | NavMenu | ✅ |
+| `NavLinks_Rendered_DoNotCarryBootstrapDismiss` | NavMenu | ✅ |
+| `CloseButton_Rendered_DismissesOffcanvas` | NavMenu | ✅ |
 | `HomeLinkUsesExactMatch` | NavMenu | ✅ |
 | `RendersSidebarAndMain` | MainLayout | ✅ |
 | `BodyIsRenderedInsideContentArticle` | MainLayout | ✅ |
